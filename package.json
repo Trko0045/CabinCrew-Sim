@@ -1,0 +1,27 @@
+{
+  "name": "cabincrew-sim",
+  "productName": "CabinCrew Sim",
+  "version": "0.3.0",
+  "description": "Cabin crew simulation for MSFS 2020 (FSUIPC / GSX / SimBrief)",
+  "author": "cmdrGreen",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.cmdrgreen.cabincrewsim",
+    "productName": "CabinCrew Sim",
+    "files": ["main.js", "index.html", "package.json", "build/icon.png"],
+    "win": {
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "directories": { "output": "dist" }
+  }
+}
