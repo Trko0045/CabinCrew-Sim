@@ -1,7 +1,6 @@
 # CabinCrew-Sim
 CabinCrew Sim - Windows app (Electron wrapper)
 
-CabinCrew Sim - Windows app (Electron wrapper)
 
 1. Install Node.js LTS from https://nodejs.org (once).
 2. Double-click RUN-TEST.bat to try the game in its own window.
