@@ -11,10 +11,38 @@ CabinCrew Sim - Windows app (Electron wrapper)
 To update the game later: replace index.html with the new CabinCrewSim HTML (rename it to index.html) and run BUILD.bat again.
 
 Notes
-- The game loads from a local file, so the FSUIPC WebSocket (ws://localhost) works exactly as it does in Chrome.
-- F11 toggles fullscreen. Ctrl+Shift+I opens the developer tools.
-- Windows SmartScreen may warn about an unsigned app the first time. Click "More info" > "Run anyway".
-- Saves live in the app's own browser storage (not the same one as Chrome), so export/import your saved session file once if you want to carry progress over.
+Work in progress - Open source
+
+
+
+
+
+
+
+# ✈ CabinCrew Sim (BETA), by cmdrGreen Inspired by the LukeAirTool https://lukeairtool.net/
+
+A top-down cabin crew game that runs alongside your flight in MSFS 2020. You play the flight attendant while you (or a friend) fly.
+
+What you do:
+
+Walk the cabin and serve drinks, meals and snacks from the galley
+Answer call buttons, calm nervous flyers and help seniors
+Get everyone seated when the seatbelt sign comes on, and hurry up the slow ones
+Carry catering crates to restock the galleys, and collect rubbish before landing
+Keep passengers happy and get a grade from S to D in the flight report
+
+What the app does:
+
+Imports your SimBrief plan: route, aircraft, passengers, gate, fuel and times
+Builds the cabin for 40+ real aircraft (A320, 737, 787, A350, 777, 747 and more), and you can edit the seat layout
+Connects to the sim through FSUIPC 7 and follows the flight phase, seatbelt sign, turbulence and your landing rate
+Follows GSX for boarding, deboarding, catering, fuel, jetways, stairs, buses and other ground services
+Shows a live map with your route and satellite ground under the plane
+Has AI crew who can run the cabin for you
+Includes a demo mode, so you can try it without the sim
+
+MULTIPLAYER added
+mobile version in the work
 
 <img width="1818" height="834" alt="224835" src="https://github.com/user-attachments/assets/49063ffb-3aa4-4b5e-9fc8-b10640d26be3" />
 <img width="1176" height="669" alt="224843" src="https://github.com/user-attachments/assets/8e27e9a5-eecb-40ef-b2ca-761fb4c70341" />
