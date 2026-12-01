@@ -43,7 +43,7 @@ Includes a demo mode, so you can try it without the sim
 
 MULTIPLAYER added
 mobile version in the work
-Download the exe in the Release tab - https://github.com/Trko0045/CabinCrew-Sim/releases/tag/MFS2020%2F2024
+[Download the exe in the Release tab](https://github.com/Trko0045/CabinCrew-Sim/releases/tag/v.0.3.0.2.0.100(BETA))
 
 <img width="1818" height="834" alt="224835" src="https://github.com/user-attachments/assets/49063ffb-3aa4-4b5e-9fc8-b10640d26be3" />
 <img width="1176" height="669" alt="224843" src="https://github.com/user-attachments/assets/8e27e9a5-eecb-40ef-b2ca-761fb4c70341" />
