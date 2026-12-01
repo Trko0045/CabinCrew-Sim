@@ -1,12 +1,17 @@
-<!-- CabinCrewSim v0.3.0.2.0.100.BETA -->
+<!-- CabinCrewSim v0.3.0.2.0.101.01.BETA  |  BUILD: PHONE (offline game + online crew, no sim links)  |  built from the PC edition v0.3.0.2.0.101.BETA -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>CabinCrew Sim</title>
+<title>CabinCrew Sim PHONE</title>
+<meta name="theme-color" content="#0b1018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>/* PHONE edition: there is no MSFS on a phone, so nothing may ever try to reach FSUIPC (2048), GSX (8744) or localhost */
+(function(){const W=window.WebSocket,bad=u=>/(\/\/|^)(localhost|127\.0\.0\.1|\[::1\])|\/fsuipc/i.test(String(u));
+window.WebSocket=function(u,p){if(bad(u))throw new Error('Sim links are not part of the phone edition');return p===undefined?new W(u):new W(u,p)};window.WebSocket.prototype=W.prototype;['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(k=>window.WebSocket[k]=W[k]);
+const F=window.fetch;window.fetch=function(u){if(bad(typeof u==='string'?u:u&&u.url))return Promise.reject(new Error('blocked'));return F.apply(this,arguments)}})();</script>
 <style>
 :root{--bg:#0b1018;--panel:#141b25;--panel2:#1b2533;--line:#2a3748;--tx:#e6edf5;--mut:#8a9bb1;--acc:#f5a524;--ok:#3ecf8e;--bad:#ef5b5b;--blue:#4c8dff}
 *{box-sizing:border-box}
@@ -293,7 +298,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
 .pgh .ghost{background:transparent;box-shadow:none}
 #plLoc{margin-left:auto}
 #title .ver{position:fixed;left:auto;right:20px;bottom:10px;z-index:3}
-#stoStat{position:relative;z-index:2;margin-top:18px!important;font-size:11px;text-align:center;color:#9fb3cc}
+#stoStat{display:none!important;position:relative;z-index:2;margin-top:18px!important;font-size:11px;text-align:center;color:#9fb3cc}
 @media(max-width:820px){.hubtop{grid-template-columns:1fr auto;row-gap:8px}.hubtabs{grid-column:1/-1;order:3;overflow-x:auto}.hubbrand{display:none}.tgrid,.tgrid.g2{grid-template-columns:1fr}.tgrid .t-loc,.tgrid .t-play,.tgrid .t-s,.tgrid .tile{grid-column:span 1}.tile,.tile.t-loc,.tile.t-play{min-height:200px}.hubtx{min-width:70px}.hubnum{display:none}}
 /* ---- flat, quiet menu theme ---- */
 #title{background:#10151c}
@@ -423,6 +428,87 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
 .ldst{text-align:center;color:#9fb2c9}
 .ldtip{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #e8a33a;border-radius:6px;padding:10px 12px;min-height:44px;font-size:12.5px}
 .ldtip::before{content:"TIP";display:block;font-size:10px;font-weight:800;letter-spacing:.2em;color:#e8a33a;margin-bottom:3px}
+</style>
+<style id="phoneCss">
+/* ===================== PHONE edition: clean screen, options behind tabs ===================== */
+.ph-off{display:none!important}
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+/* things that only exist with MSFS / a PC */
+body.phone #pLink,body.phone #pGsx,body.phone #flightInfo,body.phone #mapwrap,body.phone #bgAttr,body.phone #gsxRemotePanel,
+body.phone #bGsxRemote,body.phone #bWin,body.phone #bMap,body.phone #bBg,body.phone #simdata,body.phone #sbinfo,body.phone #winMenu,
+body.phone #keys,body.phone #tLoc,body.phone #tmFull,body.phone #gsxTog,body.phone #gsxTogSub,body.phone #gMenu,body.phone #gMenuBox,body.phone #gsxBar,
+body.phone #bank .mut,body.phone #fps{display:none!important}
+/* top bar: phase, mood, seatbelt + share / pause only */
+body.phone .top{padding-left:46px;align-items:center}
+body.phone .pills{gap:4px}
+body.phone .pill{padding:3px 9px;font-size:12px}
+body.phone #pMood{font-weight:700}
+body.phone .btns{gap:4px}
+body.phone .btns button{min-height:34px;padding:4px 10px;font-size:14px}
+/* tab strip (☰) */
+#ptabs{display:none;position:fixed;z-index:13;top:calc(52px + env(safe-area-inset-top));left:8px;gap:6px;pointer-events:auto}
+body.phone.ptabs #ptabs{display:flex}
+#ptabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:58px;height:46px;padding:0;font-size:18px;line-height:1;border-radius:12px;background:rgba(20,27,37,.86)}
+#ptabs button span{font-size:9.5px;letter-spacing:.02em;color:var(--mut)}
+#ptabs button.on{background:var(--acc);color:#1a1200;border-color:#fff8}
+#ptabs button.on span{color:#1a1200}
+/* the panels: one at a time, under the tab strip */
+body.phone #leftcol,body.phone #rightcol,body.phone #demo,body.phone #pmore{display:none!important;position:fixed;left:8px;right:8px;top:calc(104px + env(safe-area-inset-top));bottom:auto;width:auto;max-height:calc(100vh - 270px);overflow-y:auto;pointer-events:auto;z-index:12;flex-direction:column;gap:8px;scrollbar-width:thin}
+body.phone #leftcol>.card,body.phone #rightcol>.card{display:none;width:auto}
+body.phone.pt-stats #leftcol,body.phone.pt-needs #rightcol,body.phone.pt-svc #rightcol{display:flex!important}
+body.phone.pt-flight #demo,body.phone.pt-more #pmore{display:block!important}
+body.phone.pt-stats #leftcol>#stats,body.phone.pt-stats #leftcol>#xpwin,body.phone.pt-stats #leftcol>#bank{display:block}
+body.phone.pt-needs #rightcol>#needs,body.phone.pt-svc #rightcol>#ground{display:block}
+body.phone #needs .mut:last-child{display:none}
+body.phone #pmore{padding:10px}
+body.phone #pmore .pmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.phone #pmore button{display:block!important;min-height:44px;font-size:14px}
+body.phone #demo .g{grid-template-columns:1fr 1fr}
+body.phone #demo button{min-height:40px}
+/* messages: only the newest two, small */
+body.phone #log{top:calc(50px + env(safe-area-inset-top));left:8px;width:min(420px,62vw);font-size:12px}
+body.phone #log div:nth-last-child(n+3){display:none}
+body.phone.ptabs #log{display:none}
+/* tray stays out of the way until the 🍽 button is pressed (existing mob rules) */
+body.phone #mpan{width:40px;height:36px;font-size:19px}
+body.phone #mpan.on{background:var(--acc);color:#1a1200}
+/* landscape phones: panels sit on the left half so the cabin stays visible */
+@media (max-height:480px){
+ #ptabs{top:calc(8px + env(safe-area-inset-top));left:316px;gap:4px}
+ #ptabs button{width:44px;height:36px;font-size:16px;border-radius:10px}
+ #ptabs button span{display:none}
+ body.phone #leftcol,body.phone #rightcol,body.phone #demo,body.phone #pmore{left:172px;right:262px;width:auto;top:calc(52px + env(safe-area-inset-top));max-height:calc(100vh - 64px)}
+}
+/* start menu: one column of big tiles */
+body.phone .hubtabs button.ico{display:none}
+body.phone .tgrid,body.phone .tgrid.g2{grid-template-columns:1fr!important;grid-auto-rows:auto}
+body.phone .tile{min-height:132px}
+body.phone #pgPlay .tile{min-height:150px}
+body.phone .tile .tdesc{display:none}
+body.phone .hubchip{max-width:62vw}
+body.phone .gscreen .gcard{max-width:100vw}
+body.phone #setup .sheet{max-width:100vw;border-radius:0}
+body.phone #setup .tabs{overflow-x:auto;flex-wrap:nowrap}
+body.phone #setup .tabs button{flex:none;white-space:nowrap}
+body.phone #setup .grid{grid-template-columns:1fr 1fr}
+@media (max-width:520px){body.phone #setup .grid{grid-template-columns:1fr}}
+
+/* portrait: the top bar can wrap to two rows, so everything below starts lower */
+@media (min-height:481px){
+ #ptabs{top:calc(98px + env(safe-area-inset-top))}
+ body.phone #leftcol,body.phone #rightcol,body.phone #demo,body.phone #pmore{top:calc(152px + env(safe-area-inset-top));max-height:calc(100vh - 320px)}
+ body.phone #log{top:calc(98px + env(safe-area-inset-top))}
+}
+/* solid panels so text is easy to read over the cabin */
+body.phone #leftcol>.card,body.phone #rightcol>.card,body.phone #demo,body.phone #pmore{background:rgba(12,19,30,.94)!important}
+body.phone #demo.col .g,body.phone #demo.col label{display:grid!important}
+
+body.phone.ptabs #actions,body.phone[class*=" pt-"] #actions{visibility:hidden}
+@media (max-height:480px){body.phone .tgrid,body.phone .tgrid.g2{grid-template-columns:1fr 1fr!important}body.phone .tile{min-height:104px}body.phone #pgPlay .tile{min-height:120px}}
+body.phone #jnCode{width:9ch!important;font-size:22px!important}
+body.phone #stoStat{display:none!important}
+body.phone #log{left:8px!important;transform:none!important;align-items:flex-start}
+
 </style>
 </head>
 <body>
@@ -563,7 +649,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
       <div class="pgh"><button id="plBack" class="ghost">‹ BACK</button><h2>PLAY</h2><span class="mut" id="plLoc"></span></div>
       <div class="tgrid g2">
         <div class="tile t-host" id="tmNew" role="button" tabindex="0"><div class="tbg"></div><div class="tart" data-art="host"></div><div class="tpay"><em>Host</em><em>You pay the crew</em></div>
-          <div class="tdesc">Fly it yourself or run the cabin with AI crew, connect your sim, and open the flight so other players can join. Every crew member is paid by you after the flight.</div>
+          <div class="tdesc">Fly it yourself or run the cabin with AI crew, and open the flight so other players can join. Every crew member is paid by you after the flight.</div>
           <div class="tcap"><i class="chev">❯</i><div><b>Manage your own plane</b><span>Pick flight, aircraft &amp; seats · let others join and pay them for the job</span></div></div></div>
         <div class="tile t-crew" id="tmJoin" role="button" tabindex="0"><div class="tbg"></div><div class="tart" data-art="crew"></div><div class="tpay"><em>Join</em><em>Get paid</em><em>Keep your XP</em></div>
           <div class="tdesc">Enter a host’s code, work their cabin and earn the crew pay for every finished flight. All XP you make stays in your own profile.</div>
@@ -578,7 +664,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
     <div class="mut" id="stoStat"></div>
   </div>
   <input type="file" id="sessFile" accept=".json" class="hidden">
-  <div class="ver">CABINCREW SIM · press ENTER to play</div></div>
+  <div class="ver">CABINCREW SIM · PHONE EDITION · v0.3.0.2.0.101.01.BETA</div></div>
 <div id="locDlg" class="gscreen hidden"><div class="gcard"><header><h2>Choose your location</h2><button id="locClose">Back</button></header><div class="body">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="locQ" placeholder="Airport code (CPH, LHR, EKCH from a saved plan…)" style="flex:1;min-width:200px"><button id="locFind">Find</button><button id="locLast">Last landed</button></div>
   <div id="locMap"></div>
@@ -586,9 +672,9 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b id="locSel"></b><button class="pri" id="locOk" style="margin-left:auto">Load me here</button></div>
 </div></div></div>
 <div id="join" class="gscreen hidden"><div class="gcard"><header><h2>Join flight</h2><button id="joinClose">Back</button></header><div class="body">
-  <p class="mut">Join someone else’s session and run their ground services through their GSX and FSUIPC 7. The host presses <b>👥 Share</b> in the top bar while in a flight and tells you a short code. It is a direct peer-to-peer link between your two browsers.</p>
+  <p class="mut">Join someone else’s session and work their cabin as crew. The host presses <b>👥 Share</b> in the top bar while in a flight and tells you a short code. It is a direct peer-to-peer link between your two browsers.</p>
   <h3>Enter the host’s 6-letter code</h3>
-  <div style="display:flex;gap:8px;align-items:center"><input id="jnCode" maxlength="6" placeholder="e.g. K7QD2M" style="font:700 26px ui-monospace,monospace;letter-spacing:.25em;text-transform:uppercase;width:11ch;text-align:center"><button id="jnQuick" class="pri">Join</button></div>
+  <div style="display:flex;gap:8px;align-items:center"><input id="jnCode" maxlength="6" placeholder="K7QD2M" style="font:700 26px ui-monospace,monospace;letter-spacing:.25em;text-transform:uppercase;width:11ch;text-align:center"><button id="jnQuick" class="pri">Join</button></div>
   <div class="mut" id="jnQStat" style="font-size:12px;margin:6px 0 10px"></div>
   <details><summary class="mut" style="cursor:pointer">Quick code does not work? Use the long manual codes instead</summary>
   <h3>1 · Paste the host’s invite code</h3>
@@ -601,7 +687,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
 </div></div></div>
 <div id="remote" class="gscreen hidden"><div class="gcard" style="width:min(880px,96vw)"><header><h2>Remote session</h2><button id="rmLeave">Leave</button></header><div class="body" id="rmBody"></div></div></div>
 <div id="mpHost" class="card hidden" style="position:absolute;right:56px;top:56px;z-index:9;width:290px;font-size:12px;box-shadow:0 12px 50px #000b"><div class="row2"><b>Host this flight</b><button id="mpClose">✕</button></div>
-  <div class="mut" style="font-size:11px;margin:4px 0">Anyone you give the invite code to can see this flight and run its ground services through your GSX / FSUIPC.</div>
+  <div class="mut" style="font-size:11px;margin:4px 0">Anyone you give the invite code to can join this flight and work its cabin as crew.</div>
   <button id="mpQuick" class="pri">Get a join code</button>
   <div id="mpCode" style="font:700 30px ui-monospace,monospace;letter-spacing:.2em;text-align:center;margin:6px 0;user-select:all"></div>
   <details><summary class="mut" style="cursor:pointer">Manual long codes (fallback)</summary>
@@ -616,7 +702,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
   <div class="pmenu">
     <button class="gbtn hot" id="pmRes"><i>▶</i><span>Resume</span></button>
     <button class="gbtn" id="pmSet"><i>⚙</i><span>Settings</span></button>
-    <button class="gbtn" id="pmFlight"><i>🛫</i><span>Flight setup<small>Change flight, seats or the sim connection</small></span></button>
+    <button class="gbtn" id="pmFlight"><i>🛫</i><span>Flight setup<small>Change flight or seats</small></span></button>
     <button class="gbtn" id="pmHow"><i>❓</i><span>Controls</span></button>
     <button class="gbtn" id="pmEnd"><i>⏹</i><span>End flight<small>Stops the session for good – the saved flight is cleared</small></span></button>
     <button class="gbtn" id="pmSave"><i>💾</i><span>Save session to file<small>A backup you can load again from the main menu</small></span></button>
@@ -639,12 +725,12 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
 <div id="fps" class="hidden">-- fps</div>
 <div id="setup" class="overlay hidden">
   <div class="sheet">
-    <div class="sheetHead"><button id="toTitle" style="margin-right:10px">← Menu</button><h1>✈ Flight setup</h1><span class="mut">Top-down cabin mini-game · MSFS 2020 + FSUIPC 7 · boarding &amp; doors stay with GSX</span></div>
+    <div class="sheetHead"><button id="toTitle" style="margin-right:10px">← Menu</button><h1>✈ Flight setup</h1><span class="mut">Top-down cabin mini-game · phone edition</span></div>
     <nav class="tabs">
       <button data-tab="t1" class="on">1 · Flight</button>
       <button data-tab="tL">2 · Aircraft</button>
       <button data-tab="t2">3 · Cabin &amp; seats</button>
-      <button data-tab="t3">4 · Connect &amp; play</button>
+      <button data-tab="t3">4 · Crew &amp; play</button>
     </nav>
 
     <section id="t1" class="tab on">
@@ -733,7 +819,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
       <div class="note">GSX Remote is GSX's own web service on <b>http://127.0.0.1:8744/</b> (enable <b>Remote Control Server</b> in GSX settings). Use the <b>GSX Remote</b> button in the HUD to open its full control panel inside the game.</div>
       <div class="sec">Ready?</div>
       <div class="grid">
-        <button id="demoBtn">Play without the sim (demo mode)</button>
+        <button id="demoBtn">▶ Start cabin game</button>
         <button id="start" class="pri">▶ Start cabin game</button>
       </div>
     </section>
@@ -756,7 +842,7 @@ input,select,textarea{background:rgba(5,10,18,.55);border:1px solid rgba(255,255
 </div>
 
 <script>
-const APP_VERSION='v0.3.0.2.0.100.BETA';   // shown in Settings > App info
+const APP_VERSION='v0.3.0.2.0.101.01.BETA';const APP_BUILD='PHONE · offline + online (no MSFS / FSUIPC / GSX)';   // shown in Settings > App info
 const isDev=()=>window.CC_BUILD==='Development';   // the build flag lives at the very bottom of the file
 'use strict';
 /* =========================================================
@@ -1281,6 +1367,7 @@ const S={
   link:{mode:'none',ws:null,want:false,retry:null,status:'Not connected'},
 };
 let R=null,W=null;      // run state, world
+Object.assign(S.cfg,{worldMode:'sim',gsx:false,sb:'auto',phone:'on',mapKind:'vector',bg:true,autoDeb:true});   // PHONE edition: simulated world, no GSX / sim
 const keys={};
 
 /* =========================================================
@@ -1510,6 +1597,7 @@ function linkStart(){
 }
 function linkHosts(){const h=S.cfg.host||'localhost';return [...new Set([h,'127.0.0.1','localhost','[::1]'])]}
 function linkOpen(){
+  return;   // PHONE edition: no sim link
   if(MPG)return;   // guests never talk to their own simulator
   if(S.link.ws)try{S.link.ws.onclose=null;S.link.ws.close()}catch(e){}
   const hosts=linkHosts(),host=hosts[(S.link.hi||0)%hosts.length];
@@ -1726,7 +1814,7 @@ function startGame(demo){
   // already airborne / not at gate: cabin is already boarded
   updatePhase(0);
   if(R.phase!=='gate'&&S.link.mode==='fsuipc'){if(boardEvidence()){if(!RESUME_SV)seatEveryone();R.board.state='done';R.boarded=true;log('Joined mid-flight – cabin already boarded.','warn')}else emptyCabin()}
-  else log('Cabin ready. Start boarding when GSX does (or use the button).');
+  else log('Cabin ready. Press Start boarding when you are ready.');
   updPills();
 }
 /* passengers only sit in the plane if they really boarded: boarding was started in this game, the saved session had them seated, or GSX reports boarded passengers. Otherwise the cabin stays empty (crew at most). */
@@ -2021,8 +2109,10 @@ function updatePax(dt){
 }
 function enterLav(p,lav){lav.occ=p;p.state='inlav';p.t=rr(14,34);p.path=[];p.waitT=undefined;p.lav=lav;p.x=lav.cx;p.y=lav.y+lav.h/2}
 function goLav(p){
-  const lav=W.lavs.slice().sort((a,b)=>(a.queue.length+(a.occ?1:0))-(b.queue.length+(b.occ?1:0)))[0];
-  if(lav.queue.length>=5)return;
+  /* closest toilet first: distance from where the passenger is now, plus a penalty for every person occupying / waiting (about 45 units each), so a short queue next door still beats a long walk */
+  const cost=l=>Math.hypot(p.x-l.door.x,p.y-l.door.y)+(l.queue.length+(l.occ?1:0))*45;
+  const lav=W.lavs.filter(l=>l.queue.length<5).sort((a,b)=>cost(a)-cost(b))[0];
+  if(!lav)return;
   p.lav=lav;
   let ai=0,bd=1e9;W.aisleX.forEach((ax,i)=>{const d=Math.abs(ax-lav.door.x);if(d<bd){bd=d;ai=i}});
   const pts=route(p.x,p.y,ai,lav.door.y,p.off).concat([[lav.door.x,lav.door.y]]);
@@ -4026,7 +4116,7 @@ function openProfile(){
   d.innerHTML=`<div class="card" style="width:min(560px,96vw);max-height:92vh;overflow:auto;font-size:13px">
     <div class="row2"><b style="font-size:16px">👤 ${esc(p.name||S.cfg.pName)||'Your profile'}</b><button id="pfX">✕</button></div>
     <label class="pfnm">Your name<input id="pfName" value="${esc(S.cfg.pName||p.name)}" maxlength="16" placeholder="Shown above your character and to other players"></label>
-    <div class="mut" style="font-size:11px;margin-bottom:8px">Saved in this browser · profile id ${esc(p.uid)} – the same id is used when you join other pilots’ flights, so they remember you.</div>
+    <div class="mut" style="font-size:11px;margin-bottom:8px">Profile id ${esc(p.uid)} – the same id is used when you join other pilots’ flights, so they remember you.</div>
     <div class="pftabs"><button id="pfTabO" class="on">Overview</button><button id="pfTabA">Appearance</button></div>
     <div id="pfOv"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${[['Flights',p.flights],['Total XP',p.xp],['Earned as crew',euro(p.earned)],['Served',p.served],['Duty free sold',p.sold],['Greeted',p.greeted]].map(a=>`<div class="card" style="text-align:center;padding:6px"><b>${a[1]}</b><div class="mut" style="font-size:11px">${a[0]}</div></div>`).join('')}</div>
     <b>Airline account (when you host)</b>
@@ -4065,7 +4155,7 @@ function openProfile(){
   $('pfRst').onclick=()=>{if(confirm('Delete your profile, airline account and crew list from this browser?')){_pf=null;try{localStorage.removeItem(PF_KEY);localStorage.removeItem(ACC_KEY);localStorage.removeItem(ROS_KEY)}catch(e){}CCN[PF_KEY]=CCN[ACC_KEY]=CCN[ROS_KEY]=null;openProfile()}}}
 
 /* ---------- phone mode: touch joystick, action buttons, pinch zoom ---------- */
-const isPhone=()=>S.cfg.phone==='on'||(S.cfg.phone!=='off'&&(matchMedia('(pointer:coarse)').matches||innerWidth<760));
+const isPhone=()=>true;   // PHONE edition
 function applyMob(){const on=isPhone();document.body.classList.toggle('mob',on);if(!on)document.body.classList.remove('mpan','mtray');try{resize()}catch(e){}}
 addEventListener('resize',applyMob);
 {
@@ -6089,7 +6179,7 @@ function buildSettings(){
   const q=document.createElement('input');q.type='search';q.placeholder='Search settings…';q.value=setQ;q.className='setQ';
   q.oninput=()=>{setQ=q.value.trim().toLowerCase();fill()};side.appendChild(q);
   if(setPg==='dev'&&!isDev())setPg='gen';
-  SPAGES.filter(p=>p[0]!=='dev'||isDev()).forEach(([id,ic,nm])=>{const b=document.createElement('button');b.className='setTab';b.dataset.p=id;b.innerHTML=`<i>${ic}</i>${nm}`;b.onclick=()=>{setPg=id;setQ='';q.value='';try{store('cc_ui',Object.assign(load('cc_ui',null)||{},{sp:id}))}catch(e){}fill()};side.appendChild(b)});
+  SPAGES.filter(p=>p[0]!=='dev'&&p[0]!=='sim'&&p[0]!=='win').forEach(([id,ic,nm])=>{const b=document.createElement('button');b.className='setTab';b.dataset.p=id;b.innerHTML=`<i>${ic}</i>${nm}`;b.onclick=()=>{setPg=id;setQ='';q.value='';try{store('cc_ui',Object.assign(load('cc_ui',null)||{},{sp:id}))}catch(e){}fill()};side.appendChild(b)});
   const B=document.createElement('div');B.className='setMain';root.append(side,B);
   fill();
   function fill(){
@@ -6103,6 +6193,7 @@ function buildSettings(){
     ord.forEach(s=>{
       if(s.sec)return;
       const pm=s.k&&SPMAP[s.k]?SPMAP[s.k]:['sim',s.t==='gsxmenu'?'GSX menu buttons (auto-press)':s.t==='gsxinfo'?'GSX services':'GSX services · optional variable names'];
+      if(pm[0]==='sim'||['phone','gsx','eur','eurRate','bg','bgStyle','bgq','mapKind','mapBase','vTheme','vNav','vLabels','worldMode'].includes(s.k))return;
       if(!want(pm[0],s))return;n++;sub(pm[1]);addRow(s,B)});
     if(!setQ&&setPg==='win'||setQ&&'windows panels'.includes(setQ)){sub('Panels on screen');WINS.filter(w=>w[0]!=='bg').forEach(([k,nm])=>{if(setQ&&!nm.toLowerCase().includes(setQ)&&!'windows panels'.includes(setQ))return;n++;
       const row=document.createElement('div');row.className='srow';row.innerHTML=`<div class="t"><span>${nm}</span></div><label class="sw"><input type="checkbox" ${S.cfg.win[k]!==false?'checked':''}><span></span></label>`;
@@ -6110,7 +6201,7 @@ function buildSettings(){
       B.appendChild(row)})}
     if(!setQ&&setPg==='info'||setQ&&'app info version build about author'.includes(setQ)){sub('About this app');n++;
       const sx=S.sim||{},ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[ua.slice(0,40)])[0].replace('/',' ');
-      const rows=[['Version',APP_VERSION],['Build',(window.CC_BUILD||'Production')+(isDev()?' (developer options available)':' (developer options locked)')],['Author','cmdrGreen'],
+      const rows=[['Version',APP_VERSION],['Edition',APP_BUILD],['Build',(window.CC_BUILD||'Production')+(isDev()?' (developer options available)':' (developer options locked)')],['Author','cmdrGreen'],
         ['Mode',S.link.mode==='fsuipc'?'Linked to the sim (FSUIPC)':S.link.mode==='demo'?'Offline simulation':'Not connected'],
         ['FSUIPC link',S.link.status||'–'],['GSX',gsxIsLive()?'Linked'+(gwsFresh()?' + GSX Pro socket':''):'Not linked'],
         ['Flight',(S.flight&&(S.flight.fltno||'–'))+' · '+((S.flight&&S.flight.orig)||'')+(S.flight&&S.flight.dest?' → '+S.flight.dest:'')],
@@ -6177,440 +6268,41 @@ if(CC_SAVED&&CC_SAVED.f)Object.assign(S.flight,CC_SAVED.f);
 initSetup();restoreFlight();
 requestAnimationFrame(frame);
 </script>
-
-<!-- ===================== DEVMON: GSX + FSUIPC monitor (debug module) =====================
-  Only active when Settings > Developer > "Developer mode" AND "GSX + FSUIPC monitor" are both on.
-  UNINSTALL: delete everything from this comment down to the DEVMON END comment. Nothing else in the game refers to it.
-  UPDATE: replace the text inside <script id="gfmSrc"> with the new monitor HTML, with every "</" written as "<\/" (the loader turns it back).
-  Current monitor version: v0.0.3 (the original file is a standalone page and runs unchanged inside the panel). -->
-<script type="text/plain" id="gfmSrc" data-version="0.0.3"><!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GSX + FSUIPC Monitor v0.0.3<\/title>
-<style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#17253a;--line:#293b54;--txt:#e8eef7;--muted:#9aabc1;--green:#38c98a;--red:#ff6878;--blue:#72a9ff;--amber:#f4c46a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}
-header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}.sub,.muted{color:var(--muted)}main{max-width:1280px;margin:auto;padding:20px;display:grid;gap:16px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}
-input,textarea{width:100%;background:#0b1422;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:8px;font:inherit}
-textarea{min-height:70px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-button{background:#25466e;color:#fff;border:1px solid #37618f;border-radius:7px;padding:8px 11px;font-weight:600;cursor:pointer}
-button:hover{filter:brightness(1.15)}button.secondary{background:var(--panel2);border-color:var(--line)}
-button:disabled{opacity:.4;cursor:not-allowed}.status{font-size:12px;padding:5px 9px;border-radius:20px}
-.status.on{background:#123d31;color:#83e7bb}.status.off{background:#48232d;color:#ff9ba5}
-.log{height:300px;overflow:auto;background:#09111d;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace}
-.logline{padding:2px 0;border-bottom:1px solid #172336;overflow-wrap:anywhere;white-space:pre-wrap}.time{color:#6f829b}.rx{color:#9fd7ff}.tx{color:#f4c46a}.err{color:#ff8995}.ev{color:#82e3b5}
-.note{border-left:3px solid var(--amber);padding:9px 11px;background:#292416;color:#e9d8ad;border-radius:5px;font-size:12px}
-.small{font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid #1d2c42}th{color:var(--muted);font-weight:600;position:sticky;top:0;background:#0f1826;z-index:1}
-.scroll{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#0d1626;padding:4px 6px}
-.scroll.tall{max-height:320px}.count{color:var(--muted);font-size:12px;font-weight:400}
-tr.flash td{background:#1f3a2c;transition:background 0s}td{transition:background 1.2s}
-.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#283447}
-.s1{background:#1c3557;color:#9cc4ff}.s2{background:#2a2f38;color:#8792a2}.s3{background:#3a2d4d;color:#c9a8ff}.s4{background:#4a3b14;color:#f4c46a}.s5{background:#4a2a14;color:#ffb36b}.s6{background:#123d31;color:#83e7bb}
-.menu button{display:block;width:100%;text-align:left;margin:4px 0;background:var(--panel2);border-color:var(--line);font-weight:500}
-label.chk{display:flex;gap:6px;align-items:center;color:var(--txt);font-size:13px}label.chk input{width:auto}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-<\/style>
-<\/head>
-<body>
-<header>
- <div><h1>GSX + FSUIPC Monitor <span class="muted small">v0.0.3<\/span><\/h1><div class="sub">MSFS · GSX Pro Remote API (4.0.6+) · FSUIPC7 WebSocket Server<\/div><\/div>
- <div class="row"><span id="fsStatus" class="status off">FSUIPC disconnected<\/span><span id="gsxStatus" class="status off">GSX disconnected<\/span><\/div>
-<\/header>
-<main>
- <div class="grid">
-  <section class="panel">
-   <h2>FSUIPC7 WebSocket<\/h2>
-   <label>WebSocket URL<\/label><input id="fsUrl" value="ws://127.0.0.1:2048/fsuipc/">
-   <label>Subprotocol<\/label><input id="fsProtocol" value="fsuipc">
-   <label class="chk" style="margin-top:10px"><input type="checkbox" id="fsAuto" checked> On connect: find all FSDT_GSX_* L:Vars and watch them<\/label>
-   <div class="actions"><button id="fsConnect">Connect FSUIPC<\/button><button id="fsDisconnect" class="secondary" disabled>Disconnect<\/button><\/div>
-  <\/section>
-  <section class="panel">
-   <h2>GSX Remote API WebSocket<\/h2>
-   <label>WebSocket URL<\/label><input id="gsxUrl" value="ws://127.0.0.1:8744/">
-   <label>Handshake sent on connect (one JSON message per line)<\/label>
-   <textarea id="gsxHandshake">{"type":"hello"}
-{"type":"subscribe","topics":["state"]}<\/textarea>
-   <div class="actions"><button id="gsxConnect">Connect GSX<\/button><button id="gsxDisconnect" class="secondary" disabled>Disconnect<\/button><\/div>
-   <p class="small muted">GSX only sends data after a hello + subscribe. If GSX replies with an error, copy the exact handshake from GSX's own web remote (see the setup notes below) into this box. It is saved in your browser.<\/p>
-  <\/section>
- <\/div>
-
- <section class="panel">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Event feed (what the cabin crew app should react to)<\/h2><button id="clearEvents" class="secondary">Clear<\/button><\/div>
-  <div id="events" class="log" style="height:200px;margin-top:10px"><\/div>
- <\/section>
-
- <div class="grid">
-  <section class="panel">
-   <h2>GSX services (Remote API state) <span id="svcCount" class="count"><\/span><\/h2>
-   <div id="gsxServices" class="scroll small muted">No state received yet.<\/div>
-   <h2 style="margin-top:16px">GSX menu<\/h2>
-   <div class="actions" style="margin-top:0"><button id="menuToggle" class="secondary" disabled>Open / close GSX menu<\/button><\/div>
-   <div id="gsxMenu" class="menu scroll small muted" style="margin-top:8px">Menu closed or unknown.<\/div>
-   <label>Command template ($VERB and $ARGS are replaced)<\/label>
-   <input id="cmdTpl" value='{"type":"command","command":"$VERB","args":$ARGS}'>
-  <\/section>
-  <section class="panel">
-   <h2>GSX L:Vars (FSUIPC) <span id="lvarCount" class="count"><\/span><\/h2>
-   <div class="actions" style="margin-top:0"><button id="discover" class="secondary" disabled>Find GSX L:Vars again<\/button><button id="reloadVars" class="secondary" disabled>Reload L:Vars<\/button><button id="stopWatch" class="secondary" disabled>Stop watching<\/button><\/div>
-   <input id="lvarFilter" placeholder="Filter L:Vars, e.g. BOARDING or STATE" style="margin-top:10px">
-   <label class="chk" style="margin-top:6px"><input type="checkbox" id="lvarNonZero"> Only show L:Vars with a value other than 0<\/label>
-   <div id="lvarTable" class="scroll tall small muted" style="margin-top:8px">Not watching yet.<\/div>
-   <label>Add an L:Var to watch (without L: prefix)<\/label>
-   <div class="row" style="flex-wrap:nowrap"><input id="lvarName" placeholder="e.g. FSDT_GSX_BOARDING_STATE"><button id="watchAdd" disabled>Add<\/button><\/div>
-  <\/section>
- <\/div>
-
- <div class="grid">
-  <section class="panel">
-   <h2>Raw FSUIPC command<\/h2>
-   <textarea id="fsRaw">{ "command": "about.read", "name": "about" }<\/textarea>
-   <div class="actions"><button id="fsSend" disabled>Send to FSUIPC<\/button><\/div>
-  <\/section>
-  <section class="panel">
-   <h2>Raw GSX message<\/h2>
-   <textarea id="gsxRaw" placeholder='{"type":"command", ...}'><\/textarea>
-   <div class="actions"><button id="gsxSend" disabled>Send to GSX<\/button><\/div>
-  <\/section>
- <\/div>
-
- <section class="panel">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Traffic log<\/h2><div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="hideRepeats" checked> Hide FSUIPC read replies with no changes<\/label><button id="clearLog" class="secondary">Clear<\/button><button id="exportLog" class="secondary">Export log<\/button><\/div><\/div>
-  <div id="log" class="log" style="margin-top:10px"><\/div>
- <\/section>
-
- <section class="panel">
-  <h2>Setup notes<\/h2>
-  <ul class="small muted">
-   <li><b>GSX:<\/b> needs GSX Pro 4.0.6 or newer, with <i>Remote control server<\/i> turned on in GSX Settings (default port 8744). Check it works by opening <code>http://127.0.0.1:8744/<\/code> in Chrome. You should see GSX's own remote page.<\/li>
-   <li><b>Getting the exact GSX handshake:<\/b> on that GSX remote page press F12 → <i>Network<\/i> → filter <i>WS<\/i> → reload → click the connection → <i>Messages<\/i>. The green (outgoing) lines at the top are the hello/subscribe messages. Paste them into the handshake box. Clicking a menu item there also shows the exact command format.<\/li>
-   <li>The full spec is the <i>Remote API guide<\/i> included with your GSX install (look in the GSX folder under <code>Addon Manager<\/code>).<\/li>
-   <li><b>FSUIPC:<\/b> start the FSUIPC WebSocket Server (port 2048). GSX L:Vars only exist after the aircraft is loaded and GSX (Couatl) is running. If none are found, press <i>Reload L:Vars<\/i>, then <i>Find GSX L:Vars again<\/i>.<\/li>
-   <li>GSX service state values: 1 available · 2 not available · 3 bypassed · 4 requested · 5 in progress · 6 completed.<\/li>
-   <li>If the GSX connection closes right after it opens, the server may be refusing pages opened from a file. Serve the page locally instead: <code>python -m http.server 8000<\/code> in this folder, then open <code>http://localhost:8000/gsx_fsuipc_monitor_v0.0.3.html<\/code>.<\/li>
-  <\/ul>
- <\/section>
-<\/main>
-<script>
-(() => {
- const $ = id => document.getElementById(id);
- const STATE_NAMES={1:'Available',2:'Not available',3:'Bypassed',4:'Requested',5:'In progress',6:'Completed'};
- const DEFAULT_LVARS=['FSDT_GSX_COUATL_STARTED','FSDT_GSX_DEBOARDING_STATE','FSDT_GSX_CATERING_STATE','FSDT_GSX_REFUELING_STATE','FSDT_GSX_BOARDING_STATE','FSDT_GSX_DEPARTURE_STATE','FSDT_GSX_DEICING_STATE','FSDT_GSX_NUMPASSENGERS','FSDT_GSX_NUMPASSENGERS_BOARDING_TOTAL','FSDT_GSX_NUMPASSENGERS_DEBOARDING_TOTAL','FSDT_GSX_BOARDING_CARGO_PERCENT','FSDT_GSX_DEBOARDING_CARGO_PERCENT','FSDT_GSX_FUELHOSE_CONNECTED','FSDT_GSX_JETWAY'];
- let fs=null, gsx=null, gsxState={}, menuOpen=false;
- const lvars=new Map(); // name -> value
- const changed=new Set();
- const lines=[];
-
- // persist editable fields
- ['fsUrl','gsxUrl','gsxHandshake','cmdTpl'].forEach(id=>{
-   try{const v=localStorage.getItem('gfm_'+id);if(v!==null)$(id).value=v}catch(e){}
-   $(id).addEventListener('change',()=>{try{localStorage.setItem('gfm_'+id,$(id).value)}catch(e){}});
- });
-
- function addLine(box,cls,head,text){
-   const t=new Date().toLocaleTimeString();
-   const div=document.createElement('div');div.className='logline '+cls;
-   const tm=document.createElement('span');tm.className='time';tm.textContent=`[${t}] `;
-   const b=document.createElement('b');b.textContent=head;
-   div.append(tm,b,document.createTextNode(text));box.append(div);
-   while(box.childElementCount>1500)box.firstChild.remove();
-   box.scrollTop=box.scrollHeight;return t;
- }
- function log(source,kind,data){
-   let text;try{text=typeof data==='string'?data:JSON.stringify(data)}catch(e){text=String(data)}
-   const t=addLine($('log'),kind==='RX'?'rx':kind==='TX'?'tx':kind==='ERROR'?'err':'',`${source} ${kind}: `,text);
-   lines.push(`[${t}] ${source} ${kind}: ${text}`);
- }
- function event(text){const t=addLine($('events'),'ev','',text);lines.push(`[${t}] EVENT: ${text}`)}
- const stName=v=>STATE_NAMES[v]?`${STATE_NAMES[v]} (${v})`:String(v);
-
- function status(which,on){
-   const el=$(which+'Status');el.textContent=(which==='fs'?'FSUIPC':'GSX')+(on?' connected':' disconnected');
-   el.className='status '+(on?'on':'off');
-   $(which+'Connect').disabled=on;$(which+'Disconnect').disabled=!on;
-   if(which==='fs')['discover','reloadVars','stopWatch','fsSend','watchAdd'].forEach(id=>$(id).disabled=!on);
-   else ['gsxSend','menuToggle'].forEach(id=>$(id).disabled=!on);
- }
- function sendRaw(which,obj){
-   const s=which==='fs'?fs:gsx;const src=which==='fs'?'FSUIPC':'GSX';
-   if(!s||s.readyState!==WebSocket.OPEN){log(src,'ERROR','Not connected');return false}
-   const raw=typeof obj==='string'?obj:JSON.stringify(obj);
-   try{JSON.parse(raw)}catch(e){log(src,'ERROR','Invalid JSON: '+e.message);return false}
-   s.send(raw);log(src,'TX',raw);return true;
- }
-
- /* ---------------- FSUIPC ---------------- */
- function fsConnect(){
-   const url=$('fsUrl').value.trim();
-   let s;try{s=new WebSocket(url,$('fsProtocol').value.trim()||undefined)}catch(e){log('FSUIPC','ERROR',e.message);return}
-   fs=s;
-   s.onopen=()=>{status('fs',true);log('FSUIPC','OPEN',url);sendRaw('fs',{command:'about.read',name:'about'});if($('fsAuto').checked)setTimeout(discover,300)};
-   s.onmessage=e=>handleFs(e.data);
-   s.onerror=()=>log('FSUIPC','ERROR','WebSocket error: is the FSUIPC WebSocket Server running on this URL?');
-   s.onclose=e=>{log('FSUIPC','CLOSE',`code ${e.code} ${e.reason||''}`);fs=null;status('fs',false)};
- }
- function discover(){sendRaw('fs',{command:'vars.list',name:'gsxlist'})}
- function collectGsxNames(x,out){
-   if(typeof x==='string'){const m=x.replace(/^L:/,'');if(/^FSDT_GSX_/.test(m))out.add(m)}
-   else if(Array.isArray(x))x.forEach(v=>collectGsxNames(v,out));
-   else if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){collectGsxNames(k,out);collectGsxNames(v,out)}
- }
- function startWatch(names){
-   names.forEach(n=>{if(!lvars.has(n))lvars.set(n,undefined)});
-   sendRaw('fs',{command:'vars.declare',name:'gsx',changesOnly:true,vars:[...lvars.keys()].map(n=>({name:n}))});
-   setTimeout(()=>sendRaw('fs',{command:'vars.read',name:'gsx',changesOnly:true,interval:250}),250);
-   renderLvars();
- }
- function handleFs(raw){
-   let m;try{m=JSON.parse(raw)}catch(e){log('FSUIPC','RX',raw);return}
-   const quiet=m.command==='vars.read'&&m.success&&(!m.data||(typeof m.data==='object'&&!Object.keys(m.data).length));
-   if(!(quiet&&$('hideRepeats').checked))log('FSUIPC','RX',raw);
-   if(m.success===false){event(`FSUIPC error on ${m.command}: ${m.errorMessage||m.errorCode||'unknown'}`);return}
-   if(m.command==='vars.list'&&m.name==='gsxlist'){
-     const found=new Set();collectGsxNames(m.data,found);
-     if(found.size){event(`FSUIPC: found ${found.size} GSX L:Vars. Watching them.`);startWatch([...found])}
-     else{event('FSUIPC: no FSDT_GSX_* L:Vars in the list. Watching the standard GSX L:Vars anyway. (Is GSX running and the aircraft loaded? Try Reload L:Vars.)');startWatch(DEFAULT_LVARS)}
-   }
-   if(m.command==='vars.read'&&m.data)applyLvarData(m.data);
-   if(m.command==='about.read'&&m.data)event('FSUIPC server: '+JSON.stringify(m.data));
- }
- function applyLvarData(d){
-   const pairs=Array.isArray(d)?d.map(v=>[v.name,v.value]):Object.entries(d);
-   for(const [rawName,val] of pairs){
-     const n=String(rawName).replace(/^L:/,'');const old=lvars.get(n);
-     if(old===val)continue;lvars.set(n,val);changed.add(n);
-     if(/_STATE$/.test(n))event(`L:${n}: ${old===undefined?'':stName(old)+' → '}${stName(val)}`);
-     else event(`L:${n} = ${val}${old===undefined?'':' (was '+old+')'}`);
-   }
-   renderLvars();
- }
- function renderLvars(){
-   if(!lvars.size){$('lvarTable').textContent='Not watching yet.';$('lvarCount').textContent='';return}
-   const box=$('lvarTable'),keep=box.scrollTop;
-   const f=$('lvarFilter').value.trim().toUpperCase(),nz=$('lvarNonZero').checked;
-   const tb=document.createElement('table');tb.innerHTML='<tr><th>L:Var<\/th><th>Value<\/th><\/tr>';
-   let shown=0;
-   for(const [n,v] of [...lvars].sort((a,b)=>a[0].localeCompare(b[0]))){
-     if(f&&!n.includes(f))continue;if(nz&&(v===undefined||v===0))continue;shown++;
-     const tr=tb.insertRow();if(changed.has(n))tr.className='flash';
-     tr.insertCell().textContent=n.replace(/^FSDT_GSX_/,'');tr.cells[0].title=n;const c=tr.insertCell();
-     if(v===undefined)c.textContent='–';
-     else if(/_STATE$/.test(n)){const p=document.createElement('span');p.className='pill s'+v;p.textContent=stName(v);c.append(p)}
-     else c.textContent=v;
-   }
-   box.replaceChildren(shown?tb:Object.assign(document.createElement('div'),{textContent:'No L:Vars match the filter.'}));box.scrollTop=keep;
-   $('lvarCount').textContent=`· ${shown} of ${lvars.size} shown (FSDT_GSX_ prefix hidden)`;
-   if(changed.size){changed.clear();requestAnimationFrame(()=>box.querySelectorAll('tr.flash').forEach(r=>r.className=''))}
- }
-
- /* ---------------- GSX Remote API ---------------- */
- function gsxConnect(){
-   const url=$('gsxUrl').value.trim();
-   let s;try{s=new WebSocket(url)}catch(e){log('GSX','ERROR',e.message);return}
-   gsx=s;
-   s.onopen=()=>{
-     status('gsx',true);log('GSX','OPEN',url);
-     const msgs=$('gsxHandshake').value.split('\n').map(l=>l.trim()).filter(Boolean);
-     msgs.forEach((m,i)=>setTimeout(()=>sendRaw('gsx',m),i*200));
-     setTimeout(()=>{if(!Object.keys(gsxState).length)event('GSX: connected, but no state has arrived yet. Check the log for an error reply. The handshake may need the exact format from the Remote API guide (see setup notes).')},4000);
-   };
-   s.onmessage=e=>handleGsx(e.data);
-   s.onerror=()=>log('GSX','ERROR','WebSocket error: is "Remote control server" on in GSX Settings, and is GSX 4.0.6+?');
-   s.onclose=e=>{log('GSX','CLOSE',`code ${e.code} ${e.reason||''}`);gsx=null;status('gsx',false)};
- }
- function setPath(obj,path,value){
-   const parts=String(path).split('/').filter(Boolean).map(p=>p.replace(/~1/g,'/').replace(/~0/g,'~'));
-   if(!parts.length)return value;
-   let o=obj;for(let i=0;i<parts.length-1;i++){const k=parts[i];if(o[k]===null||typeof o[k]!=='object')o[k]=/^\d+$/.test(parts[i+1])?[]:{};o=o[k]}
-   o[parts[parts.length-1]]=value;return obj;
- }
- const svcKey=(s,i)=>s&&(s.id??s.name??s.service??s.label??i);
- const svcState=s=>s&&(s.state??s.stateRaw??s.status);
- function diffServices(before,after){
-   const b=new Map((Array.isArray(before)?before:[]).map((s,i)=>[svcKey(s,i),svcState(s)]));
-   (Array.isArray(after)?after:[]).forEach((s,i)=>{
-     const k=svcKey(s,i),now=svcState(s),old=b.get(k);
-     if(old!==now)event(`GSX ${s.name??s.label??k}: ${old===undefined?'':stName(old)+' → '}${stName(now)}${s.detail?' · '+(typeof s.detail==='string'?s.detail:JSON.stringify(s.detail)):''}`);
-   });
- }
- function handleGsx(raw){
-   log('GSX','RX',raw);
-   let m;try{m=JSON.parse(raw)}catch(e){return}
-   const before=JSON.parse(JSON.stringify(gsxState.services||[]));
-   const prevMenu=JSON.stringify([gsxState.menuShown,gsxState.menu]);
-   if(m.type==='snapshot'){const {type,...rest}=m;gsxState=rest.state&&typeof rest.state==='object'?rest.state:rest;event('GSX: state snapshot received ('+Object.keys(gsxState).join(', ')+')')}
-   else if(m.type==='patch'){
-     if(Array.isArray(m.patches))m.patches.forEach(p=>gsxState=setPath(gsxState,p.path,p.value));
-     else gsxState=setPath(gsxState,m.path,m.value);
-   }
-   else if(m.type==='hello'||m.type==='result'||m.type==='error'){if(m.type==='error'||m.ok===false||m.success===false)event('GSX replied with an error: '+raw)}
-   else return;
-   diffServices(before,gsxState.services);
-   if(JSON.stringify([gsxState.menuShown,gsxState.menu])!==prevMenu){
-     const t=gsxState.menu&&(gsxState.menu.title||gsxState.menu.header);
-     if(gsxState.menuShown!==undefined)event(`GSX menu ${gsxState.menuShown?'opened':'closed'}${t&&gsxState.menuShown?': '+t:''}`);
-     else if(t)event('GSX menu: '+t);
-   }
-   renderGsx();
- }
- function renderGsx(){
-   const svcs=gsxState.services;
-   if(Array.isArray(svcs)&&svcs.length){
-     const tb=document.createElement('table');tb.innerHTML='<tr><th>Service<\/th><th>State<\/th><th>Detail<\/th><\/tr>';
-     svcs.forEach((s,i)=>{const tr=tb.insertRow();tr.insertCell().textContent=s.name??s.label??svcKey(s,i);
-       const c=tr.insertCell(),v=svcState(s),p=document.createElement('span');p.className='pill s'+v;p.textContent=stName(v);c.append(p);
-       tr.insertCell().textContent=s.detail==null?'':(typeof s.detail==='string'?s.detail:JSON.stringify(s.detail))});
-     const sb=$('gsxServices'),k=sb.scrollTop;sb.replaceChildren(tb);sb.scrollTop=k;$('svcCount').textContent=`· ${svcs.length}`;
-   } else if(Object.keys(gsxState).length){
-     const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;margin:0';pre.textContent=JSON.stringify(gsxState,null,1);$('gsxServices').replaceChildren(pre);
-   }
-   const menu=gsxState.menu,entries=menu&&(menu.entries||menu.items);
-   menuOpen=!!gsxState.menuShown;
-   if(menuOpen&&Array.isArray(entries)){
-     const box=document.createElement('div');
-     const h=document.createElement('div');h.style.cssText='color:var(--txt);font-weight:600;margin-bottom:4px';h.textContent=menu.title||menu.header||'GSX menu';box.append(h);
-     entries.forEach((en,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${typeof en==='string'?en:(en.text??en.label??JSON.stringify(en))}`;b.onclick=()=>gsxCommand('menu.pick',{index:i});box.append(b)});
-     $('gsxMenu').replaceChildren(box);
-   } else $('gsxMenu').textContent=menuOpen?'Menu open (no entries received).':'Menu closed or unknown.';
- }
- function gsxCommand(verb,args){
-   const msg=$('cmdTpl').value.replace('$VERB',verb).replace('$ARGS',JSON.stringify(args||{}));
-   sendRaw('gsx',msg);
- }
-
- /* ---------------- wiring ---------------- */
- $('fsConnect').onclick=fsConnect;$('gsxConnect').onclick=gsxConnect;
- $('fsDisconnect').onclick=()=>fs&&fs.close();$('gsxDisconnect').onclick=()=>gsx&&gsx.close();
- $('fsSend').onclick=()=>sendRaw('fs',$('fsRaw').value);$('gsxSend').onclick=()=>sendRaw('gsx',$('gsxRaw').value);
- $('discover').onclick=discover;
- $('lvarFilter').oninput=renderLvars;$('lvarNonZero').onchange=renderLvars;
- $('reloadVars').onclick=()=>sendRaw('fs',{command:'vars.reload',name:'reload'});
- $('stopWatch').onclick=()=>sendRaw('fs',{command:'vars.stop',name:'gsx'});
- $('watchAdd').onclick=()=>{const n=$('lvarName').value.trim().replace(/^L:/,'');if(n){startWatch([n]);$('lvarName').value=''}};
- $('menuToggle').onclick=()=>gsxCommand(menuOpen?'menu.close':'menu.toggle',{});
- $('clearLog').onclick=()=>{$('log').replaceChildren();lines.length=0};
- $('clearEvents').onclick=()=>$('events').replaceChildren();
- $('exportLog').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='gsx-fsuipc-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- window.addEventListener('beforeunload',()=>{fs&&fs.close();gsx&&gsx.close()});
- log('APP','INFO','Ready. Connect FSUIPC and GSX, then use GSX in the sim. Changes appear in the Event feed.');
-})();
-<\/script>
-<\/body>
-<\/html>
-</script>
-<script id="ccLogger">
-/* ---- activity logger (developer builds): records what the app does so a problem can be traced afterwards ----
-   errors, console warnings, the game's own messages, state changes (flight state, scene, vehicles, phase), button / key presses, scene resets,
-   slow frames, scene jumps and a compact snapshot every few seconds. Settings > Developer > Activity logger: Download / Copy / Clear. */
+<script id="phoneUi">
+/* ===================== PHONE edition UI ===================== */
 (function(){
-  const MAX=6000,buf=[];let t0=performance.now(),on=false,bytes=0,lastSt={},lastSnap=0,lastFrame=performance.now(),fN=0,fT=0,fWorst=0,prevPose=null;
-  const ts=()=>((performance.now()-t0)/1000).toFixed(2).padStart(8);
-  const safe=v=>{try{return typeof v==='string'?v:JSON.stringify(v)}catch(e){return String(v)}};
-  function add(cat,msg,data){if(!on)return;const line='['+ts()+'] '+cat.padEnd(6)+' '+msg+(data!==undefined?' '+safe(data):'');buf.push(line);bytes+=line.length+1;if(buf.length>MAX){bytes-=buf.shift().length+1}}
-  const api={add,count:()=>buf.length,kb:()=>Math.round(bytes/1024),clear:()=>{buf.length=0;bytes=0;t0=performance.now();lastSt={};add('LOG','log cleared')},
-    text(){const c=(typeof S!=='undefined'&&S.cfg)?S.cfg:{};const keep={};Object.keys(c).forEach(k=>{if(typeof c[k]!=='object')keep[k]=c[k]});
-      return ['CabinCrewSim activity log','version '+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')+' · build '+(window.CC_BUILD||'Production'),new Date().toString(),navigator.userAgent,innerWidth+'x'+innerHeight+' @'+(devicePixelRatio||1),'settings '+safe(keep),'-----'].concat(buf).join('\n')},
-    download(){const b=new Blob([api.text()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='CabinCrewSim-log-'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
-    copy(){return navigator.clipboard?navigator.clipboard.writeText(api.text()):Promise.resolve()}};
-  window.CCLOG=api;
-  const enabled=()=>{try{return isDev()&&!(S&&S.cfg&&S.cfg.devLog===false)}catch(e){return false}};
-  /* errors and console output */
-  addEventListener('error',e=>add('ERROR',(e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno,e.error&&e.error.stack?e.error.stack.split('\n').slice(0,4).join(' | '):undefined));
-  addEventListener('unhandledrejection',e=>add('ERROR','unhandled promise rejection',String(e.reason&&e.reason.stack||e.reason).slice(0,400)));
-  ['warn','error'].forEach(k=>{const o=console[k];console[k]=function(){try{add(k==='error'?'ERROR':'WARN','console.'+k+' '+[].slice.call(arguments).map(a=>a&&a.stack?a.stack.split('\n')[0]:typeof a==='string'?a:safe(a)).join(' ').slice(0,300))}catch(e){}return o.apply(this,arguments)}});
-  /* wrap game functions once the page has loaded */
-  function wrap(name,cat,fmt){try{const f=window[name];if(typeof f!=='function'||f.__cc)return;const w=function(){try{add(cat,name+(fmt?' '+fmt.apply(null,arguments):''))}catch(e){}return f.apply(this,arguments)};w.__cc=1;window[name]=w}catch(e){}}
-  function install(){
-    wrap('log','LOG',(t,c)=>(c?'['+c+'] ':'')+t);
-    wrap('svcClick','CALL',k=>'service '+k);
-    wrap('fsStart','FLIGHT',o=>safe(o||{}));wrap('fsStop','FLIGHT');
-    wrap('startBoarding','CALL');wrap('startDeboard','CALL');wrap('startCatering','CALL');
-    wrap('scnReset','SCENE',()=>'reset (re-anchored on the aircraft)');
-    wrap('startGame','GAME',a=>'start '+safe(a));wrap('finishBoardingNow','GAME');
-  }
-  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button,[data-k],.btn,.svc,li,a');if(t)add('CLICK',(t.id?'#'+t.id+' ':'')+(t.textContent||'').trim().replace(/\s+/g,' ').slice(0,40))},true);
-  document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.key.length===1)return;add('KEY',e.key)},true);
-  /* sampler: state changes every 0.25 s */
-  function sample(){
-    if(!on)return;
-    try{const s=S.sim||{},V=(typeof R!=='undefined'&&R&&R.veh)||{},b=x=>x<.05?0:x>.97?2:1;
-      const st={fs:FS.on?FS.st:'-',sc:SC.id+':'+SC.ph,scn:SCN.id,phase:R?R.phase:'-',link:S.link&&S.link.mode,lane:!!SCN.lane,rwy:!!SCN.rwy,stand:!!SCN.stand,app:!!SCN.app,taxi:!!SCN.taxi,gsxP:s.gsxP,gnd:s.onGround?1:0,
-        jet:b(V.jet||0),stair:b(V.stair||0),stairR:b(V.stairR||0),push:b(V.push||0),gpu:b(V.gpu||0),cat:b(V.cat||0),fuel:b(V.fuel||0),bag:b(V.bag||0),
-        board:R&&R.board&&R.board.state,deb:R&&R.deb&&R.deb.state,fsCall:!!(R&&R.fsCall),arrPh:FS.on?FS.arrPh:undefined,paused:!!(R&&R.paused)};
-      const d={};let n=0;for(const k in st){if(st[k]!==lastSt[k]){d[k]=lastSt[k]===undefined?st[k]:lastSt[k]+'→'+st[k];n++}}
-      if(n){add('STATE',Object.keys(d).map(k=>k+'='+d[k]).join(' '));lastSt=st}
-    }catch(e){}
-    const now=performance.now();
-    if(now-lastSnap>3000){lastSnap=now;try{const s=S.sim,o=q=>q?[+q.x.toFixed(1),+q.y.toFixed(1),+(q.a||0).toFixed(2)]:0;
-      add('SNAP','fps '+(fN&&fT?Math.round(fN/fT):'-')+' worst '+Math.round(fWorst)+'ms gs '+(s.gs|0)+'kt hdg '+(s.hdg|0)+' agl '+Math.round((s.alt||0)-(s.gAlt||0))+(FS.on?' FS '+FS.st+' s='+Math.round(FS.s||0)+' v='+(+FS.v||0).toFixed(1):'')+' pax '+(R?R.pax.filter(p=>p.state==='seated').length+'/'+R.pax.length:'-'),{lane:o(SCN.lane),rwy:o(SCN.rwy),stand:o(SCN.stand)});fN=0;fT=0;fWorst=0}catch(e){}}
-  }
-  /* per frame: slow frames and scene jumps */
-  function frame(){
-    const now=performance.now(),dt=(now-lastFrame)/1000;lastFrame=now;
-    if(!on&&enabled()){on=true;t0=performance.now();add('LOG','logger started');install()}
-    else if(on&&!enabled()){add('LOG','logger stopped');on=false}
-    if(on&&dt<2){fN++;fT+=dt;fWorst=Math.max(fWorst,dt*1000);
-      if(dt>.06)add('SLOW','frame '+Math.round(dt*1000)+' ms',{fs:FS.on?FS.st:'-',sc:SC.id+':'+SC.ph,scn:SCN.id});
-      try{const s=S.sim,pose={lane:SCN.lane&&[SCN.lane.x,SCN.lane.y,SCN.lane.a],stand:SCN.stand&&[SCN.stand.x,SCN.stand.y,SCN.stand.a]};
-        if(prevPose&&s.onGround){const exp=(s.gs||0)*.5144*dt+(SCN.vv||0)*dt+.6;['lane','stand'].forEach(k=>{const a=prevPose[k],c=pose[k];if(a&&c){const dd=Math.hypot(c[0]-a[0],c[1]-a[1]),da=Math.abs(c[2]-a[2]);if(dd>exp*3+4||(da>.07&&da<3))add('JUMP',k+' moved '+dd.toFixed(1)+' m (expected ~'+exp.toFixed(1)+') turned '+da.toFixed(3)+' rad',{from:a.map(v=>+v.toFixed(1)),to:c.map(v=>+v.toFixed(1)),fs:FS.on?FS.st:'-'})}})}
-        prevPose=pose}catch(e){}}
-    requestAnimationFrame(frame)}
-  setInterval(sample,250);
-  requestAnimationFrame(frame);
-  /* a small button to grab the log without opening settings */
-  setInterval(()=>{try{let b=document.getElementById('ccLogBtn');if(on){if(!b){b=document.createElement('button');b.id='ccLogBtn';b.textContent='📝 Log';b.title='Download the activity log (developer build)';b.style.cssText='position:fixed;right:12px;bottom:46px;z-index:99999;background:#3a2f55;color:#fff;border:1px solid #6a58a0;border-radius:8px;padding:4px 9px;font:600 11px system-ui;cursor:pointer;opacity:.8';b.onclick=()=>api.download();document.body.appendChild(b)}}else if(b)b.remove()}catch(e){}},1500);
+  const $=id=>document.getElementById(id),B=document.body;
+  B.classList.add('phone','mob');
+  try{Object.assign(S.cfg,{worldMode:'sim',gsx:false,sb:'auto',phone:'on'});if($('sbSrc'))$('sbSrc').value='auto';if($('gsx'))$('gsx').checked=false}catch(e){}
+  /* --- setup screen: hide everything about SimBrief files, FSUIPC and GSX --- */
+  const hideKids=(sec,test)=>{if(!sec)return;let on=true;[...sec.children].forEach(el=>{if(el.classList.contains('sec')&&/Automatic cabin crew|Ready/.test(el.textContent))on=false;if(on)el.classList.add('ph-off')})};
+    hideKids($('t3'));
+  [...document.querySelectorAll('#t3 .sec')].forEach(e=>{if(/GSX Remote/.test(e.textContent)){e.classList.add('ph-off');if(e.nextElementSibling)e.nextElementSibling.classList.add('ph-off')}});
+  const st=$('start');if(st)st.classList.add('ph-off');
+  /* --- HUD: mood pill, tab strip, "more" panel --- */
+  const hud=$('hud'),pills=document.querySelector('#hud .pills');
+  const pm=document.createElement('span');pm.className='pill';pm.id='pMood';pm.textContent='😊 80%';pills.insertBefore(pm,pills.children[1]||null);
+  setInterval(()=>{const m=parseInt($('stMood').textContent)||0;pm.textContent=(m>=70?'😊 ':m>=40?'😐 ':'😠 ')+m+'%'},500);
+  const bar=document.createElement('div');bar.id='ptabs';
+  bar.innerHTML='<button data-pt="stats">📊<span>Stats</span></button><button data-pt="needs">📋<span>Orders</span></button><button data-pt="svc">🛎<span>Services</span></button><button data-pt="flight">✈<span>Flight</span></button><button data-pt="more">⋯<span>More</span></button>';
+  hud.appendChild(bar);
+  const more=document.createElement('div');more.id='pmore';more.className='card';more.innerHTML='<div class="row2"><b>View &amp; crew</b></div><div class="pmgrid" id="pmgrid"></div>';hud.appendChild(more);
+  const g=$('pmgrid');['bCam','bFit','bCrew','bMute'].forEach(id=>{const b=$(id);if(b){const l={bCam:'Camera: follow / free',bFit:'Fit whole plane',bCrew:'Crew',bMute:'Sound'}[id];if(!/\S{3,}/.test(b.textContent.replace(/[^\w ]/g,'')))b.insertAdjacentText('beforeend',' '+l);g.appendChild(b)}});
+  const setTab=t=>{if(t==='flight'){const d=$('demo');d.classList.remove('col');const h=d.querySelector('#demoHead');h.querySelector('b').textContent='Flight controls';h.querySelector('.mut').textContent='jump to any phase'}[...B.classList].filter(c=>c.startsWith('pt-')).forEach(c=>B.classList.remove(c));bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));if(t)B.classList.add('pt-'+t)};
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTab(B.classList.contains('pt-'+b.dataset.pt)?'':b.dataset.pt)});
+  // ☰ opens / closes the tab strip (replaces the old "show every panel" toggle)
+  const o=$('mpan'),n=o.cloneNode(true);o.replaceWith(n);
+  n.addEventListener('click',()=>{const on=B.classList.toggle('ptabs');n.classList.toggle('on',on);if(!on)setTab('')});
+  B.classList.remove('mpan');
+  // tapping the cabin closes an open panel
+  $('game').addEventListener('pointerdown',()=>{if([...B.classList].some(c=>c.startsWith('pt-')))setTab('')},{passive:true});
+  // the minimap-style real map is not part of this edition
+  try{S.cfg.win.map=false}catch(e){}
 })();
+
 </script>
-<script id="gfmLoader">
-(function(){
-  const VER=(document.getElementById('gfmSrc')||{dataset:{}}).dataset.version||'?';
-  /* settings: a "Developer" page, added here so removing this block removes the page too */
-  try{
-    SPAGES.push(['dev','🛠','Developer']);
-    SETS.push({k:'devLog',t:'bool',n:'Activity logger',d:'Records errors, state changes, scene switches, slow frames and button presses while the game runs (developer builds only).',def:true});
-    SETS.push({k:'devLogTools',t:'logger',n:'Activity log',d:'Download it as a text file, copy it, or clear it. Attach the file when reporting a problem.'});
-    SPMAP.devLog=['dev','Debug'];SPMAP.devLogTools=['dev','Debug'];
-    SETS.push({k:'devMode',t:'bool',n:'Developer mode',d:'Switches on the debug tools below. Leave off for normal play.',def:false,hook:()=>devMonApply()});
-    SETS.push({k:'devMon',t:'bool',n:'GSX + FSUIPC monitor (v'+VER+')',d:'Adds a 🛠 button that opens the monitor (FSUIPC L:Vars, GSX Pro socket, event feed, log export). Only works while Developer mode is on.',def:false,hook:()=>devMonApply()});
-    SPMAP.devMode=['dev','Developer'];SPMAP.devMon=['dev','Debug'];
-  }catch(e){console.warn('devmon settings',e)}
-  let btn=null,box=null,fr=null;
-  function on(){return isDev()&&!!(S&&S.cfg&&S.cfg.devMode===true&&S.cfg.devMon===true)}
-  function build(){
-    if(box)return;
-    const txt=document.getElementById('gfmSrc').textContent.replace(/<\\\//g,'</');
-    box=document.createElement('div');box.style.cssText='position:fixed;right:12px;bottom:56px;width:min(1180px,96vw);height:80vh;z-index:99998;background:#0b1220;border:1px solid #37618f;border-radius:10px;box-shadow:0 10px 40px #000a;display:none;flex-direction:column;overflow:hidden;resize:both';
-    const hd=document.createElement('div');hd.style.cssText='display:flex;gap:8px;align-items:center;padding:6px 10px;background:#121d2e;color:#e8eef7;font:600 12px system-ui';
-    hd.innerHTML='<span style="flex:1">🛠 GSX + FSUIPC monitor v'+VER+' (debug)</span>';
-    const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='background:#25466e;color:#fff;border:1px solid #37618f;border-radius:6px;padding:3px 9px;cursor:pointer';b.onclick=f;hd.appendChild(b)};
-    mk('Reload',()=>{fr.srcdoc=txt});mk('✕',()=>{box.style.display='none'});
-    fr=document.createElement('iframe');fr.style.cssText='flex:1;border:0;width:100%;background:#0b1220';fr.srcdoc=txt;
-    box.append(hd,fr);document.body.appendChild(box);
-  }
-  function toggle(){build();box.style.display=box.style.display==='none'?'flex':'none'}
-  window.devMonApply=function(){
-    if(!isDev()&&S&&S.cfg&&(S.cfg.devMode||S.cfg.devMon)){S.cfg.devMode=false;S.cfg.devMon=false;try{store('cc_cfg',S.cfg)}catch(e){}}   // Production build: developer modes are switched off
-    if(on()){
-      if(!btn){btn=document.createElement('button');btn.textContent='🛠 Monitor';btn.title='GSX + FSUIPC monitor (developer mode)';
-        btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;background:#25466e;color:#fff;border:1px solid #37618f;border-radius:8px;padding:6px 11px;font:600 12px system-ui;cursor:pointer;opacity:.9';
-        btn.onclick=toggle;document.body.appendChild(btn)}
-    }else{      /* off: the panel and its connections are closed completely */
-      if(btn){btn.remove();btn=null}
-      if(box){box.remove();box=null;fr=null}
-    }
-  };
-  window.addEventListener('load',()=>{try{devMonApply()}catch(e){}});
-  if(document.readyState==='complete')try{devMonApply()}catch(e){}
-})();
-</script>
-<!-- ===================== DEVMON END ===================== -->
+
+
 <!-- ===================== BUILD ===================== -->
 <script>
 /* every slider shows its current value in a small bubble above the thumb while the mouse is over it or it is being dragged */
