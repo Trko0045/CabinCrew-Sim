@@ -85,6 +85,9 @@ Saves live in the app's own storage. **Save session to file** in the pause menu 
 
 ## Help, bugs and ideas
 
+What might come next is in the [roadmap](ROADMAP.md).
+
+
 - [Report a bug](../../issues/new?template=bug_report.yml)
 - [Request a feature](../../issues/new?template=feature_request.yml)
 
