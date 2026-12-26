@@ -1,6 +1,6 @@
 # CabinCrew Sim
 
-**A top-down cabin crew game for Microsoft Flight Simulator 2020.** **may work with MFS20024 and other games using FSUIPC** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
+**A top-down cabin crew game for Microsoft Flight Simulator 2020.** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
 
 ![One flight from gate to gate](docs/media/flight.gif)
 
@@ -18,6 +18,10 @@ Get the installer or the portable app from **[Releases](../../releases/latest)**
 Windows may warn about an unsigned app. Click **More info**, then **Run anyway**.
 
 **You need:** Windows 10 or 11 and a graphics card with WebGL2. To fly with the sim: MSFS 2020 with FSUIPC 7 (its WebSocket server running). GSX is optional. No sim? Use **Demo mode**.
+
+## Play in the browser
+
+No install: open **`/play`** on this project's GitHub Pages site (the address is `https://<owner>.github.io/<repo>/play/`). It works on phones, tablets and PCs. Two choices: **Join a flight** with the 6-letter code from a pilot who runs the Windows app, or **Play demo flight**. Hosting, the sim link, SimBrief and flight setup are only in the Windows app.
 
 ## How it works
 

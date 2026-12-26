@@ -10,8 +10,8 @@
 <style>
 :root{--bg:#0b1017;--panel:#161d27;--line:#263140;--tx:#e8eef6;--mut:#9aa8bb;--blue:#4c8dff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-html{background:#0b1017;color-scheme:dark;min-height:100%}
-body{margin:0;min-height:100vh;background:#0b1017 radial-gradient(120% 60% at 50% 0,#14202f,#0b1017 70%) no-repeat;color:#e8eef6;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html{color-scheme:dark;min-height:100%;background:#0a0f16 radial-gradient(120% 80% at 50% 0%,#14202f,#0a0f16 70%) fixed}
+body{margin:0;min-height:100vh;background:transparent;color:#e8eef6;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--blue)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 nav{display:flex;align-items:center;gap:22px;padding:18px 0;border-bottom:1px solid #232c39}
@@ -53,7 +53,7 @@ footer{margin:70px 0 30px;padding-top:20px;border-top:1px solid #232c39;color:va
 <section class="hero">
 <h1>Be the cabin crew on your own flight</h1>
 <p>A top-down cabin crew game for Microsoft Flight Simulator 2020. Serve passengers while your flight plays out in a 3D world, from gate to gate.</p>
-<div class="cta"><a class="btn" href="https://github.com/" data-rel="releases/latest">Download for Windows</a><a class="btn ghost" href="#how">How it works</a></div>
+<div class="cta"><a class="btn" href="https://github.com/" data-rel="releases/latest">Download for Windows</a><a class="btn ghost" href="play/">Play in your browser</a><a class="btn ghost" href="#how">How it works</a></div>
 <div class="shot"><img src="media/flight.gif" alt="One flight from gate to gate: taxi, take-off, climb, cruise, approach, landing"></div>
 </section>
 
@@ -92,6 +92,7 @@ footer{margin:70px 0 30px;padding-top:20px;border-top:1px solid #232c39;color:va
 
 <h2 id="faq">FAQ</h2>
 <details><summary>Windows shows a warning when I start it</summary><p>The app is not code-signed. Click More info, then Run anyway.</p></details>
+<details><summary>Can I play on my phone or tablet?</summary><p>Yes. The <a href="play/" style="color:#6aa2ff">web edition</a> runs in any modern browser on any screen size. It has two buttons: join a pilot's flight with their 6-letter code, or play a demo flight on your own. The sim link, setup and hosting are in the Windows app.</p></details>
 <details><summary>Do I need MSFS to try it?</summary><p>No. Demo mode flies a complete trip without the sim.</p></details>
 <details><summary>Where are my saves?</summary><p>In the app's own storage. Use Save session to file in the pause menu for a backup you can load from the main menu.</p></details>
 <details><summary>I found a bug or have an idea</summary><p>Open an issue on the project page. There are forms for bug reports and feature requests. Please add your game version, shown at the bottom of the main menu.</p></details>

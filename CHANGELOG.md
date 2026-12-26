@@ -1,7 +1,13 @@
 # Changelog
 
 All notable changes to CabinCrew Sim. Newest first.
-Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The phone edition uses the same number with `.01` added.
+Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The web edition uses the same number with `.01` added.
+
+## 0.3.0.2.0.111.BETA - 2026-12-27
+### Added
+- **Web edition** (`/play`, version `0.3.0.2.0.111.01.BETA`): runs in the browser on any screen size. A simple menu with two choices, join a flight with a code or play a demo flight. No sim link, map, flight setup or hosting.
+### Fixed
+- On a slower computer the automatic performance mode could switch the ground off, which blanked the 3D world. It now leaves the 3D world alone and the world lowers its own detail.
 
 ## 0.3.0.2.0.110.BETA - 2026-12-26
 ### Changed
