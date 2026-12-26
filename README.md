@@ -1,6 +1,6 @@
 # CabinCrew Sim
 
-**A top-down cabin crew game for Microsoft Flight Simulator 2020.** **may work with MFS20024 and other games using FSUIPC" Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
+**A top-down cabin crew game for Microsoft Flight Simulator 2020.** **may work with MFS20024 and other games using FSUIPC** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
 
 ![One flight from gate to gate](docs/media/flight.gif)
 
