@@ -1,4 +1,4 @@
-CabinCrew Sim
+# CabinCrew Sim
 
 **A top-down cabin crew game for Microsoft Flight Simulator 2020.** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
 
