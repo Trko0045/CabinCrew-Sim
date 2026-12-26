@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to CabinCrew Sim. Newest first.
+Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The phone edition uses the same number with `.01` added.
+
+## 0.3.0.2.0.110.BETA - 2026-12-26
+### Changed
+- The runway now comes into view during the descent and slides in from ahead, instead of appearing at the moment of landing. After take-off it slides away behind you.
+- Live sim link: the real runway is looked up in the airport database (OurAirports) and tracked, so it slides in on final and sits exactly under the aircraft on departure. Needs the airport data to have been downloaded once (it downloads by itself the first time the map is used).
+- Taxi-in: the runway no longer slides sideways. The pavement simply ends ahead and the taxiway carries on from there, so the view never jumps.
+- Same lighting on the ground and in the air, so there is no brightness change at lift-off or touchdown.
+### Fixed
+- Frame spikes while rolling and at low altitude: the game copied the whole picture every frame for a dissolve that the 3D world no longer needs.
+- Town lights at night showed as lit squares; they are now small points.
+- Rubber streaks on the runway looked like stripes.
+
+## 0.3.0.2.0.109.BETA - 2026-12-26
+### Fixed
+- Terminal lights: the lit office windows were hidden inside the building and the canopy bulbs sat inside the roof. Both now show at night, and the skylights glow warm.
+- Shimmer on the terminal: the glass front and the building body shared a face and flickered. They no longer overlap.
+- Shimmering streaks on the car park and other asphalt at a distance.
+- The terminal roof was too bright and blue at night.
+
+## 0.3.0.2.0.108.BETA - 2026-12-26
+### Changed
+- Flight setup, Settings, How to play and the pause menu now use the same look as the main menu: flat dark panels, letter-spaced underline tabs and the blue accent.
+- How to play is now three tabs: Controls, Your job and Tips.
+
+## 0.3.0.2.0.107.BETA - 2026-12-26
+### Changed
+- New pause menu: big Resume button, four tiles (Settings, Controls, Flight setup, Save to file) and a separate row for Main menu and End flight.
+
+## 0.3.0.2.0.106.BETA - 2026-12-26
+### Changed
+- Flight setup is less overwhelming: SimBrief import comes first, saved flights and layout editor are folded away, and the last step starts with a big **Start cabin game** button next to **Demo mode**. The simulator connection and cabin crew options are folded under it.
+- Settings rows are quieter: descriptions show as one line and expand when you hover.
+- How to play shows the controls as key cards.
+
+## 0.3.0.2.0.105.BETA - 2026-12-26
+### Fixed
+- The ground flowed the wrong way in the air, so the plane looked like it was flying backwards in cruise.
+### Changed
+- The world no longer zooms out dramatically on the climb, so climbing reads as flying forward over the land.
+- No dissolve between the ground and air scenes with the 3D world on. On landing the air terrain stays for a few seconds while the runway scene fades in.
+- Fixed a flat-ground bug at the lowest altitudes that could paint the ground as water at lift-off.
+
+## 0.3.0.2.0.104.BETA - 2026-12-26
+### Added
+- New flying scene in 3D: procedural hills and mountains with sun shadows, lakes, forests of real 3D trees, field patterns that blend smooth with height, soft clouds with moving cloud shadows. The world is generated, so it never repeats.
+- The take-off scene is now the same world as the ground, with no switch at lift-off.
+
+## 0.3.0.2.0.103.BETA - 2026-12-26
+### Fixed
+- The original hand-made aircraft and vehicle sprites are back in the outside world; the 3D versions only cast shadows.
+- Shimmering textures on the taxiways and the terminal building.
+
+## 0.3.0.2.0.102.BETA - 2026-12-26
+### Added
+- 3D outside world (apron, terminal, taxiways, runway): PBR materials, procedural models, instancing, sun and moon shadow maps, bloom and colour grading, emissive night lighting, particles (tyre smoke at touchdown, dust). Quality adapts to your frame rate.
+- Settings: **3D world** on/off and **3D quality** (Auto, High, Medium, Low). Falls back to the classic 2D world if WebGL2 is missing.
+- Clean on/off transitions between gate, taxi, runway and air.
+
+## 0.3.0.2.0.101.BETA - 2026-12-26
+### Added
+- Phone edition (the PC number with `.01` added): offline game and online crew, no sim links, options behind tabs.
+- Two lamp posts on the parking stands, lit at night like at the gate.
+### Changed
+- Passengers walk to the closest toilet.
+- Removed the "saved in browser" text from the menus.
+
+## 0.3.0.2.0.100.BETA
+- Base for the changes above.
+
+## Earlier versions
+Builds before 0.3.0.2.0.100 are not listed here.

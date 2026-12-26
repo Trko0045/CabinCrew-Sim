@@ -1,52 +1,91 @@
-# CabinCrew-Sim
-CabinCrew Sim - Windows app (Electron wrapper)
+# CabinCrew Sim
 
+**A top-down cabin crew game for Microsoft Flight Simulator 2020.** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
 
-1. Install Node.js LTS from https://nodejs.org (once).
-2. Double-click RUN-TEST.bat to try the game in its own window.
-3. Double-click BUILD.bat to make the installer. Output goes to the "dist" folder:
-     CabinCrew Sim Setup 0.3.0.exe   (installer)
-     CabinCrew Sim 0.3.0.exe         (portable, no install)
+![One flight from gate to gate](docs/media/flight.gif)
 
-To update the game later: replace index.html with the new CabinCrewSim HTML (rename it to index.html) and run BUILD.bat again.
+> Beta. Latest version and what changed: [CHANGELOG.md](CHANGELOG.md).
 
-Notes
-Work in progress - Open source
+## Download
 
+Get the installer or the portable app from **[Releases](../../releases/latest)**.
 
+| File | What it is |
+| --- | --- |
+| `CabinCrew Sim Setup x.y.z.exe` | Installer |
+| `CabinCrew Sim x.y.z.exe` | Portable, no install |
 
+Windows may warn about an unsigned app. Click **More info**, then **Run anyway**.
 
+**You need:** Windows 10 or 11 and a graphics card with WebGL2. To fly with the sim: MSFS 2020 with FSUIPC 7 (its WebSocket server running). GSX is optional. No sim? Use **Demo mode**.
 
+## How it works
 
+1. **Plan the flight.** Import a SimBrief plan or type the flight in. Pick the aircraft and the seating.
+2. **Connect, or don't.** With FSUIPC the game follows your real aircraft: ground services, seatbelt sign, take-off, landing. With GSX it follows boarding and doors. Without a sim, Demo mode flies the whole trip.
+3. **Work the cabin.** Passengers have needs. Serve, help and keep them seated when the sign is on. Your score and pay follow how well you do.
+4. **Watch the world.** The outside scene follows the aircraft all the way: apron, taxiways, runway, climb, cruise, descent and landing, without cuts.
 
-# ✈ CabinCrew Sim (BETA), by cmdrGreen Inspired by the LukeAirTool https://lukeairtool.net/
+![Flight setup](docs/media/flight-setup.jpg)
 
-A top-down cabin crew game that runs alongside your flight in MSFS 2020. You play the flight attendant while you (or a friend) fly.
+## What you get
 
-What you do:
+### The cabin
+Passengers with their own needs (thirsty, kids, seniors, nervous flyers, VIPs), a galley and tray, call buttons, catering and restocking, and an automatic crew if you would rather watch. Online mode lets friends join as crew.
 
-Walk the cabin and serve drinks, meals and snacks from the galley
-Answer call buttons, calm nervous flyers and help seniors
-Get everyone seated when the seatbelt sign comes on, and hurry up the slow ones
-Carry catering crates to restock the galleys, and collect rubbish before landing
-Keep passengers happy and get a grade from S to D in the flight report
+![Gate](docs/media/gate.jpg)
 
-What the app does:
+### A 3D world outside
+Apron, terminal, taxiways and runway in real-time 3D: sun and moon shadows, glowing night lights, smoke at touchdown. The picture adapts to your frame rate.
 
-Imports your SimBrief plan: route, aircraft, passengers, gate, fuel and times
-Builds the cabin for 40+ real aircraft (A320, 737, 787, A350, 777, 747 and more), and you can edit the seat layout
-Connects to the sim through FSUIPC 7 and follows the flight phase, seatbelt sign, turbulence and your landing rate
-Follows GSX for boarding, deboarding, catering, fuel, jetways, stairs, buses and other ground services
-Shows a live map with your route and satellite ground under the plane
-Has AI crew who can run the cabin for you
-Includes a demo mode, so you can try it without the sim
+| Day | Night |
+| --- | --- |
+| ![Terminal by day](docs/media/world-day.jpg) | ![Terminal by night](docs/media/world-night.jpg) |
 
-MULTIPLAYER added
-mobile version in the work
-[Download the exe in the Release tab](https://github.com/Trko0045/CabinCrew-Sim/releases/tag/v.0.3.0.2.0.101(BETA))
+### Take-off to landing in one scene
+No scene switch at lift-off. The ground becomes generated terrain: hills, lakes and forests of real 3D trees, with clouds and cloud shadows. It never repeats, and it scales with altitude.
 
-<img width="1818" height="834" alt="224835" src="https://github.com/user-attachments/assets/49063ffb-3aa4-4b5e-9fc8-b10640d26be3" />
-<img width="1176" height="669" alt="224843" src="https://github.com/user-attachments/assets/8e27e9a5-eecb-40ef-b2ca-761fb4c70341" />
-<img width="1501" height="867" alt="224859" src="https://github.com/user-attachments/assets/c6620b37-b2d6-4782-b5e4-009cecb2cb98" />
-<img width="1408" height="720" alt="cabincrew_2" src="https://github.com/user-attachments/assets/0114c0ec-783e-45a9-b4b9-10af31908716" />
-<img width="1523" height="889" alt="CAbincrew_" src="https://github.com/user-attachments/assets/a2fe4317-884d-49ba-8e61-0b8a79cc6cd7" />
+| Take-off | Climb |
+| --- | --- |
+| ![Take-off](docs/media/take-off.jpg) | ![Climb](docs/media/climb.jpg) |
+| **Approach** | **Landing** |
+| ![Approach](docs/media/approach.jpg) | ![Landing](docs/media/landing.jpg) |
+
+### Built for the sim
+Live link to FSUIPC 7, GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
+
+### Clean menus
+![Main menu](docs/media/main-menu.jpg)
+
+| Aircraft library | Seat layouts |
+| --- | --- |
+| ![Aircraft](docs/media/aircraft.jpg) | ![Seats](docs/media/seats.jpg) |
+| **Settings** | **How to play** |
+| ![Settings](docs/media/settings.jpg) | ![How to play](docs/media/how-to-play.jpg) |
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| `W A S D` | Walk (or click a seat, passenger or the minimap) |
+| `E` | Serve, help, tell someone to sit, pick up or drop crates |
+| `1`-`9` | Load the tray at a galley. `Tab` category, `Q` empty |
+| `C` / `V` | Camera follow or free / fit the whole plane |
+| `M` / `B` | Big map / seatbelt sign (manual mode) |
+| `Esc` | Pause menu |
+| `F11` | Fullscreen |
+
+## Your saves
+
+Saves live in the app's own storage. **Save session to file** in the pause menu makes a backup you can load from the main menu.
+
+## Help, bugs and ideas
+
+- [Report a bug](../../issues/new?template=bug_report.yml)
+- [Request a feature](../../issues/new?template=feature_request.yml)
+
+Please include your game version (bottom of the main menu).
+
+## About this project
+
+CabinCrew Sim is built, tested and supported by its author, **cmdrGreen**. This repository holds the releases, the changelog and the issue tracker. The source code is not published, and outside builds, forks and pull requests are not accepted. See [LICENSE](LICENSE).

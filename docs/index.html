@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CabinCrew Sim - cabin crew game for MSFS 2020</title>
+<meta name="description" content="A top-down cabin crew game for Microsoft Flight Simulator 2020. Serve passengers while your flight plays out in a 3D world, gate to gate.">
+<style>
+:root{--bg:#0b1017;--panel:#161d27;--line:#263140;--tx:#e8eef6;--mut:#9aa8bb;--blue:#4c8dff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#14202f,var(--bg) 70%) no-repeat;background-color:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:22px;padding:18px 0;border-bottom:1px solid #232c39}
+nav b{letter-spacing:.14em;font-size:14px}nav small{letter-spacing:.4em;color:#7f8da1;font-size:10px;margin-left:6px}
+nav a{color:var(--mut);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}nav a:hover{color:#fff}
+nav .sp{flex:1}
+.btn{display:inline-block;background:var(--blue);color:#fff!important;border:1px solid #6aa2ff;border-radius:8px;padding:11px 20px;font-weight:700;text-decoration:none;letter-spacing:.03em}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--tx)!important}
+.hero{text-align:center;padding:56px 0 28px}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+.hero p{max-width:640px;margin:0 auto 24px;color:var(--mut);font-size:18px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;box-shadow:0 24px 60px #0008}
+.shot img{display:block;width:100%;height:auto}
+.hero .shot{margin-top:36px}
+h2{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#7f8da1;margin:64px 0 20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;counter-increment:s}
+.steps div::before{content:counter(s);display:block;color:var(--blue);font-weight:800;font-size:22px;margin-bottom:4px}
+.steps b{display:block;margin-bottom:4px}.steps span{color:var(--mut);font-size:14px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:34px 0}
+.feat:nth-of-type(even) .t{order:2}
+.feat h3{margin:0 0 8px;font-size:22px}.feat p{margin:0;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cap{font-size:12px;color:var(--mut);padding:8px 12px;background:var(--panel);border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+td,th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut);font-weight:600}
+kbd{background:#0f141b;border:1px solid #2d3a4b;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:600 12px system-ui}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+summary{cursor:pointer;padding:13px 16px;font-weight:600}details p{margin:0;padding:0 16px 14px;color:var(--mut)}
+footer{margin:70px 0 30px;padding-top:20px;border-top:1px solid #232c39;color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}.feat,.grid2{grid-template-columns:1fr}.feat:nth-of-type(even) .t{order:0}nav a.h{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span><b>CABINCREW</b><small>SIM</small></span><span class="sp"></span><a class="h" href="#how">How it works</a><a class="h" href="#features">Features</a><a class="h" href="#faq">FAQ</a><a class="btn" href="https://github.com/" data-rel="releases/latest" id="dl">Download</a></nav>
+
+<section class="hero">
+<h1>Be the cabin crew on your own flight</h1>
+<p>A top-down cabin crew game for Microsoft Flight Simulator 2020. Serve passengers while your flight plays out in a 3D world, from gate to gate.</p>
+<div class="cta"><a class="btn" href="https://github.com/" data-rel="releases/latest">Download for Windows</a><a class="btn ghost" href="#how">How it works</a></div>
+<div class="shot"><img src="media/flight.gif" alt="One flight from gate to gate: taxi, take-off, climb, cruise, approach, landing"></div>
+</section>
+
+<h2 id="how">How it works</h2>
+<div class="steps">
+<div><b>Plan the flight</b><span>Import a SimBrief plan or type it in. Pick the aircraft and the seating.</span></div>
+<div><b>Connect, or don't</b><span>FSUIPC makes the game follow your real aircraft. GSX drives boarding and doors. No sim? Demo mode flies the trip.</span></div>
+<div><b>Work the cabin</b><span>Serve, help and keep passengers seated when the sign is on. Your pay follows how well you do.</span></div>
+<div><b>Watch the world</b><span>The scene outside follows the aircraft from the apron to the clouds and back down, without cuts.</span></div>
+</div>
+<div class="shot" style="margin-top:20px"><img src="media/flight-setup.jpg" alt="Flight setup screen"></div>
+
+<h2 id="features">Features</h2>
+<div class="feat"><div class="t"><h3>A cabin full of people</h3><p>Passengers have their own needs: thirsty, kids, seniors, nervous flyers and VIPs who lose patience fast. Load your tray at the galley, answer call buttons, restock when catering arrives, or hand it all to an automatic crew and watch. Friends can join online as crew.</p></div><div class="shot"><img src="media/gate.jpg" alt="Cabin at the gate"></div></div>
+<div class="feat"><div class="t"><h3>A real 3D world outside</h3><p>Apron, terminal, taxiways and runway with sun and moon shadows, glowing night lights and smoke at touchdown. The picture adapts to your frame rate, and falls back to a classic 2D world if your graphics card can't do 3D.</p></div>
+<div class="grid2"><div class="shot"><img src="media/world-day.jpg" alt="Terminal by day"></div><div class="shot"><img src="media/world-night.jpg" alt="Terminal by night"></div></div></div>
+<div class="feat"><div class="t"><h3>Take-off to landing in one scene</h3><p>No scene switch at lift-off. The ground turns into generated terrain with hills, lakes and forests of real 3D trees, clouds and cloud shadows. It never repeats and it scales with altitude. On the way down the runway slides in from ahead.</p></div>
+<div class="grid2"><div class="shot"><img src="media/climb.jpg" alt="Climb"></div><div class="shot"><img src="media/approach.jpg" alt="Approach"></div></div></div>
+<div class="feat"><div class="t"><h3>Made for the sim</h3><p>Live link to FSUIPC 7, GSX boarding and ground services, SimBrief import, and the real runway from the airport database for your flight.</p></div><div class="shot"><img src="media/seats.jpg" alt="Seat layout editor"></div></div>
+<div class="feat"><div class="t"><h3>Clean menus</h3><p>Flat, quick and the same everywhere. Pick an aircraft, edit seat layouts, tune the settings, read how to play, or pause without losing your place.</p></div>
+<div class="grid2"><div class="shot"><img src="media/main-menu.jpg" alt="Main menu"></div><div class="shot"><img src="media/settings.jpg" alt="Settings"></div></div></div>
+
+<h2>Controls</h2>
+<table><tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Walk, or click a seat, passenger or the minimap</td></tr>
+<tr><td><kbd>E</kbd></td><td>Serve, help, tell someone to sit, pick up or drop crates</td></tr>
+<tr><td><kbd>1</kbd>-<kbd>9</kbd></td><td>Load the tray at a galley. <kbd>Tab</kbd> category, <kbd>Q</kbd> empty</td></tr>
+<tr><td><kbd>C</kbd> <kbd>V</kbd></td><td>Camera follow or free, fit the whole plane</td></tr>
+<tr><td><kbd>M</kbd> <kbd>B</kbd></td><td>Big map, seatbelt sign (manual mode)</td></tr>
+<tr><td><kbd>Esc</kbd> <kbd>F11</kbd></td><td>Pause menu, fullscreen</td></tr></table>
+
+<h2>Requirements</h2>
+<table><tr><td>System</td><td>Windows 10 or 11, graphics card with WebGL2</td></tr>
+<tr><td>With the sim</td><td>MSFS 2020, FSUIPC 7 (WebSocket server running). GSX optional.</td></tr>
+<tr><td>Without the sim</td><td>Demo mode plays a full flight on its own</td></tr></table>
+
+<h2 id="faq">FAQ</h2>
+<details><summary>Windows shows a warning when I start it</summary><p>The app is not code-signed. Click More info, then Run anyway.</p></details>
+<details><summary>Do I need MSFS to try it?</summary><p>No. Demo mode flies a complete trip without the sim.</p></details>
+<details><summary>Where are my saves?</summary><p>In the app's own storage. Use Save session to file in the pause menu for a backup you can load from the main menu.</p></details>
+<details><summary>I found a bug or have an idea</summary><p>Open an issue on the project page. There are forms for bug reports and feature requests. Please add your game version, shown at the bottom of the main menu.</p></details>
+<details><summary>Is the code open source?</summary><p>No. CabinCrew Sim is built and supported by its author. Use the official releases.</p></details>
+
+<footer>CabinCrew Sim by cmdrGreen. All rights reserved.</footer>
+</div>
+<script>
+/* the download links point at this project's Releases page when the page is served from GitHub Pages (owner.github.io/repo) */
+(function(){var h=location.hostname,p=location.pathname.split('/').filter(Boolean)[0];
+if(/\.github\.io$/.test(h)&&p){var base='https://github.com/'+h.split('.')[0]+'/'+p+'/';document.querySelectorAll('a[data-rel]').forEach(function(a){a.href=base+a.dataset.rel})}})();
+</script>
+</body>
+</html>
