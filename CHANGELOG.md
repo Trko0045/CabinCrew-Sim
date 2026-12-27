@@ -3,6 +3,17 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.11.0 - 2026-12-27
+### Added
+- **Online network (opt-in, off by default).** Settings -> Multiplayer -> Online network. Open the screens with F9 or the "online" link on the title screen: Leaderboard (all time and this week), Recent flights (only SimBrief flights finished in a real simulator) and a Live flights map.
+- **Live map on real-world satellite imagery** with switches for CabinCrew players, VATSIM and IVAO traffic. Sharing your own flight is a separate opt-in, and so are showing your route and letting players ask to be your crew.
+- **Ask to be crew:** pick a plane on the map, the pilot accepts or declines, and you join with a code.
+- Crew scores are sent by the host of the flight, never by the guest. Demo flights are never recorded.
+
+## 0.4.10.0 - 2026-12-27
+### Added
+- **Language packs: Danish (Dansk) and Polish (Polski).** Pick the language in Settings -> General -> Language, or on the web menu (the web edition starts on Auto and follows your browser language). It covers the menus, flight setup, settings, profile and the in-game panels and buttons. Cabin messages and announcements are still English for now. English stays the default on the Windows app.
+
 ## 0.4.9.9 - 2026-12-27
 ### Fixed
 - **Taxi in no longer drives onto grass after the runway.** In the faster demo taxi-in (5 minutes) the game removed the new taxiway as soon as it appeared, so the runway pavement ended with nothing after it. The taxiway now starts exactly where the runway pavement ends, for every demo length and gate type.
