@@ -2,7 +2,7 @@
 
 # CabinCrew Sim
 
-**A top-down cabin crew game for Microsoft Flight Simulator 2020.** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
+**A top-down cabin crew game for Microsoft Flight Simulator 2020 and X-Plane 12.** Walk the cabin, serve passengers and answer call buttons while your real flight, or a built-in demo flight, plays out outside, from gate to gate.
 
 ![One flight from gate to gate](docs/media/flight.gif)
 
@@ -19,7 +19,19 @@ Get the installer or the portable app from **[Releases](../../releases/latest)**
 
 Windows may warn about an unsigned app. Click **More info**, then **Run anyway**.
 
-**You need:** Windows 10 or 11 and a graphics card with WebGL2. To fly with the sim: MSFS 2020 with FSUIPC 7 (its WebSocket server running). GSX is optional. No sim? Use **Demo mode**.
+**You need:** Windows 10 or 11 and a graphics card with WebGL2. To fly with a simulator:
+- **MSFS 2020 with FSUIPC 7, with its WebSocket server running.** The game needs FSUIPC to read your aircraft, so real flights do not work without it. GSX Pro is optional.
+- **or X-Plane 12.1.1 or newer** (experimental). Nothing to install: the game uses X-Plane's built-in web API.
+
+No sim? Use **Demo mode**, or join a friend's flight as crew.
+
+## Documentation
+
+Full guides are in the **[documentation](docs/guide/index.html)** (also on the project site under **Docs**): [Requirements](docs/guide/requirements.html), [Simulators](docs/guide/simulators.html), [Playing](docs/guide/playing.html), [Ranks & scoring](docs/guide/ranks.html), [Online network](docs/guide/online.html), [Airlines & friends](docs/guide/airlines.html), [Settings](docs/guide/settings.html), [Companion tools](docs/guide/tools.html), [Troubleshooting](docs/guide/troubleshooting.html), [All features](docs/guide/features.html) and the [Roadmap](docs/guide/roadmap.html). [Live map](docs/map/index.html) on the web. Legal: [Terms of Service](TERMS.md) and [Privacy Policy](PRIVACY.md).
+
+## Online features (opt-in)
+
+Off by default, nothing is sent until you switch it on. Leaderboards, recent flights, a satellite live map (CabinCrew players, VATSIM, IVAO and friends), a friends list, and **airlines**: create or join one, give it a logo, and fly for it. When you fly for an airline, the trip's money goes to the airline's shared account. Airlines are ranked by trips and revenue. Your rank (Newbie to Crossfield) follows your XP.
 
 ## Updates
 
@@ -57,7 +69,7 @@ No scene switch at lift-off. The ground becomes generated terrain: hills, lakes 
 <table><tr><td width="50%" valign="top"><img src="docs/media/approach.jpg" alt="Approach"><br><sub>Approach</sub></td><td width="50%" valign="top"><img src="docs/media/landing.jpg" alt="Landing"><br><sub>Landing</sub></td></tr></table>
 
 ### Built for the sim
-Live link to FSUIPC 7, GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
+Audio panel with announcements, ambient sound and Stream Deck keys. Optional Discord status (Windows app: Full, Limited or Off) and spoken cabin announcements. Seat creator in the Editors menu. Live link to FSUIPC 7 (MSFS 2020) or the X-Plane 12 web API (experimental), GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
 
 ### Clean menus
 <p align="center"><img src="docs/media/main-menu.jpg" alt="Main menu" width="480"><br><sub>Main menu</sub></p>

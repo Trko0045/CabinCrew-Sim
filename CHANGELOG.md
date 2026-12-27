@@ -3,6 +3,116 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.7.5.0
+- **Small database**: the online database now keeps only what the rankings and airlines need. All-time crew totals and airline totals are kept as one small row each; finished flights are kept 30 days (route line 7 days, stored with at most 150 points), crew scores per flight 14 days, tokens 2 days. Older installs are upgraded and their existing rankings are filled in once. Everything else stays on the player's PC. The script ends by showing the database size.
+
+## 0.7.4.0
+- **SimBrief in your profile**: enter your SimBrief username or Pilot ID once in Profile. Flight setup and Routes use it automatically (changing it in either place updates the other).
+- **Code review for network and input safety**: one shared set of checks for everything that comes from outside. Plan files and SimBrief answers are cleaned and limited before use (flight number, airports, aircraft, route, coordinates); imported profile files are checked; simulator host and port are validated; every online request has a time limit, a size limit and only allows https (or your own computer); text from other players is cleaned and escaped where it is drawn; the web live map has a content security policy.
+- **One SQL script** for the online network (`CabinCrewSim_supabase_setup.sql`, replaces setup, part 2 and part 3): cleans and limits every value on the server, checks routes, limits crew requests, tidies unfinished flights, hides private columns, and ends with a self-check. Tested twice in a row on PostgreSQL 16.
+
+## 0.7.3.0
+- **Live map on the web** (`/map` on the project site): everyone flying with the app who chose to show their flight, plus VATSIM and IVAO at the same time. Seven map styles (CARTO Voyager, Positron and Dark Matter, OpenStreetMap, Esri Streets, Topographic and Satellite) and an optional place-names overlay. Filters: only flights with a filed flight plan (on by default), hide aircraft on the ground, search by callsign or airport, show the route of a selected flight. Only what each pilot allows is shown.
+- **Language**: Danish and Polish for the new screens (Career, Fleet, Logbook, Airline rules, Editors, Audio, Pilot tools, settings and more).
+
+## 0.7.2.0
+- **Fleet manager** (Career → Fleet, for airlines you own): each aircraft has a registration, type, name, seat plan, home base, status (active, maintenance, stored) and optional weights (OEW, MZFW, MTOW, MLW, fuel, passengers) for a custom SimBrief airframe. **Fly this** loads the aircraft and its seat plan into Flight setup. Import and export the fleet as a file. Saved on this device; sharing with the crew comes with airline management.
+
+## 0.7.1.0
+- **Pilot tools** (pause menu, or F7): checklists you can edit, import and export; a **wind calculator** that looks up the METAR (VATSIM or NOAA) and gives headwind and crosswind per runway; an **airport lookup** with live METAR; and a list for your own chart links. **Pop out** puts it in its own window.
+- **Landing recorder**: every landing flown in a connected simulator is recorded (touchdown rate, peak G, speed, runway, bounces) in Career → Logbook, with CSV export.
+- **Logbook**: add a flight by hand, and SimBrief plans are now archived with their route (fly again, export).
+
+## 0.7.0.0
+- **Taxi and apron overlay** (Settings → World & maps → Moving map, off by default): runways, taxiways with their letters, aprons, terminals, stands and holding points from OpenStreetMap, drawn on the moving map when you zoom in on an airport. Works for any airport OpenStreetMap has mapped, on the satellite map only or on all map styles. Data is cached on your device for 30 days. If an airport is not mapped or the free Overpass service cannot be reached, nothing is drawn and the game is unaffected.
+
+## 0.6.9.0
+- **Career → Logbook**: import your flight history from **SimToolkitPro, Volanta or Little Navmap** (CSV export). The flights fill a logbook and map, can be added to your route book, and never give XP or score or count on leaderboards. Stored on your device only. Showing them to friends is planned (needs accounts).
+- **Flight setup → Cabin** now has an aircraft picker and seat plan cards for that aircraft: the standard plans, plans from installed packs and your own named plans. The aircraft from SimBrief is pre-selected and can be changed by hand; if SimBrief's aircraft is not in the library the step says so.
+- You can save several **named seat plans** per aircraft (up to 12) from Editors → Studio → Seats; the old single "my layout" still works.
+- The Cabin step has an **Edit seats and cabin** button that opens the Studio.
+
+## 0.6.8.0
+- **Routes** can now be added from **SimBrief**, the same way as in Flight setup: your latest plan (username or Pilot ID) or a plan file. Route, aircraft, passengers, gate, alternate, cruise level and block time come with it.
+- **Save current flight setup** puts the flight you are setting up into the route book. **Fly this** now loads the whole saved route into Flight setup.
+
+## 0.6.7.0
+- The boarding ambient slot is now **Boarding music** (calm waiting music). It loops and plays together with the passenger chatter, each with its own on/off button and Stream Deck key.
+
+## 0.6.6.0
+- Built-in **passenger chatter** ambient sound (people talking), looped. It plays until you add your own recording in the audio panel.
+
+## 0.6.5.0
+- Added the **Terms of Service** and **Privacy Policy** (docs pages and `TERMS.md` / `PRIVACY.md` in the project), for the Discord application.
+
+## 0.6.4.0
+- **Airline rules** is now in pages instead of one long list: Money, Menu (Cold drinks, Hot drinks & bar, Meals, Snacks, Comfort items) and Luxury items.
+- **Luxury (duty free) items** can be switched on or off and priced with a luxury price level.
+- **Currency** per airline: EUR, USD, GBP, DKK, SEK, NOK, PLN, CHF, JPY, AUD or CAD (fixed approximate rates). Leaderboards always count in euro.
+- All money settings (ticket price, profit, GSX conversion and dollar rate) moved from Settings to Airline rules.
+- Pick which airline you manage (owner) to set its rules, or choose your own game.
+
+## 0.6.3.0
+- Editors has an **Overview** tab listing every editor and tool, what is ready or planned, and where it lives (Studio, Audio, or Career for airline features), with links that jump there.
+
+## 0.6.2.0
+- Editors reorganised: one **Studio** with tabs Seats, Cabin, Aircraft, Livery and Installed, next to Audio and the Marketplace. The aircraft builder and seat creator now live together.
+- **Content packs** (`.ccpack.json`): install, switch on or off, remove and export. A pack can add aircraft and seat layouts, and can replace a built-in aircraft; removing it brings the original back.
+- **Airline rules** (Career → Airline rules): menu, price level and profit share per airline, applied when a flight loads. Route network and catering belong to airlines, so they are no longer planned as editors.
+- Cabin and Livery tabs are shown as planned.
+
+## 0.6.1.0
+- Discord status is now connected to the CabinCrew Sim Discord application.
+
+## 0.6.0.0
+- Discord status (Windows app): Full, Limited or Off. Full shows airline, route, crewed or auto crew and a menu status. Limited shows only airline and route while flying. Off by default.
+- **Audio panel** (Editors → Audio, or F6 in the game): announcement buttons, boarding audio, seatbelt chime (built-in Airbus-style chime), ambient loops for boarding, chatter and ATC, volume, airline packs with your own recordings, and Mini mode.
+- Keys for every audio action, for Stream Deck and other devices. System-wide in the Windows app. Keep-on-top option.
+- Optional automatic cabin announcements (boarding, seatbelt, descent, arrival).
+- New **Editors** tile in the main menu (not in the top bar) with Seat creator, Tools and Marketplace tabs. The aircraft library and the seat layout editor moved there from the flight setup, which now has three steps.
+- **Aircraft builder** (Editors): make your own aircraft with a live preview, or import and export `.ccplane.json` files made outside the game. They appear in the aircraft library with a star.
+- Marketplace tab is a locked placeholder: it needs accounts, which are planned first.
+- Route planner: Flight setup shows the planned route on a map with distance and time. Career → Routes is a company route book (saved on this device) with a map and a Fly this button.
+- Boarding pass loading screen with your airline's logo, or ours. One template; hover a seat in the seat creator to see its pass. Can be turned off in Options.
+- Docs: setup guides for MSFS 2020, X-Plane 12, SimBrief and Discord, plus a page on accounts and supporter plans.
+
+## 0.5.1.0
+- Profile tab reworked to the same full-width layout as Career: identity header with logo, rank and progress bar, then identity/data and appearance side by side.
+
+## 0.5.0.0 - 2026-12-27
+### Added
+- **X-Plane 12 support (experimental).** Choose the simulator in Settings -> General. It uses X-Plane's built-in web API (12.1.1 or newer), so there is nothing to install. Not tested against a real X-Plane yet. GSX stays MSFS only.
+- **Shared airline accounts.** When you fly for an airline, the trip result (also a loss) goes to the airline's account instead of your own, as if the airline were the player. Needs the third Supabase setup script.
+- **Documentation site** under Docs: requirements (FSUIPC 7 is needed for MSFS), simulators, playing, ranks, online network, airlines and friends, settings, tools, troubleshooting, all features and the roadmap. The web edition menu links to it.
+### Changed
+- Simulator adapters are now a small registry, so more simulators can be added in one place.
+- A feature registry lists what is ready, experimental or planned.
+- Cleaned out about 25 unused functions and constants.
+- READMEs and roadmap updated.
+
+## 0.4.14.0 - 2026-12-27
+### Added
+- **Ranks.** Your total XP now gives you a rank, from Newbie up to Crossfield. It shows on your badge and in Career, with a progress bar to the next rank. Levels (item unlocks) stay as they were.
+- **Career reworked:** rank progress, personal stats, the airlines you are in with their latest flights, and your last flights. Click a flight to see its route on the map. A Ranks & scoring tab lists all ranks and what earns XP. The same is on the [docs page](https://github.com/Trko0045/CabinCrew-Sim) under docs/ranks.
+### Changed
+- Coming soon is gone from the top menu. Cargo is shown in Play.
+
+## 0.4.13.1 - 2026-12-27
+### Changed
+- The Resume flight tile is gone from the main menu. Resume and Load session now live only in the Play section.
+
+## 0.4.13.0 - 2026-12-27
+### Changed
+- **Hub reworked.** Profile now holds your profile and look, the online leaderboard and recent flights. Career holds your stats, airline account and history, plus your airlines and the airline rankings. Click your player badge at the top right to open Friends.
+- **One map.** The Location tile opens a single satellite map where you pick your start location and see live flights (CabinCrew, VATSIM, IVAO, friends in gold).
+- **Play** is split into Passenger and Cargo. Cargo is marked as coming later, and a new Coming soon tab shows cargo planes. Load session now only appears in Play.
+- Friends and airlines ask you to switch on the online network first. Nothing is sent before that.
+- New proprietary license text.
+### Fixed
+- F8 opened the GitHub bug page in two tabs. It now opens one.
+### Removed
+- F9 and the separate online window.
+
 ## 0.4.12.0 - 2026-12-27
 ### Added
 - **Friends.** Every player has a friend code. Add friends in the Online screen (F9) and accept requests there. Friends who share their flight are shown separately, in gold, on the live map (switch: Settings -> Multiplayer -> Online network).
