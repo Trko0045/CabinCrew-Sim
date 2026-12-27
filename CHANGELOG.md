@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The web edition uses the same number with `.01` added.
 
+## 0.3.0.2.0.114.BETA - 2026-12-27
+### Fixed
+- Phone: with the side panels open (the ☰ button), the joystick and action buttons were drawn on top of them. They now step aside while a panel is open, and the panels start below the top bar.
+
 ## 0.3.0.2.0.113.BETA - 2026-12-27
 ### Fixed
 - On a narrower window the top buttons (Map, Ground, Follow, Fit, sound, menu) wrapped to a second line and were hidden behind the side panels and the boarding prompt. The panels now start below the top bar, so every button stays visible.
