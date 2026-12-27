@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.0.2 - 2026-12-27
+### Changed
+- The demo flight controls now sit at the bottom middle of the screen, and a new **✈ Demo** button in the top row (next to Crew, Follow and the sound button) opens and closes them. They close by themselves after you press "Fly the simulated flight". Same on the PC app and the web edition.
+
 ## 0.4.0.1 - 2026-12-27
 ### Fixed
 - The Windows app showed "A JavaScript error occurred in the main process" on start (reading 'publish'). The update check no longer reads the build settings, which are not available inside the installed app.
