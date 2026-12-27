@@ -3,6 +3,12 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The web edition uses the same number with `.01` added.
 
+## 0.3.0.2.0.113.BETA - 2026-12-27
+### Fixed
+- On a narrower window the top buttons (Map, Ground, Follow, Fit, sound, menu) wrapped to a second line and were hidden behind the side panels and the boarding prompt. The panels now start below the top bar, so every button stays visible.
+### Changed
+- README pictures: different sizes and side-by-side layouts instead of all the same size.
+
 ## 0.3.0.2.0.112.BETA - 2026-12-27
 ### Fixed
 - Turning off "Satellite ground" in Settings also switched off the 3D world. The 3D world no longer depends on that switch.
