@@ -3,6 +3,17 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.2.0 - 2026-12-27
+### Added
+- **Host decides what each crew member may do.** In the Share panel: "New crew can: work as crew and call services / only work as crew", plus a button per connected crew member to change it at any time. Crew-only members can still serve passengers, help and walk the cabin, but cannot call ground services or press the host's buttons. They see a "crew only" note and the service list is greyed out.
+- **Flight status for the crew.** A crew member who joins another player's flight now sees speed and altitude in the top bar, and in the web edition also the status panel, the sim and GSX state and the SimBrief info.
+
+## 0.4.1.0 - 2026-12-27
+### Added
+- **Demo flight length: 3, 5 or 15 minutes**, from pushback to arrival (the default is 5). Choose it on the web menu, in the demo panel, or in Settings. The short flights also run the pushback, taxi and roll legs faster, which were the longest part before.
+### Changed
+- Phones (web edition and the app in touch mode): lighter on the graphics. The 3D world starts at a light quality, the panels are solid instead of blurred glass, and if the frame rate is still low the game limits itself to 30 fps for an even picture.
+
 ## 0.4.0.3 - 2026-12-27
 ### Fixed
 - Automatic updates looked for new versions in the wrong GitHub project, so they never found any. They now use the right one (`Trko0045/CabinCrew-Sim`). Anyone on 0.4.0.1 or 0.4.0.2 has to install this version by hand once; after that updates come by themselves.
