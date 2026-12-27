@@ -3,6 +3,16 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.4 - 2026-12-27
+### Fixed
+- **5 min demo: smooth arrival.** The taxi-in scene now scrolls at the aircraft's real speed (the 5 min flight runs faster than the scene did), the old runway pavement is dropped and the stand is built well ahead, and the taxiway pavement is trimmed ahead of the stand. No more pavement-to-grass flip when parking.
+- **5 min demo: faster taxi-in.** Quicker turn-off and taxi-in; the extra time goes to the flight, total stays 5:00. The 10 and 15 min flights are unchanged.
+- **GSX stand type.** `FSDT_GSX_JETWAY` and `FSDT_GSX_STAIRS` mean 1 = the gate has one, 2 = none, 4 = moving, 5 = connected. The game now reads them that way, and the jetway / stairs stand is chosen from them.
+
+## 0.4.9.3 - 2026-12-27
+### Added
+- Uses more GSX L:Vars (from the GSX 4.1.3 notes): `REPOSITIONING` (the scene re-anchors when GSX warps the aircraft), `DEICING_STEP`, `UNDERGROUND_REFUELING` and cargo per hold with train and trips. Small additions to the GSX service rows; nothing else changed.
+
 ## 0.4.9.2 - 2026-12-27
 ### Changed
 - **GSX + FSUIPC monitor updated to 1.0.0** (developer mode). Built on the latest GSX documentation and FSUIPC: more GSX L:Vars with readable names (crew and pilots, cargo per hold, vehicle states, de-icing steps), the GSX Remote API with automatic handshake finder, a simulator registry, event feed, L:Var filter, and session / log export.
