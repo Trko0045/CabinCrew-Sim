@@ -3,6 +3,11 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.3.0 - 2026-12-27
+### Fixed
+- **Trees on the runway.** The forest seen on approach is no longer placed on the runway or its verge, so landing no longer shows trees sticking out of the tarmac (seen on phones, where the view is close to the runway).
+- **Flat, washed-out grass on final.** Close to the ground the terrain lost its colour variation and looked like one flat green; it now keeps its patches and tones all the way down.
+
 ## 0.4.2.0 - 2026-12-27
 ### Added
 - **Host decides what each crew member may do.** In the Share panel: "New crew can: work as crew and call services / only work as crew", plus a button per connected crew member to change it at any time. Crew-only members can still serve passengers, help and walk the cabin, but cannot call ground services or press the host's buttons. They see a "crew only" note and the service list is greyed out.
