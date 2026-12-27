@@ -30,42 +30,33 @@ No install: open **`/play`** on this project's GitHub Pages site (the address is
 3. **Work the cabin.** Passengers have needs. Serve, help and keep them seated when the sign is on. Your score and pay follow how well you do.
 4. **Watch the world.** The outside scene follows the aircraft all the way: apron, taxiways, runway, climb, cruise, descent and landing, without cuts.
 
-![Flight setup](docs/media/flight-setup.jpg)
+<p align="center"><img src="docs/media/flight-setup.jpg" alt="Flight setup, four short steps" width="560"><br><sub>Flight setup, four short steps</sub></p>
 
 ## What you get
 
 ### The cabin
 Passengers with their own needs (thirsty, kids, seniors, nervous flyers, VIPs), a galley and tray, call buttons, catering and restocking, and an automatic crew if you would rather watch. Online mode lets friends join as crew.
 
-![Gate](docs/media/gate.jpg)
+<p align="center"><img src="docs/media/gate.jpg" alt="The cabin at the gate" width="640"><br><sub>The cabin at the gate</sub></p>
 
 ### A 3D world outside
 Apron, terminal, taxiways and runway in real-time 3D: sun and moon shadows, glowing night lights, smoke at touchdown. The picture adapts to your frame rate.
 
-| Day | Night |
-| --- | --- |
-| ![Terminal by day](docs/media/world-day.jpg) | ![Terminal by night](docs/media/world-night.jpg) |
+<table><tr><td width="50%" valign="top"><img src="docs/media/world-day.jpg" alt="Terminal by day"><br><sub>Terminal by day</sub></td><td width="50%" valign="top"><img src="docs/media/world-night.jpg" alt="Terminal by night"><br><sub>Terminal by night</sub></td></tr></table>
 
 ### Take-off to landing in one scene
 No scene switch at lift-off. The ground becomes generated terrain: hills, lakes and forests of real 3D trees, with clouds and cloud shadows. It never repeats, and it scales with altitude.
 
-| Take-off | Climb |
-| --- | --- |
-| ![Take-off](docs/media/take-off.jpg) | ![Climb](docs/media/climb.jpg) |
-| **Approach** | **Landing** |
-| ![Approach](docs/media/approach.jpg) | ![Landing](docs/media/landing.jpg) |
+<table><tr><td width="50%" valign="top"><img src="docs/media/take-off.jpg" alt="Take-off"><br><sub>Take-off</sub></td><td width="50%" valign="top"><img src="docs/media/climb.jpg" alt="Climb"><br><sub>Climb</sub></td></tr></table>
+<table><tr><td width="50%" valign="top"><img src="docs/media/approach.jpg" alt="Approach"><br><sub>Approach</sub></td><td width="50%" valign="top"><img src="docs/media/landing.jpg" alt="Landing"><br><sub>Landing</sub></td></tr></table>
 
 ### Built for the sim
 Live link to FSUIPC 7, GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
 
 ### Clean menus
-![Main menu](docs/media/main-menu.jpg)
+<p align="center"><img src="docs/media/main-menu.jpg" alt="Main menu" width="480"><br><sub>Main menu</sub></p>
 
-| Aircraft library | Seat layouts |
-| --- | --- |
-| ![Aircraft](docs/media/aircraft.jpg) | ![Seats](docs/media/seats.jpg) |
-| **Settings** | **How to play** |
-| ![Settings](docs/media/settings.jpg) | ![How to play](docs/media/how-to-play.jpg) |
+<table><tr><td width="33%" valign="top"><img src="docs/media/aircraft.jpg" alt="Aircraft library"><br><sub>Aircraft library</sub></td><td width="33%" valign="top"><img src="docs/media/seats.jpg" alt="Seat layouts"><br><sub>Seat layouts</sub></td><td width="33%" valign="top"><img src="docs/media/settings.jpg" alt="Settings"><br><sub>Settings</sub></td></tr></table>
 
 ## Controls
 
