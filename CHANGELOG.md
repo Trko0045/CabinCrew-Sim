@@ -3,6 +3,15 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.6.0 - 2026-12-27
+### Changed
+- **The web edition is now truly basic.** The flight setup screen (SimBrief, sim connection, flight options), the map, the window menu and the GSX remote panel are no longer part of the web page at all, and the code that talks to SimBrief and to a local sim is removed. The web page only does what it is for: play a demo flight, or join another player's flight.
+
+## 0.4.5.0 - 2026-12-27
+### Changed
+- **Demo flight lengths are now 5 / 10 / 15 minutes** (the 3 minute flight was too fast for the transitions). A saved 3 minute choice becomes 5.
+- **Web edition: no flight setup.** After a flight, the report button is now "Back to menu" and leads to the web menu (join or demo). The flight setup, SimBrief and sim connection screens are not reachable on the web.
+
 ## 0.4.4.0 - 2026-12-27
 ### Changed
 - **Update notice that always speaks up.** The desktop app now checks the project's releases itself, 6 seconds after start. If a newer version exists you always get a message: installed builds download it and offer "Restart now"; if the automatic update cannot work, or for the portable app, you get a button to the download page.
