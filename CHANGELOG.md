@@ -3,6 +3,13 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.4.0 - 2026-12-27
+### Changed
+- **Update notice that always speaks up.** The desktop app now checks the project's releases itself, 6 seconds after start. If a newer version exists you always get a message: installed builds download it and offer "Restart now"; if the automatic update cannot work, or for the portable app, you get a button to the download page.
+- **F10 = check for updates now**, with a clear answer ("You are up to date" or the error).
+- Every check is written to `update.log` in the app's data folder (`%APPDATA%\CabinCrew Sim`).
+- Note: copies older than 0.4.0.3 look at the wrong project and can never update; install a current version once by hand.
+
 ## 0.4.3.0 - 2026-12-27
 ### Fixed
 - **Trees on the runway.** The forest seen on approach is no longer placed on the runway or its verge, so landing no longer shows trees sticking out of the tarmac (seen on phones, where the view is close to the runway).
