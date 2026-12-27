@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src https://cdnjs.cloudflare.com; connect-src https://muwkxxrxgbvgfbmfzoch.supabase.co https://data.vatsim.net https://api.ivao.aero; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src https://cdnjs.cloudflare.com; connect-src https://api.rainviewer.com https://muwkxxrxgbvgfbmfzoch.supabase.co https://data.vatsim.net https://api.ivao.aero; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CabinCrew Sim · Live map</title>
@@ -12,8 +12,11 @@ h1{font-size:15px;margin:0 0 2px;letter-spacing:.08em}h1 small{color:#7fb0ff;mar
 label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}input[type=text],select{width:100%;background:#1b2636;color:#e8eef7;border:1px solid #2d3e55;border-radius:8px;padding:6px 8px;font:inherit}
 .mut{color:#8fa0b6;font-size:12px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}a{color:#6aa2ff}
 #st{margin-top:10px;padding:8px;border-radius:8px;background:#1b2636;font-size:12px;min-height:34px}
+body.emb #side{display:none}body.emb #map{inset:0}#embl{display:none;position:absolute;right:8px;top:8px;z-index:900;background:#101a28ee;border:1px solid #2d3e55;border-radius:8px;padding:6px 10px;font-size:12px}body.emb #embl{display:block}
 @media(max-width:760px){#side{position:absolute;width:100%;bottom:auto;height:46%;border-right:0;border-bottom:1px solid #2d3e55}#map{inset:46% 0 0 0}}
 </style></head><body>
+<a id="embl" href="./" target="_top">Open the full live map →</a>
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.body.className="emb"</script>
 <div id="side">
 <h1>CABINCREW<small>LIVE MAP</small></h1>
 <div class="mut">Everyone flying with the CabinCrew Sim app who chose to show their flight, plus other networks.</div>
@@ -23,6 +26,7 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}input
 <label><input type="checkbox" data-k="ivao"><span class="dot" style="background:#f5a524"></span> IVAO</label>
 <div class="mut">PilotEdge and SimToolkitPro have no public traffic feed we can use yet.</div>
 <h2>Filters</h2>
+<label><input type="checkbox" data-k="wantCrew"> Only pilots who want crew (join them)</label>
 <label><input type="checkbox" data-k="planOnly" checked> Only flights with a filed flight plan</label>
 <div class="mut" style="margin:-2px 0 4px 26px">Hides pilots without a plan (on VATSIM and IVAO) and CabinCrew flights without a SimBrief route. Leaves the legit ones.</div>
 <label><input type="checkbox" data-k="hideGround"> Hide aircraft on the ground</label>
@@ -30,12 +34,13 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}input
 <label><input type="checkbox" data-k="route" checked> Show the route of a selected flight</label>
 <div style="margin-top:6px"><input type="text" id="q" maxlength="12" placeholder="Search callsign or airport (EKCH)"></div>
 <h2>Map</h2>
-<select id="base"><option value="voyager">CARTO Voyager (streets)</option><option value="light">CARTO Positron (light)</option><option value="dark">CARTO Dark Matter</option><option value="osm">OpenStreetMap</option><option value="street">Esri Streets</option><option value="topo">Esri Topographic</option><option value="sat">Esri Satellite</option></select>
-<label style="margin-top:6px"><input type="checkbox" data-k="names"> Place names and borders (satellite and topo)</label>
+<select id="base"><option value="sat">Esri Satellite</option><option value="topo">Esri Topographic</option><option value="street">Esri Streets</option><option value="voyager">CARTO Voyager (streets)</option><option value="light">CARTO Positron (light)</option><option value="dark">CARTO Dark Matter</option><option value="osm">OpenStreetMap</option></select>
+<label style="margin-top:6px"><input type="checkbox" data-k="radar"> 🌧 Weather radar (rain and snow, latest)</label>
+<label style="margin-top:6px"><input type="checkbox" data-k="names"> Place names and borders (Esri maps)</label>
 <h2>What you see</h2>
 <div class="mut">CabinCrew pilots choose in the game what they share: their flight on the map, their route, and whether they take crew requests. This page shows only what each pilot allows, nothing more. Positions are live and older than 90 seconds are dropped. Asking to be crew is done in the app.</div>
 <div id="st">Loading…</div>
-<div class="mut" style="margin-top:12px"><a href="../">Home</a> · <a href="../guide/online.html">About the online network</a> · <a href="../guide/privacy.html">Privacy</a><br>Map credits are shown on the map. VATSIM and IVAO data from their public feeds.</div>
+<div class="mut" style="margin-top:12px"><a href="../">Home</a> · <a href="../guide/online.html">About the online network</a> · <a href="https://discord.gg/jZm7jyBZ8R" rel="noopener">Discord</a> · <a href="../guide/privacy.html">Privacy</a><br>Map credits are shown on the map. VATSIM and IVAO data from their public feeds.</div>
 </div>
 <div id="map"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -43,9 +48,10 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}input
 (function(){
 'use strict';
 var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW';   // public (publishable) key only
-var DEF={cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:false,base:'voyager',q:''};
-var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap')||'{}'))}catch(e){}
-var save=function(){try{localStorage.setItem('ccmap',JSON.stringify(S))}catch(e){}};
+var DEF={wantCrew:false,cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:true,radar:false,base:'sat',q:''};
+var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap2')||'{}'))}catch(e){}
+var CREW=/[?&]crew=1(&|$)/.test(location.search);if(CREW)Object.assign(S,{wantCrew:true,cc:true,vatsim:false,ivao:false,planOnly:false,hideGround:false,q:''});
+var save=function(){try{localStorage.setItem('ccmap2',JSON.stringify(S))}catch(e){}};
 var $=function(i){return document.getElementById(i)},st=$('st');
 var map=L.map('map',{worldCopyJump:true,zoomControl:true,attributionControl:false}).setView([50,10],4);
 var esri=function(p){return 'https://server.arcgisonline.com/ArcGIS/rest/services/'+p+'/MapServer/tile/{z}/{y}/{x}'};
@@ -55,40 +61,81 @@ var BASES={voyager:carto('rastertiles/voyager'),light:carto('light_all'),dark:ca
  osm:['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSM_A}],
  street:[esri('World_Street_Map'),{maxZoom:19,attribution:ESRI_A}],topo:[esri('World_Topo_Map'),{maxZoom:19,attribution:ESRI_A}],sat:[esri('World_Imagery'),{maxZoom:19,maxNativeZoom:19,attribution:ESRI_A}]},bl=null,nl=null;
 L.control.attribution({prefix:'<a href="https://leafletjs.com/">Leaflet</a>'}).addTo(map);
-function setBase(b){if(!BASES[b])b='voyager';S.base=b;if(bl)map.removeLayer(bl);bl=L.tileLayer(BASES[b][0],BASES[b][1]).addTo(map);bl.bringToBack();save();setNames()}
+function setBase(b){if(!BASES[b])b='sat';S.base=b;if(bl)map.removeLayer(bl);bl=L.tileLayer(BASES[b][0],BASES[b][1]).addTo(map);bl.bringToBack();save();setNames()}
 function setNames(){if(nl){map.removeLayer(nl);nl=null}if(S.names&&(S.base==='sat'||S.base==='topo'||S.base==='street'))nl=L.tileLayer(esri('Reference/World_Boundaries_and_Places'),{maxZoom:19,opacity:.9,attribution:ESRI_A}).addTo(map)}
-var layer=L.layerGroup().addTo(map),line=null,first=true;
+var line=null,first=true,pop=null,rl=null,radarErr=false;
+/* weather radar (RainViewer, free, no key): the latest frame, refreshed every 10 minutes; their tiles stop at zoom 7 and are enlarged beyond that */
+function setRadar(){if(rl){map.removeLayer(rl);rl=null}radarErr=false;if(!S.radar)return;
+  fetch('https://api.rainviewer.com/public/weather-maps.json',{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var f=j&&j.radar&&j.radar.past,last=f&&f[f.length-1];
+    if(!last||!/^[\w\/.\-]+$/.test(String(last.path))||!/^https:\/\/[\w.\-]+$/.test(String(j.host)))throw 0;
+    if(!S.radar)return;if(rl)map.removeLayer(rl);
+    rl=L.tileLayer(j.host+last.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.65,maxNativeZoom:7,maxZoom:19,attribution:'Weather radar by <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map)
+  }).catch(function(){radarErr=true;render()})}
+setInterval(function(){if(S.radar&&!document.hidden)setRadar()},600000);
 var num=function(v){v=+v;return isFinite(v)?v:0};
-var svg=function(c,h,z){return L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:'<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" style="transform:rotate('+num(h)+'deg);filter:drop-shadow(0 0 2px #000)"><path d="M12 2l2.2 7.2L22 13v2l-7.8-1.6L13 20l2 1.5V23l-3-1-3 1v-1.5l2-1.5-1.2-6.6L2 15v-2l7.8-3.8L12 2z" fill="'+c+'" stroke="#0b1018" stroke-width="1"/></svg>'})};
+function crewLink(d,fid){if(fid&&/^f[a-z0-9]{8,30}$/.test(String(fid))){var a=document.createElement('a');a.textContent='Ask to be crew on this flight \u2192';a.style.cssText='display:inline-block;margin-top:6px;font-weight:600;color:#1a56d6;cursor:pointer';
+ if(CREW&&window.parent!==window){a.href='#';a.onclick=function(e){e.preventDefault();try{window.parent.postMessage({cc:'ask',fid:String(fid)},location.origin)}catch(x){}}}else{a.href='../play/?ask='+encodeURIComponent(fid);a.target='_blank';a.rel='noopener'}d.appendChild(a)}return d}
 function card(lines){var d=document.createElement('div');d.style.cssText='font:13px system-ui;color:#111;min-width:180px';lines.forEach(function(l,i){var e=document.createElement(i===0?'b':'div');e.textContent=l;d.appendChild(e)});return d}
-function ext(url,pick){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},12000);return fetch(url,{signal:ac.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(pick).finally(function(){clearTimeout(t)})}
+
+/* ---- one canvas for every aircraft: fast with thousands of them (no DOM marker per aircraft) ---- */
+function AirCanvas(map,onPick){
+  var c=document.createElement('canvas');c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:450';map.getContainer().appendChild(c);
+  var g=c.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),items=[],sprites={},raf=0,labels=false;
+  var P=new Path2D('M12 2l2.2 7.2L22 13v2l-7.8-1.6L13 20l2 1.5V23l-3-1-3 1v-1.5l2-1.5-1.2-6.6L2 15v-2l7.8-3.8L12 2z');
+  function sprite(col,sz,hb){var k=col+'|'+sz+'|'+hb,s=sprites[k];if(s)return s;
+    s=document.createElement('canvas');s.width=s.height=Math.ceil(sz*dpr);var x=s.getContext('2d');x.scale(s.width/24,s.width/24);x.translate(12,12);x.rotate(hb*10*Math.PI/180);x.translate(-12,-12);
+    x.fillStyle=col;x.strokeStyle='#0b1018';x.lineWidth=1.2;x.fill(P);x.stroke(P);return sprites[k]=s}
+  function size(){var w=map.getContainer().clientWidth,h=map.getContainer().clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}}
+  function paint(){raf=0;size();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(dpr,0,0,dpr,0,0);
+    var w=c.width/dpr,h=c.height/dpr,wide=map.getZoom()>=6&&labels,drawn=0;
+    for(var n=0;n<items.length;n++){var it=items[n],p=map.latLngToContainerPoint([it.lat,it.lon]);it.x=p.x;it.y=p.y;
+      if(p.x<-20||p.y<-20||p.x>w+20||p.y>h+20)continue;
+      g.drawImage(sprite(it.col,it.sz,Math.round(num(it.hdg)/10)%36),p.x-it.sz/2,p.y-it.sz/2,it.sz,it.sz);
+      if(wide&&drawn<400){drawn++;g.font='11px system-ui';g.fillStyle='#e8eef7';g.strokeStyle='#0b1018';g.lineWidth=3;g.strokeText(it.p.cs||'',p.x+it.sz/2+2,p.y+4);g.fillText(it.p.cs||'',p.x+it.sz/2+2,p.y+4)}}}
+  function sched(){if(!raf)raf=requestAnimationFrame(paint)}
+  map.on('move moveend zoomend resize viewreset',sched);
+  map.on('zoomstart',function(){c.style.opacity=0});map.on('zoomend',function(){c.style.opacity=1;sched()});
+  map.on('click',function(e){var best=null,bd=14*14;for(var n=items.length-1;n>=0;n--){var it=items[n],dx=it.x-e.containerPoint.x,dy=it.y-e.containerPoint.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=it}}if(best)onPick(best)});
+  map.on('mousemove',function(e){var hit=false;for(var n=0;n<items.length;n++){var it=items[n],dx=it.x-e.containerPoint.x,dy=it.y-e.containerPoint.y;if(dx*dx+dy*dy<100){hit=true;break}}map.getContainer().style.cursor=hit?'pointer':''});
+  return{set:function(a,l){items=a;labels=!!l;sched()},redraw:sched}}
+
+var COL={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524'},NAME={cc:'CabinCrew Sim',vatsim:'VATSIM',ivao:'IVAO'},SZ={cc:26,vatsim:15,ivao:15};
+var air=AirCanvas(map,function(it){
+  var p=it.p;if(line){map.removeLayer(line);line=null}
+  var rt=S.route&&Array.isArray(p.route)?p.route.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])}):[];
+  if(rt.length>1)line=L.polyline(rt,{color:COL[it.k],weight:2,opacity:.9,dashArray:'6 6'}).addTo(map);
+  if(pop)map.closePopup(pop);
+  pop=L.popup().setLatLng([it.lat,it.lon]).setContent(crewLink(card([(p.cs||'Flight')+(p.pilot&&p.pilot!==p.cs?' · '+p.pilot:''),(p.o||'?')+' → '+(p.d||'?')+(p.ac?' · '+p.ac:''),Math.round(num(p.alt))+' ft · '+Math.round(num(p.gs))+' kt'+(p.phase?' · '+p.phase:''),NAME[it.k]+(it.k==='cc'?(p.takes?' · takes crew requests in the app':''):'')+(it.k==='cc'&&p.crew!=null?' · crew on board: '+num(p.crew):'')]),it.k==='cc'&&p.takes?p.fid:'')).openOn(map)});
+
+/* ---- feeds: each is downloaded only when switched on and older than its refresh time; filters never download anything ---- */
+function ext(url,pick){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},15000);return fetch(url,{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(pick).finally(function(){clearTimeout(t)})}
+function sessTok(){try{var o=JSON.parse(sessionStorage.getItem('ccm')||'null');if(!o||!o.t)return null;var p=JSON.parse(atob(o.t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p&&p.exp*1000>Date.now()+30000?o.t:null}catch(e){return null}}
 var FEED={
+ cc:function(){var T=sessTok();return fetch(URL_+'/rest/v1/live_flights?select=flight_id,flight_no,aircraft,origin,dest,route,allow_crew,lat,lon,hdg,alt_ft,gs_kt,phase,crew_count,paint,updated_at'+(T?',pilot_name':''),{headers:T?{apikey:KEY,Authorization:'Bearer '+T}:{apikey:KEY},credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){var now=Date.now();return rows.filter(function(r){return now-new Date(r.updated_at).getTime()<90000&&isFinite(+r.lat)&&isFinite(+r.lon)}).map(function(r){return{lat:+r.lat,lon:+r.lon,hdg:r.hdg,alt:r.alt_ft,gs:r.gs_kt,cs:r.flight_no||r.pilot_name,o:r.origin,d:r.dest,ac:r.aircraft,plan:!!(r.origin&&r.dest),pilot:r.pilot_name||'',phase:r.phase,crew:r.crew_count,takes:r.allow_crew,fid:r.flight_id,paint:r.paint&&typeof r.paint==='object'?r.paint:null,route:r.route}})})},
  vatsim:function(){return ext('https://data.vatsim.net/v3/vatsim-data.json',function(j){return (j.pilots||[]).map(function(p){var f=p.flight_plan;return{lat:p.latitude,lon:p.longitude,hdg:p.heading,alt:p.altitude,gs:p.groundspeed,cs:p.callsign,o:f&&f.departure,d:f&&f.arrival,ac:f&&f.aircraft_short,plan:!!(f&&f.departure&&f.arrival)}})})},
  ivao:function(){return ext('https://api.ivao.aero/v2/tracker/whazzup',function(j){return ((j.clients||{}).pilots||[]).filter(function(p){return p.lastTrack}).map(function(p){var f=p.flightPlan,t=p.lastTrack;return{lat:t.latitude,lon:t.longitude,hdg:t.heading,alt:t.altitude,gs:t.groundSpeed,cs:p.callsign,o:f&&f.departureId,d:f&&f.arrivalId,ac:f&&f.aircraftId,plan:!!(f&&f.departureId&&f.arrivalId)}})})}};
-function ccFeed(){return fetch(URL_+'/rest/v1/live_flights?select=*',{headers:{apikey:KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
-var COL={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524'},NAME={cc:'CabinCrew Sim',vatsim:'VATSIM',ivao:'IVAO'};
+var EVERY={cc:10000,vatsim:20000,ivao:20000},cache={cc:{t:0,a:[],err:false,busy:false},vatsim:{t:0,a:[],err:false,busy:false},ivao:{t:0,a:[],err:false,busy:false}};
 function passes(p){
-  if(S.planOnly&&!p.plan)return false;if(S.hideGround&&(num(p.gs)<30&&num(p.alt)<500))return false;
+  if(S.wantCrew&&!p.takes)return false;if(S.planOnly&&!p.plan)return false;if(S.hideGround&&(num(p.gs)<30&&num(p.alt)<500))return false;
   var q=S.q.trim().toUpperCase();if(q&&String(p.cs||'').toUpperCase().indexOf(q)<0&&String(p.o||'').toUpperCase()!==q&&String(p.d||'').toUpperCase()!==q)return false;return true}
-function draw(){
-  var now=Date.now(),jobs=[],msg=[];
-  ['cc','vatsim','ivao'].forEach(function(k){if(!S[k])return;
-    jobs.push((k==='cc'?ccFeed().then(function(rows){return rows.filter(function(r){return now-new Date(r.updated_at).getTime()<90000&&isFinite(+r.lat)&&isFinite(+r.lon)}).map(function(r){return{lat:+r.lat,lon:+r.lon,hdg:r.hdg,alt:r.alt_ft,gs:r.gs_kt,cs:r.flight_no||r.pilot_name,o:r.origin,d:r.dest,ac:r.aircraft,plan:!!(r.origin&&r.dest),pilot:r.pilot_name,phase:r.phase,crew:r.crew_count,takes:r.allow_crew,route:r.route}})}):FEED[k]()).then(function(a){return{k:k,a:a}},function(){msg.push(NAME[k]+' unavailable');return{k:k,a:[]}}))});
-  Promise.all(jobs).then(function(res){
-    layer.clearLayers();if(line){map.removeLayer(line);line=null}var counts=[],pts=[];
-    res.forEach(function(r){var n=0;r.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||!passes(p))return;n++;pts.push([p.lat,p.lon]);
-      var m=L.marker([p.lat,p.lon],{icon:svg(COL[r.k],p.hdg,r.k==='cc'?26:18),zIndexOffset:r.k==='cc'?1000:0}).addTo(layer);
-      m.bindPopup(card([(p.cs||'Flight')+(p.pilot&&p.pilot!==p.cs?' · '+p.pilot:''),(p.o||'?')+' → '+(p.d||'?')+(p.ac?' · '+p.ac:''),Math.round(num(p.alt))+' ft · '+Math.round(num(p.gs))+' kt'+(p.phase?' · '+p.phase:''),NAME[r.k]+(r.k==='cc'?(p.takes?' · takes crew requests in the app':''):'')+(r.k==='cc'&&p.crew!=null?' · crew on board: '+num(p.crew):'')]));
-      if(S.labels)m.bindTooltip(String(p.cs||''),{permanent:true,direction:'right',offset:[10,0],className:'lbl'});
-      m.on('click',function(){if(line){map.removeLayer(line);line=null}var rt=S.route&&Array.isArray(p.route)?p.route.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])}):[];if(rt.length>1)line=L.polyline(rt,{color:COL[r.k],weight:2,opacity:.9,dashArray:'6 6'}).addTo(map)})});
-      counts.push(n+' '+NAME[r.k])});
-    if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
-    st.textContent=(counts.join(' · ')||'Pick a network on the left.')+(msg.length?' · '+msg.join(', '):'')+' · updated '+new Date().toLocaleTimeString()})}
+function render(){
+  var items=[],counts=[],msg=[],pts=[];
+  ['vatsim','ivao','cc'].forEach(function(k){if(!S[k])return;var n=0,ch=cache[k];if(ch.err)msg.push(NAME[k]+' unavailable');
+    ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||!passes(p))return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:p.hdg,col:(k==='cc'&&p.paint&&/^#[0-9a-fA-F]{6}$/.test(String(p.paint.band||'')))?p.paint.band:COL[k],sz:SZ[k],k:k,p:p,x:-99,y:-99});if(k==='cc')pts.push([+p.lat,+p.lon])});
+    counts.push(n+' '+NAME[k])});
+  air.set(items,S.labels);
+  if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
+  st.textContent=(counts.join(' · ')||'Pick a network on the left.')+(radarErr?' · radar unavailable':'')+(msg.length?' · '+msg.join(', '):'')+(cache.cc.t||cache.vatsim.t||cache.ivao.t?' · updated '+new Date(Math.max(cache.cc.t,cache.vatsim.t,cache.ivao.t)).toLocaleTimeString():'')}
+function refresh(force){
+  var jobs=[];['cc','vatsim','ivao'].forEach(function(k){var ch=cache[k];if(!S[k]||ch.busy||(!force&&Date.now()-ch.t<EVERY[k]))return;ch.busy=true;
+    jobs.push(FEED[k]().then(function(a){ch.a=a;ch.err=false;ch.t=Date.now()},function(){ch.err=true;ch.t=Date.now()}).then(function(){ch.busy=false}))});
+  if(jobs.length)Promise.all(jobs).then(render);else render()}
 // controls
-document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!S[i.dataset.k];i.onchange=function(){S[i.dataset.k]=i.checked;save();if(i.dataset.k==='names')setNames();else draw()}});
-$('q').value=S.q;$('q').oninput=function(){S.q=this.value.replace(/[^A-Za-z0-9 ]/g,'');save();draw()};
+document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!S[i.dataset.k];i.onchange=function(){S[i.dataset.k]=i.checked;save();if(i.dataset.k==='names')setNames();else if(i.dataset.k==='radar')setRadar();else refresh(false)}});
+var qt=0;$('q').value=S.q;$('q').oninput=function(){S.q=this.value.replace(/[^A-Za-z0-9 ]/g,'');save();clearTimeout(qt);qt=setTimeout(render,150)};
 $('base').value=S.base;$('base').onchange=function(){setBase(this.value)};
-var css=document.createElement('style');css.textContent='.lbl{background:#101a28ee;color:#e8eef7;border:1px solid #2d3e55;font:11px system-ui;padding:0 4px}';document.head.appendChild(css);
-setBase(S.base);draw();setInterval(draw,10000);
+setBase(S.base);setRadar();refresh(true);setInterval(function(){if(!document.hidden)refresh(false)},5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false)});
 })();
 </script></body></html>

@@ -69,6 +69,8 @@ Needs a small shared database. Off by default; nothing is sent unless a player t
 PilotEdge and SimToolkitPro flights on the live map and for friends. VATSIM and IVAO already work. SimToolkitPro offers a personal API key with a live flight endpoint; no public PilotEdge traffic feed was found.
 
 ## Planned next
+- **Cabin editor** (galleys, toilets, doors, crew stations) and **logos on the aircraft**. Paint colours and the Marketplace are done (0.8.0.2).
+- **Verified accounts:** online features (live map presence, crew requests, friends, airlines, the full leaderboards) will need a Discord sign-in. Without it you play with local storage and the basic leaderboards.
 - More simulators: MSFS 2024, FSX, FSX:SE, Prepar3D v4 and v5 (once they can be tested). X-Plane 11 is not supported.
 - SimBrief dispatch with flight and route editing for airline managers. The fleet manager is done; sharing it with the whole crew comes with airline management.
 - ActiveSky weather source.

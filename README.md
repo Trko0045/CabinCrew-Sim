@@ -6,6 +6,8 @@
 
 ![One flight from gate to gate](docs/media/flight.gif)
 
+> **[Join the official Discord](https://discord.gg/jZm7jyBZ8R)** for help, crews and news.
+>
 > Beta. Latest version and what changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## Download

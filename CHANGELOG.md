@@ -3,6 +3,48 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.8.0.3
+- Verified accounts: online features (leaderboards, airlines, live map sharing, crew requests) need a Discord sign-in. Without sign-in you only get local play and basic leaderboards.
+- One account works on one device at a time. Linking a new device moves the account.
+- Live map: names are hidden when you are not signed in. Paint colours show on CabinCrew Sim flights.
+- Web edition: sign in with Discord from the join screen to ask a pilot to join. Joining with a code still works without sign-in.
+- Delete my data: in the game (Settings), on the web join screen and on the Marketplace Account tab.
+- Marketplace page: Account tab with "Link a game" and delete.
+- Server: run the new SQL file. Older game versions can no longer write online data.
+
+## 0.8.0.2
+- **Marketplace.** Editors → Marketplace lists seat plans, aircraft and paint schemes made by players; press Install. Publishing, rating and reporting are on the new Marketplace web page (sign in with Discord). New packs are reviewed first; three reports hide one. Needs the updated Supabase script (see MAINTAINERS).
+- **Paint editor** (Studio → Paint): colours and a pattern for your own aircraft, seen in the 3D world (not in the cabin). Save, use, export, publish. Paint schemes are part of content packs.
+- Packs can now hold paint schemes; the "My creations" export includes your schemes.
+
+## 0.8.0.1
+- **Fixed: the Editors tile picture did not show** in the main menu (a general tile rule hid it). It now shows the Editors logo scene.
+
+## 0.8.0.0
+- **Web edition: "Join a flight" opens the live map** of pilots who want crew. Your name and an optional flight code sit above the map; click a pilot, press "Ask to be crew", and when they accept you are connected. No tabs, no extra screens.
+- **Editors tile:** the main menu tile now has a picture (the new Editors logo scene) instead of a plain colour.
+
+## 0.7.9.0
+- New **Editors logo** (plane, seat, wrench) on the Editors tile and page.
+- Danish and Polish translations for the crew finder, "I want crew", automatic accept, the Discord row and the radar toggle (still worth a native-speaker check).
+
+## 0.7.8.0
+- **I want crew.** Pilots can switch on "I want crew" (off by default) and show as taking crew on the live map. New option "Accept crew requests automatically" (off by default).
+- **Web edition: find a pilot who needs crew.** Press "Ask to join" on a pilot, and when the pilot accepts you are connected to their cabin with no code to type. The web edition stays cabin crew only: demo, join code, or find a pilot.
+- **Live map:** new filter "Only pilots who want crew", and a link in the flight popup that opens the web edition with the request ready. The map can also be embedded (`?embed=1`).
+- **Main page:** a live map view, a "New in the app" section and a new FAQ entry. Docs updated.
+- **Code review:** the web finder uses the same checks as the rest of the app (text and number limits, ids and join codes validated, no HTML from the network).
+
+## 0.7.7.0
+- **Fixed: the web edition 0.7.6.0.1 did not start.** A piece of the pilot-tools pop-out page contained a style tag that the web build's style step matched by mistake, which cut a script in half. The tag is no longer written out in full, and the web build now checks that every script still parses and stops with an error if not.
+- **Official Discord** (CabinCrew - Sim): link on the project page, README, docs, live map and in the game (Settings, next to Report a bug).
+
+## 0.7.6.0
+- **Live map much faster with networks on**: VATSIM and IVAO aircraft (thousands) are drawn on one canvas instead of one map marker each, and each network feed is downloaded at most every 20 seconds (typing in the search box or switching a filter no longer downloads anything). Applies to the web live map and the in-game map. Hidden tabs pause refreshing.
+- **Web live map**: Esri Satellite is now the default map style, with place names on. Other styles stay in the list.
+- **Weather radar button** on both maps (web live map and in-game map): latest rain and snow radar from RainViewer (free, no key). Off by default, refreshed every 10 minutes.
+- **GSX + FSUIPC Monitor 1.2.1** is built into the game (link check, online services test, pop-out window).
+
 ## 0.7.5.0
 - **Small database**: the online database now keeps only what the rankings and airlines need. All-time crew totals and airline totals are kept as one small row each; finished flights are kept 30 days (route line 7 days, stored with at most 150 points), crew scores per flight 14 days, tokens 2 days. Older installs are upgraded and their existing rankings are filled in once. Everything else stays on the player's PC. The script ends by showing the database size.
 
