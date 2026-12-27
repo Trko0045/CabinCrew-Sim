@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src https://cdnjs.cloudflare.com; connect-src https://muwkxxrxgbvgfbmfzoch.supabase.co https://data.vatsim.net https://api.ivao.aero; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CabinCrew Sim · Live map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1018;color:#e8eef7;font:13px system-ui,sans-serif}
+#map{position:absolute;inset:0 0 0 300px}#side{position:absolute;left:0;top:0;bottom:0;width:300px;overflow:auto;padding:14px;background:#101a28;border-right:1px solid #2d3e55}
+h1{font-size:15px;margin:0 0 2px;letter-spacing:.08em}h1 small{color:#7fb0ff;margin-left:4px}h2{font-size:11px;letter-spacing:.12em;color:#8fa0b6;margin:16px 0 6px;text-transform:uppercase}
+label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}input[type=text],select{width:100%;background:#1b2636;color:#e8eef7;border:1px solid #2d3e55;border-radius:8px;padding:6px 8px;font:inherit}
+.mut{color:#8fa0b6;font-size:12px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}a{color:#6aa2ff}
+#st{margin-top:10px;padding:8px;border-radius:8px;background:#1b2636;font-size:12px;min-height:34px}
+@media(max-width:760px){#side{position:absolute;width:100%;bottom:auto;height:46%;border-right:0;border-bottom:1px solid #2d3e55}#map{inset:46% 0 0 0}}
+</style></head><body>
+<div id="side">
+<h1>CABINCREW<small>LIVE MAP</small></h1>
+<div class="mut">Everyone flying with the CabinCrew Sim app who chose to show their flight, plus other networks.</div>
+<h2>Networks</h2>
+<label><input type="checkbox" data-k="cc" checked><span class="dot" style="background:#7fb0ff"></span> CabinCrew Sim</label>
+<label><input type="checkbox" data-k="vatsim"><span class="dot" style="background:#4cd07d"></span> VATSIM</label>
+<label><input type="checkbox" data-k="ivao"><span class="dot" style="background:#f5a524"></span> IVAO</label>
+<div class="mut">PilotEdge and SimToolkitPro have no public traffic feed we can use yet.</div>
+<h2>Filters</h2>
+<label><input type="checkbox" data-k="planOnly" checked> Only flights with a filed flight plan</label>
+<div class="mut" style="margin:-2px 0 4px 26px">Hides pilots without a plan (on VATSIM and IVAO) and CabinCrew flights without a SimBrief route. Leaves the legit ones.</div>
+<label><input type="checkbox" data-k="hideGround"> Hide aircraft on the ground</label>
+<label><input type="checkbox" data-k="labels"> Show callsigns on the map</label>
+<label><input type="checkbox" data-k="route" checked> Show the route of a selected flight</label>
+<div style="margin-top:6px"><input type="text" id="q" maxlength="12" placeholder="Search callsign or airport (EKCH)"></div>
+<h2>Map</h2>
+<select id="base"><option value="voyager">CARTO Voyager (streets)</option><option value="light">CARTO Positron (light)</option><option value="dark">CARTO Dark Matter</option><option value="osm">OpenStreetMap</option><option value="street">Esri Streets</option><option value="topo">Esri Topographic</option><option value="sat">Esri Satellite</option></select>
+<label style="margin-top:6px"><input type="checkbox" data-k="names"> Place names and borders (satellite and topo)</label>
+<h2>What you see</h2>
+<div class="mut">CabinCrew pilots choose in the game what they share: their flight on the map, their route, and whether they take crew requests. This page shows only what each pilot allows, nothing more. Positions are live and older than 90 seconds are dropped. Asking to be crew is done in the app.</div>
+<div id="st">Loading…</div>
+<div class="mut" style="margin-top:12px"><a href="../">Home</a> · <a href="../guide/online.html">About the online network</a> · <a href="../guide/privacy.html">Privacy</a><br>Map credits are shown on the map. VATSIM and IVAO data from their public feeds.</div>
+</div>
+<div id="map"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+'use strict';
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW';   // public (publishable) key only
+var DEF={cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:false,base:'voyager',q:''};
+var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap')||'{}'))}catch(e){}
+var save=function(){try{localStorage.setItem('ccmap',JSON.stringify(S))}catch(e){}};
+var $=function(i){return document.getElementById(i)},st=$('st');
+var map=L.map('map',{worldCopyJump:true,zoomControl:true,attributionControl:false}).setView([50,10],4);
+var esri=function(p){return 'https://server.arcgisonline.com/ArcGIS/rest/services/'+p+'/MapServer/tile/{z}/{y}/{x}'};
+var ESRI_A='Tiles © Esri, HERE, Garmin, OpenStreetMap contributors',CARTO_A='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',OSM_A='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+var carto=function(n){return['https://{s}.basemaps.cartocdn.com/'+n+'/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:CARTO_A}]};
+var BASES={voyager:carto('rastertiles/voyager'),light:carto('light_all'),dark:carto('dark_all'),
+ osm:['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSM_A}],
+ street:[esri('World_Street_Map'),{maxZoom:19,attribution:ESRI_A}],topo:[esri('World_Topo_Map'),{maxZoom:19,attribution:ESRI_A}],sat:[esri('World_Imagery'),{maxZoom:19,maxNativeZoom:19,attribution:ESRI_A}]},bl=null,nl=null;
+L.control.attribution({prefix:'<a href="https://leafletjs.com/">Leaflet</a>'}).addTo(map);
+function setBase(b){if(!BASES[b])b='voyager';S.base=b;if(bl)map.removeLayer(bl);bl=L.tileLayer(BASES[b][0],BASES[b][1]).addTo(map);bl.bringToBack();save();setNames()}
+function setNames(){if(nl){map.removeLayer(nl);nl=null}if(S.names&&(S.base==='sat'||S.base==='topo'||S.base==='street'))nl=L.tileLayer(esri('Reference/World_Boundaries_and_Places'),{maxZoom:19,opacity:.9,attribution:ESRI_A}).addTo(map)}
+var layer=L.layerGroup().addTo(map),line=null,first=true;
+var num=function(v){v=+v;return isFinite(v)?v:0};
+var svg=function(c,h,z){return L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:'<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" style="transform:rotate('+num(h)+'deg);filter:drop-shadow(0 0 2px #000)"><path d="M12 2l2.2 7.2L22 13v2l-7.8-1.6L13 20l2 1.5V23l-3-1-3 1v-1.5l2-1.5-1.2-6.6L2 15v-2l7.8-3.8L12 2z" fill="'+c+'" stroke="#0b1018" stroke-width="1"/></svg>'})};
+function card(lines){var d=document.createElement('div');d.style.cssText='font:13px system-ui;color:#111;min-width:180px';lines.forEach(function(l,i){var e=document.createElement(i===0?'b':'div');e.textContent=l;d.appendChild(e)});return d}
+function ext(url,pick){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},12000);return fetch(url,{signal:ac.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(pick).finally(function(){clearTimeout(t)})}
+var FEED={
+ vatsim:function(){return ext('https://data.vatsim.net/v3/vatsim-data.json',function(j){return (j.pilots||[]).map(function(p){var f=p.flight_plan;return{lat:p.latitude,lon:p.longitude,hdg:p.heading,alt:p.altitude,gs:p.groundspeed,cs:p.callsign,o:f&&f.departure,d:f&&f.arrival,ac:f&&f.aircraft_short,plan:!!(f&&f.departure&&f.arrival)}})})},
+ ivao:function(){return ext('https://api.ivao.aero/v2/tracker/whazzup',function(j){return ((j.clients||{}).pilots||[]).filter(function(p){return p.lastTrack}).map(function(p){var f=p.flightPlan,t=p.lastTrack;return{lat:t.latitude,lon:t.longitude,hdg:t.heading,alt:t.altitude,gs:t.groundSpeed,cs:p.callsign,o:f&&f.departureId,d:f&&f.arrivalId,ac:f&&f.aircraftId,plan:!!(f&&f.departureId&&f.arrivalId)}})})}};
+function ccFeed(){return fetch(URL_+'/rest/v1/live_flights?select=*',{headers:{apikey:KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+var COL={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524'},NAME={cc:'CabinCrew Sim',vatsim:'VATSIM',ivao:'IVAO'};
+function passes(p){
+  if(S.planOnly&&!p.plan)return false;if(S.hideGround&&(num(p.gs)<30&&num(p.alt)<500))return false;
+  var q=S.q.trim().toUpperCase();if(q&&String(p.cs||'').toUpperCase().indexOf(q)<0&&String(p.o||'').toUpperCase()!==q&&String(p.d||'').toUpperCase()!==q)return false;return true}
+function draw(){
+  var now=Date.now(),jobs=[],msg=[];
+  ['cc','vatsim','ivao'].forEach(function(k){if(!S[k])return;
+    jobs.push((k==='cc'?ccFeed().then(function(rows){return rows.filter(function(r){return now-new Date(r.updated_at).getTime()<90000&&isFinite(+r.lat)&&isFinite(+r.lon)}).map(function(r){return{lat:+r.lat,lon:+r.lon,hdg:r.hdg,alt:r.alt_ft,gs:r.gs_kt,cs:r.flight_no||r.pilot_name,o:r.origin,d:r.dest,ac:r.aircraft,plan:!!(r.origin&&r.dest),pilot:r.pilot_name,phase:r.phase,crew:r.crew_count,takes:r.allow_crew,route:r.route}})}):FEED[k]()).then(function(a){return{k:k,a:a}},function(){msg.push(NAME[k]+' unavailable');return{k:k,a:[]}}))});
+  Promise.all(jobs).then(function(res){
+    layer.clearLayers();if(line){map.removeLayer(line);line=null}var counts=[],pts=[];
+    res.forEach(function(r){var n=0;r.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||!passes(p))return;n++;pts.push([p.lat,p.lon]);
+      var m=L.marker([p.lat,p.lon],{icon:svg(COL[r.k],p.hdg,r.k==='cc'?26:18),zIndexOffset:r.k==='cc'?1000:0}).addTo(layer);
+      m.bindPopup(card([(p.cs||'Flight')+(p.pilot&&p.pilot!==p.cs?' · '+p.pilot:''),(p.o||'?')+' → '+(p.d||'?')+(p.ac?' · '+p.ac:''),Math.round(num(p.alt))+' ft · '+Math.round(num(p.gs))+' kt'+(p.phase?' · '+p.phase:''),NAME[r.k]+(r.k==='cc'?(p.takes?' · takes crew requests in the app':''):'')+(r.k==='cc'&&p.crew!=null?' · crew on board: '+num(p.crew):'')]));
+      if(S.labels)m.bindTooltip(String(p.cs||''),{permanent:true,direction:'right',offset:[10,0],className:'lbl'});
+      m.on('click',function(){if(line){map.removeLayer(line);line=null}var rt=S.route&&Array.isArray(p.route)?p.route.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])}):[];if(rt.length>1)line=L.polyline(rt,{color:COL[r.k],weight:2,opacity:.9,dashArray:'6 6'}).addTo(map)})});
+      counts.push(n+' '+NAME[r.k])});
+    if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
+    st.textContent=(counts.join(' · ')||'Pick a network on the left.')+(msg.length?' · '+msg.join(', '):'')+' · updated '+new Date().toLocaleTimeString()})}
+// controls
+document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!S[i.dataset.k];i.onchange=function(){S[i.dataset.k]=i.checked;save();if(i.dataset.k==='names')setNames();else draw()}});
+$('q').value=S.q;$('q').oninput=function(){S.q=this.value.replace(/[^A-Za-z0-9 ]/g,'');save();draw()};
+$('base').value=S.base;$('base').onchange=function(){setBase(this.value)};
+var css=document.createElement('style');css.textContent='.lbl{background:#101a28ee;color:#e8eef7;border:1px solid #2d3e55;font:11px system-ui;padding:0 4px}';document.head.appendChild(css);
+setBase(S.base);draw();setInterval(draw,10000);
+})();
+</script></body></html>
