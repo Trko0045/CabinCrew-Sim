@@ -35,6 +35,12 @@ The cabin, the 3D world and the web edition do not depend on the sim. Only board
 - Install it to the home screen and play offline
 - A short intro for first-time players
 
+## Online network (planned, opt-in)
+Needs a small shared database. Off by default; nothing is sent unless a player turns it on.
+- Crew leaderboard: best crew from guests who join through the web edition. Scores are submitted by the host who ran the flight, so guests cannot post their own.
+- Recent flights: only SimBrief flights finished with a real simulator.
+- Live flights: a map in the web edition and the app showing connected pilots. Pilots who allow it can be asked to take crew; everyone else stays private.
+
 ## How to ask
 1. Open a feature request and say which idea you want and why.
 2. Say which sim and aircraft you fly if it is about a sim.
