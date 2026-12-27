@@ -3,6 +3,13 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.12.0 - 2026-12-27
+### Added
+- **Friends.** Every player has a friend code. Add friends in the Online screen (F9) and accept requests there. Friends who share their flight are shown separately, in gold, on the live map (switch: Settings -> Multiplayer -> Online network).
+- **Airlines.** Create an airline (real-world or fantasy style) with your own name, code, colour, description and logo or picture, join others, and choose which airline you fly for. Finished simulator flights count for it.
+- **Airline rankings:** best airlines by trips and by revenue, all time and this week.
+- Needs the second Supabase setup script (part 2). Everything stays opt-in.
+
 ## 0.4.11.0 - 2026-12-27
 ### Added
 - **Online network (opt-in, off by default).** Settings -> Multiplayer -> Online network. Open the screens with F9 or the "online" link on the title screen: Leaderboard (all time and this week), Recent flights (only SimBrief flights finished in a real simulator) and a Live flights map.
