@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.0.1 - 2026-12-27
+### Fixed
+- The Windows app showed "A JavaScript error occurred in the main process" on start (reading 'publish'). The update check no longer reads the build settings, which are not available inside the installed app.
+
 ## 0.4.0.0 - 2026-12-27
 The version number restarts at 0.4.0.0 on the way to 1.0. Everything from the 0.3.0.2.0.x beta builds is included.
 ### Added
