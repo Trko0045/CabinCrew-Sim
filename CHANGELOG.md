@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.7 - 2026-12-27
+### Fixed
+- **Report a bug now keeps what you wrote.** The GitHub link is kept short enough that Windows hands it to your browser intact (long ones could arrive without your text), and your answers are filled into the issue form. The full report is always on your clipboard too. If you close the window before sending, your text is still there when you open it again.
+
 ## 0.4.9.6 - 2026-12-27
 ### Changed
 - **The app icon everywhere.** The official icon is now the browser tab and home-screen icon, the logo inside the game and the web menu, the README and the project page. (The Windows app and installer already used it.)
