@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.8 - 2026-12-27
+### Changed
+- **Report a bug is now just a link to GitHub.** The in-game report form is gone (its text did not copy over reliably). Settings -> App info, F8, the link under the version line and the web menu button all open the GitHub issues page in your browser.
+
 ## 0.4.9.7 - 2026-12-27
 ### Fixed
 - **Report a bug now keeps what you wrote.** The GitHub link is kept short enough that Windows hands it to your browser intact (long ones could arrive without your text), and your answers are filled into the issue form. The full report is always on your clipboard too. If you close the window before sending, your text is still there when you open it again.
