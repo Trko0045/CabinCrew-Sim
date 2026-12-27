@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://muwkxxrxgbvgfbmfzoch.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CabinCrew Sim · Marketplace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1018;color:#e8eef7;font:14px system-ui,sans-serif}
+a{color:#6aa2ff}header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #1d2a3b;background:#101a28;flex-wrap:wrap}
+header b{letter-spacing:.12em}header small{color:#7fb0ff;margin-left:4px;letter-spacing:.2em}.sp{flex:1}
+main{max-width:1000px;margin:0 auto;padding:18px}
+button,select,input,textarea{font:inherit;color:#e8eef7;background:#1b2636;border:1px solid #2d3e55;border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.pri{background:#2f6bff;border-color:#2f6bff;color:#fff}button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tabs button.on{background:#2f6bff;border-color:#2f6bff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:#101a28;border:1px solid #1d2a3b;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:16px}.mut{color:#8fa0b6;font-size:12px}.tag{display:inline-block;background:#1b2636;border:1px solid #2d3e55;border-radius:6px;padding:1px 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}canvas{width:100%;border-radius:8px;background:#0f1722}
+.stars button{padding:2px 6px;background:none;border:0;font-size:18px;color:#f5a524}.note{padding:10px 12px;border-radius:8px;background:#1b2636;margin:10px 0;font-size:13px}
+#drop{border:2px dashed #2d3e55;border-radius:12px;padding:26px;text-align:center;color:#8fa0b6}#drop.on{border-color:#6aa2ff;color:#e8eef7}
+textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto;background:#0b1018;padding:8px;border-radius:8px;font-size:11px}
+.hid{display:none!important}
+</style></head><body>
+<header><b>CABINCREW<small>MARKETPLACE</small></b><a href="../">Home</a><a href="../map/">Live map</a><a href="../guide/marketplace.html">How it works</a><span class="sp"></span><span id="who" class="mut"></span><button id="login" class="pri">Sign in with Discord</button><button id="logout" class="hid">Sign out</button></header>
+<main>
+<div class="note">Packs made with the Studio in CabinCrew Sim: seat plans, aircraft and paint schemes. Browse and download without an account. To publish, rate or report you sign in with Discord. New packs are checked before they appear. Install a downloaded pack in the game under <b>Editors → Studio → Installed</b>, or use the game's own Marketplace tab.</div>
+<div class="tabs"><button data-t="browse" class="on">Browse</button><button data-t="publish">Publish</button><button data-t="mine" class="hid" id="tMine">My packs</button><button data-t="acct" class="hid" id="tAcct">Account</button><button data-t="admin" class="hid" id="tAdmin">Review (admin)</button></div>
+<section id="p_browse"><div class="bar"><input id="q" maxlength="30" placeholder="Search packs"><select id="kind"><option value="">All kinds</option><option value="seats">Seat plans</option><option value="aircraft">Aircraft</option><option value="paint">Paint schemes</option></select><select id="sort"><option value="new">Newest</option><option value="top">Top rated</option></select></div><div id="st" class="mut"></div><div class="grid" id="list"></div></section>
+<section id="p_publish" class="hid"><div id="pubNeed" class="note">Sign in with Discord to publish. Anyone can browse and download.</div>
+<div id="pubBox" class="hid"><div id="drop">Drop a pack file here (.ccpack.json) or <button id="pick">choose a file</button><input type="file" id="file" accept=".json,application/json" class="hid"></div>
+<div id="pubForm" class="hid"><div class="note" id="pubSum"></div><label class="mut">Title<br><input id="pTitle" maxlength="40" style="width:100%"></label><br><br><label class="mut">Description (optional)<br><textarea id="pDesc" maxlength="300"></textarea></label><br><button id="pSend" class="pri">Submit for review</button> <span id="pMsg" class="mut"></span></div></div></section>
+<section id="p_acct" class="hid">
+<div class="card" style="max-width:560px"><h3>Link a game</h3><div class="mut">In CabinCrew Sim: Settings → Multiplayer → Online account → Sign in with Discord. The game shows an 8-letter code. Type it here (it works for 10 minutes). One account works on one device at a time: linking another device moves it.</div>
+<div class="row"><input id="lcode" maxlength="8" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;width:160px"><button id="lgo" class="pri">Link</button></div><div id="lmsg" class="mut"></div></div>
+<div class="card" style="max-width:560px;margin-top:14px"><h3>Delete my data</h3><div class="mut">Removes your online account and everything online about you: leaderboard entries, flights, friends, airline memberships, Marketplace packs, ratings and reports. Your game on your computer is not touched. This cannot be undone.</div><div class="row"><button id="adel">Delete my account and data</button></div><div id="dmsg" class="mut"></div></div>
+</section>
+<section id="p_mine" class="hid"><div class="grid" id="mineList"></div></section>
+<section id="p_admin" class="hid"><div id="admSt" class="mut"></div><div class="grid" id="admList"></div></section>
+</main>
+<script>
+"use strict";
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',HERE=location.origin+location.pathname;
+var $=function(i){return document.getElementById(i)};
+var KIND={seats:'layout',aircraft:'aircraft',paint:'paint'},KL={seats:'Seat plans',aircraft:'Aircraft',paint:'Paint'};
+var HEX=/^#[0-9a-fA-F]{6}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function txt(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f<>&"'`\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)}
+/* ---- session (kept for this tab only) ---- */
+var SS={t:null,r:null,exp:0,uid:'',name:'',admin:false};
+function jwt(t){try{var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p}catch(e){return null}}
+function saveSS(){try{sessionStorage.setItem('ccm',JSON.stringify({t:SS.t,r:SS.r}))}catch(e){}}
+function setTok(t,r){var p=jwt(t);if(!p||!p.exp||!UUID.test(String(p.sub||'')))return false;SS.t=t;SS.r=r||SS.r;SS.exp=p.exp*1000;SS.uid=p.sub;saveSS();return true}
+function fromHash(){var h=location.hash.replace(/^#/,'');if(h.indexOf('access_token=')<0)return;var q={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))});
+  history.replaceState(null,'',HERE);if(q.access_token)setTok(q.access_token,q.refresh_token)}
+function fromStore(){try{var o=JSON.parse(sessionStorage.getItem('ccm')||'null');if(o&&o.t)setTok(o.t,o.r)}catch(e){}}
+async function fresh(){if(!SS.t)return false;if(Date.now()<SS.exp-60000)return true;if(!SS.r)return false;
+  try{var r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.r}),credentials:'omit'});if(!r.ok)throw 0;var j=await r.json();return setTok(j.access_token,j.refresh_token)}catch(e){out();return false}}
+function out(){SS={t:null,r:null,exp:0,uid:'',name:'',admin:false};try{sessionStorage.removeItem('ccm')}catch(e){}ui()}
+/* ---- network ---- */
+async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'Content-Type':'application/json'};if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);
+  try{var r=await fetch(URL_+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body,signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw new Error('HTTP '+r.status);var len=+r.headers.get('content-length')||0;if(len>4e6)throw new Error('big');return await r.json()}finally{clearTimeout(tm)}}
+function rpc(fn,a){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(a||{})},true)}
+/* ---- paint preview ---- */
+function draw(cv,p){var g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#0f1722';g.fillRect(0,0,W,H);var cx=W/2,cy=H*.56,L=W*.78,r=H*.13,x0=cx-L/2;
+  var c=function(k,d){return HEX.test(String(p[k]||''))?p[k]:d};g.save();g.beginPath();g.moveTo(x0,cy);g.bezierCurveTo(x0,cy-r*1.1,x0+L*.1,cy-r,x0+L*.2,cy-r);g.lineTo(x0+L*.78,cy-r);g.bezierCurveTo(x0+L*.92,cy-r,x0+L,cy-r*.3,x0+L,cy-r*.05);g.lineTo(x0+L,cy+r*.15);g.bezierCurveTo(x0+L*.92,cy+r*.6,x0+L*.8,cy+r,x0+L*.7,cy+r);g.lineTo(x0+L*.2,cy+r);g.bezierCurveTo(x0+L*.08,cy+r,x0,cy+r*.8,x0,cy);g.closePath();g.clip();
+  g.fillStyle=c('top','#eef1f5');g.fillRect(x0,cy-r,L,r*2);g.fillStyle=c('belly','#b8c0cb');g.fillRect(x0,cy+r*.35,L,r);g.fillStyle=c('band','#c8102e');
+  if(p.pattern==='full')g.fillRect(x0,cy-r,L,r*1.35);else if(p.pattern==='belt')g.fillRect(x0,cy+r*.02,L,r*.22);else if(p.pattern!=='none')g.fillRect(x0,cy+r*.02,L,r*.34);g.restore();
+  g.fillStyle=c('tail','#c8102e');g.beginPath();g.moveTo(x0+L*.79,cy-r);g.lineTo(x0+L*.9,cy-r*3.1);g.lineTo(x0+L*.985,cy-r*3.1);g.lineTo(x0+L*.97,cy-r*.2);g.closePath();g.fill();
+  g.fillStyle=c('wing','#dfe4ea');g.beginPath();g.moveTo(x0+L*.42,cy+r*.1);g.lineTo(x0+L*.62,cy+r*.1);g.lineTo(x0+L*.5,cy+r*2.3);g.lineTo(x0+L*.44,cy+r*2.3);g.closePath();g.fill();
+  g.fillStyle=c('engine','#d7dce3');g.beginPath();g.ellipse(x0+L*.5,cy+r*1.55,L*.055,r*.42,0,0,Math.PI*2);g.fill()}
+/* ---- browse ---- */
+var ALL=[],PAINT={};
+function stars(p){return p.stars_n?(p.stars_sum/p.stars_n).toFixed(1)+' ★ ('+p.stars_n+')':'not rated yet'}
+async function load(){$('st').textContent='Loading…';
+  try{ALL=await api('market_packs?status=eq.approved&select=id,author_name,kind,title,descr,stars_sum,stars_n,created_at&order=created_at.desc&limit=200');
+    var pd=await api('market_packs?status=eq.approved&kind=eq.paint&select=id,data&limit=200');PAINT={};(Array.isArray(pd)?pd:[]).forEach(function(x){try{PAINT[x.id]=x.data.items[0]}catch(e){}});
+    if(!Array.isArray(ALL))ALL=[];render()}catch(e){$('st').textContent='Could not reach the Marketplace. Try again in a moment.'}}
+function render(){var q=txt($('q').value,30).toLowerCase(),k=$('kind').value,s=$('sort').value,box=$('list');box.textContent='';
+  var l=ALL.filter(function(p){return UUID.test(String(p.id))&&KIND[p.kind]&&(!k||p.kind===k)&&(!q||(p.title+' '+p.author_name+' '+p.descr).toLowerCase().indexOf(q)>=0)});
+  if(s==='top')l.sort(function(a,b){return (b.stars_n?b.stars_sum/b.stars_n:0)-(a.stars_n?a.stars_sum/a.stars_n:0)||b.stars_n-a.stars_n});
+  $('st').textContent=l.length?l.length+' pack'+(l.length>1?'s':''):'Nothing here yet.';
+  l.forEach(function(p){var c=el('div','card');if(p.kind==='paint'&&PAINT[p.id]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,PAINT[p.id]);c.appendChild(cv)}
+    c.appendChild(el('h3',null,txt(p.title,40)));var m=el('div','row');m.appendChild(el('span','tag',KL[p.kind]));m.appendChild(el('span','mut','by '+txt(p.author_name,24)+' · '+stars(p)));c.appendChild(m);
+    if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
+    var a=el('div','row'),d=el('button','pri','Download');d.onclick=function(){dl(p,d)};a.appendChild(d);
+    var rs=el('span','stars');for(var i=1;i<=5;i++)(function(n){var b=el('button',null,'☆');b.title='Rate '+n;b.onclick=function(){rate(p,n)};rs.appendChild(b)})(i);a.appendChild(rs);
+    var rp=el('button',null,'Report');rp.onclick=function(){report(p)};a.appendChild(rp);c.appendChild(a);box.appendChild(c)})}
+async function dl(p,btn){btn.disabled=true;try{var r=await api('market_packs?id=eq.'+encodeURIComponent(p.id)+'&select=data');var d=r&&r[0]&&r[0].data;if(!d)throw 0;
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=txt(p.title,30).replace(/[^A-Za-z0-9_-]+/g,'_')+'.ccpack.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert('Could not download this pack.')}btn.disabled=false}
+async function rate(p,n){if(!SS.t){alert('Sign in with Discord to rate.');return}try{var ok=await rpc('market_rate',{p_id:p.id,p_stars:n});alert(ok===true?'Thanks for rating!':'You cannot rate this pack (your own pack, or not approved).');load()}catch(e){alert('Could not rate right now.')}}
+async function report(p){if(!SS.t){alert('Sign in with Discord to report.');return}var why=prompt('What is wrong with this pack? (short)','');if(why===null)return;try{await rpc('market_report',{p_id:p.id,p_reason:txt(why,120)});alert('Thanks. Three reports hide a pack until it is checked.')}catch(e){alert('Could not send the report.')}}
+/* ---- publish ---- */
+var PACK=null;
+function sniff(j){if(!j||typeof j!=='object'||j.format!=='cabincrew-pack'||!Array.isArray(j.items)||!j.items.length||j.items.length>20)return{err:'This is not a CabinCrew pack file (or it has more than 20 items).'};
+  var t=null;for(var i=0;i<j.items.length;i++){var it=j.items[i];if(!it||typeof it!=='object')return{err:'A pack item is not valid.'};if(t===null)t=it.type;else if(t!==it.type)return{err:'Put one kind of item in a pack: all seat plans, all aircraft or all paint schemes.'}}
+  var kind=null;Object.keys(KIND).forEach(function(k){if(KIND[k]===t)kind=k});if(!kind)return{err:'This kind of item cannot be published yet.'};
+  if(JSON.stringify(j).length>150000)return{err:'This pack is too big (150 KB at most).'};return{kind:kind,n:j.items.length}}
+function onFile(f){if(!f)return;if(f.size>200000){$('pMsg').textContent='That file is too big.';return}var r=new FileReader();r.onload=function(){var j;try{j=JSON.parse(String(r.result))}catch(e){alert('That file is not valid JSON.');return}
+  var s=sniff(j);if(s.err){alert(s.err);return}PACK={kind:s.kind,data:j};$('pubForm').classList.remove('hid');$('pubSum').textContent=KL[s.kind]+' · '+s.n+' item'+(s.n>1?'s':'')+' · by '+txt(j.author||'you',40);$('pTitle').value=txt(j.name,40);$('pMsg').textContent=''};r.readAsText(f)}
+$('pick').onclick=function(){$('file').click()};$('file').onchange=function(){onFile(this.files[0])};
+$('drop').ondragover=function(e){e.preventDefault();this.classList.add('on')};$('drop').ondragleave=function(){this.classList.remove('on')};$('drop').ondrop=function(e){e.preventDefault();this.classList.remove('on');onFile(e.dataTransfer.files[0])};
+$('pSend').onclick=async function(){if(!PACK)return;var t=txt($('pTitle').value,40);if(t.length<2){$('pMsg').textContent='Give it a title.';return}var b=this;b.disabled=true;$('pMsg').textContent='Sending…';
+  try{var id=await rpc('market_publish',{p_kind:PACK.kind,p_title:t,p_descr:txt($('pDesc').value,300),p_data:PACK.data});
+    $('pMsg').textContent=id?'Submitted. It appears after review (check My packs).':'Not accepted: check the file, or you have too many packs waiting (3 at a time, 5 per day).';if(id){PACK=null;$('pubForm').classList.add('hid')}}
+  catch(e){$('pMsg').textContent='Could not send. Sign in again and retry.'}b.disabled=false};
+/* ---- my packs and admin ---- */
+async function mine(){var box=$('mineList');box.textContent='';try{var l=await api('market_packs?author=eq.'+encodeURIComponent(SS.uid)+'&select=id,kind,title,status,note,created_at&order=created_at.desc',null,true);
+  (Array.isArray(l)?l:[]).forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut',(KL[p.kind]||'')+' · '+txt(p.status,12)+(p.note?' · '+txt(p.note,200):'')));
+    var d=el('button',null,'Delete');d.onclick=async function(){if(!confirm('Delete this pack?'))return;try{await rpc('market_delete',{p_id:p.id});mine()}catch(e){alert('Could not delete.')}};c.appendChild(d);box.appendChild(c)});
+  if(!box.children.length)box.appendChild(el('div','mut','You have not published anything yet.'))}catch(e){box.appendChild(el('div','mut','Could not load your packs.'))}}
+async function admin(){var box=$('admList');box.textContent='';$('admSt').textContent='Loading…';try{var l=await rpc('market_admin_list',{});l=Array.isArray(l)?l:[];$('admSt').textContent=l.length?l.length+' waiting':'Nothing waiting for review.';
+  l.forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');if(p.kind==='paint'&&p.data&&p.data.items&&p.data.items[0]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,p.data.items[0]);c.appendChild(cv)}
+    c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut',(KL[p.kind]||'?')+' · by '+txt(p.author_name,24)+' · '+txt(p.status,10)+(p.reports?' · '+(p.reports|0)+' reports':'')));if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
+    var pre=el('pre',null,JSON.stringify(p.data).slice(0,1500));c.appendChild(pre);var nt=el('input');nt.maxLength=200;nt.placeholder='Note to the author (optional)';c.appendChild(nt);
+    var r=el('div','row'),ok=el('button','pri','Approve'),no=el('button',null,'Reject');
+    var go=function(v){return async function(){try{await rpc('market_review',{p_id:p.id,p_ok:v,p_note:txt(nt.value,200)});admin()}catch(e){alert('Could not save.')}}};ok.onclick=go(true);no.onclick=go(false);r.append(ok,no);c.appendChild(r);box.appendChild(c)})}catch(e){$('admSt').textContent='Could not load.'}}
+/* ---- shell ---- */
+function ui(){var on=!!SS.t;$('login').classList.toggle('hid',on);$('logout').classList.toggle('hid',!on);$('who').textContent=on?('Signed in as '+(SS.name||'…')):'';
+  $('pubNeed').classList.toggle('hid',on);$('pubBox').classList.toggle('hid',!on);$('tMine').classList.toggle('hid',!on);$('tAcct').classList.toggle('hid',!on);$('tAdmin').classList.toggle('hid',!(on&&SS.admin))}
+function tab(t){['browse','publish','mine','acct','admin'].forEach(function(k){$('p_'+k).classList.toggle('hid',k!==t)});document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});if(t==='mine')mine();if(t==='admin')admin()}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+$('lgo').onclick=async function(){var c=String($('lcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(c.length!==8){$('lmsg').textContent='The code has 8 letters and numbers.';return}var b=this;b.disabled=true;
+  try{var ok=await rpc('link_confirm',{p_code:c});$('lmsg').textContent=ok===true?'Linked. Your game signs in by itself in a few seconds.':'That code did not work. It may have expired or be used already. Get a new one in the game.'}catch(e){$('lmsg').textContent='Could not link right now. Sign in again and retry.'}b.disabled=false};
+$('adel').onclick=async function(){if(!confirm('Delete your online account and ALL your online data? This cannot be undone.'))return;if(!confirm('Really delete everything? Last question.'))return;
+  try{var ok=await rpc('account_delete_me',{});if(ok===true){out();$('dmsg').textContent='';alert('Your online account and data were deleted.');tab('browse');load()}else $('dmsg').textContent='Could not delete right now.'}catch(e){$('dmsg').textContent='Could not delete. Sign in again and retry.'}};
+$('login').onclick=function(){location.href=URL_+'/auth/v1/authorize?provider=discord&redirect_to='+encodeURIComponent(HERE)};$('logout').onclick=out;
+['q','kind','sort'].forEach(function(i){$(i).oninput=render;$(i).onchange=render});
+(async function(){fromStore();fromHash();ui();load();
+  if(SS.t){try{var m=await rpc('market_me',{});m=Array.isArray(m)?m[0]:m;if(m){SS.name=txt(m.name,24);SS.admin=m.admin===true;$('who').textContent='Signed in as '+SS.name+(SS.admin?' (admin) · id '+SS.uid:'')}ui()}catch(e){out()}}
+  if(location.hash==='#publish')tab('publish');if(location.hash==='#link'){if(SS.t)tab('acct');else $('who').textContent='Sign in with Discord, then open the Account tab to link your game.'}})();
+</script></body></html>

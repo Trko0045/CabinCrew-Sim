@@ -26,7 +26,7 @@ Hosting or joining a flight uses PeerJS (WebRTC). The PeerJS broker and the othe
 Depending on what you use, your browser or app may request: map tiles (Esri), map library files (Leaflet, cdnjs), airport data (OurAirports), taxiway and apron data (OpenStreetMap, through the Overpass service, only if you switch the taxi overlay on and zoom in on an airport; it sends the map area you are looking at), weather reports (METAR from metar.vatsim.net or aviationweather.gov, only when you use the wind calculator or airport lookup, sending the airport code), your flight plan (SimBrief, using the username you type), and text-to-speech from your own browser or system. These services see your IP address and the request itself and have their own policies. The game does not use analytics or tracking cookies.
 
 ## The web live map
-The live map page on the project site loads map tiles (CARTO, OpenStreetMap or Esri), the VATSIM and IVAO public data, and the CabinCrew flights that pilots chose to share. Your browser contacts those services directly, so they see your IP address. The page keeps your map settings only in your browser. It shows only what each pilot allows in the game.
+The live map page on the project site loads map tiles (CARTO, OpenStreetMap or Esri), the VATSIM and IVAO public data, and the CabinCrew flights that pilots chose to share. Your browser contacts those services directly, so they see your IP address. The page keeps your map settings only in your browser. It shows only what each pilot allows in the game. If you switch on the weather radar button (on the live map or in the game), your browser also contacts RainViewer (api.rainviewer.com and tilecache.rainviewer.com) for the radar images; they see your IP address.
 
 ## Children
 The game is not aimed at children under 13, and online features are not meant for them.
@@ -47,3 +47,6 @@ We will update this page and its date when things change.
 
 ## Contact
 Open an issue on [GitHub](https://github.com/Trko0045/CabinCrew-Sim/issues/new/choose). Security problems: see [SECURITY.md](SECURITY.md). See also the [Terms of Service](TERMS.md).
+
+## Online accounts (0.8.0.3)
+Online features need a Discord sign-in. We store your Discord user id, display name and what you choose to share (scores, flights, airlines, Marketplace packs). Names on the live map are shown only to signed-in users. One account works on one device at a time. You can delete your account and all online data any time: in the game (Settings), on the web join screen, or on the Marketplace Account tab.
