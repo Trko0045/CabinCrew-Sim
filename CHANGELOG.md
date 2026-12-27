@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.1 - 2026-12-27
+### Fixed
+- Release files are now named by the build exactly as `latest.yml` expects (`CabinCrew-Sim-Setup-<version>.exe`, `CabinCrew-Sim-<version>-portable.exe`), so a release can be uploaded as built.
+
 ## 0.4.9.0 - 2026-12-27
 ### Fixed
 - **Update check could miss a new release.** The app compared the release tag to its own number literally, so a release named after the game number (0.4.8.0) looked older than the app number (0.4.400). Both spellings now mean the same version, the title of the release is checked too, and installed copies ask the updater first (which reads the update file) and fall back to the release list. F10 now also shows the latest release it found.
