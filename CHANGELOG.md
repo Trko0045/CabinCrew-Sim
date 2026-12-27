@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to CabinCrew Sim. Newest first.
-Version numbers look like `0.3.0.2.0.108.BETA`; the last number counts the builds. The web edition uses the same number with `.01` added.
+Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
+
+## 0.4.0.0 - 2026-12-27
+The version number restarts at 0.4.0.0 on the way to 1.0. Everything from the 0.3.0.2.0.x beta builds is included.
+### Added
+- Web edition `0.4.0.0.1.web`: join a flight with a code or play a demo, on any screen size.
+- Automatic updates for the installed app; a notice with a download link for the portable app.
+### Fixed
+- Top buttons and side panels no longer cover each other on narrow windows.
+- Phone: the joystick and action buttons step aside when a panel is open.
+- Turning off "Satellite ground" no longer switches off the 3D world.
+
+## 0.3.0.2.0.114.1.BETA - 2026-12-27
+### Added
+- Automatic updates. The installed app checks the project's Releases when it starts, downloads a newer version in the background and installs it when you close the game. The portable app shows a notice with a link to the download page.
+### Changed
+- The Windows app no longer opens the developer tools.
 
 ## 0.3.0.2.0.114.BETA - 2026-12-27
 ### Fixed
