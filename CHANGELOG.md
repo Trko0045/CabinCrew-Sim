@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.9 - 2026-12-27
+### Fixed
+- **Taxi in no longer drives onto grass after the runway.** In the faster demo taxi-in (5 minutes) the game removed the new taxiway as soon as it appeared, so the runway pavement ended with nothing after it. The taxiway now starts exactly where the runway pavement ends, for every demo length and gate type.
+
 ## 0.4.9.8 - 2026-12-27
 ### Changed
 - **Report a bug is now just a link to GitHub.** The in-game report form is gone (its text did not copy over reliably). Settings -> App info, F8, the link under the version line and the web menu button all open the GitHub issues page in your browser.
