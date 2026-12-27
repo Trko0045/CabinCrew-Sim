@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.4.9.2 - 2026-12-27
+### Changed
+- **GSX + FSUIPC monitor updated to 1.0.0** (developer mode). Built on the latest GSX documentation and FSUIPC: more GSX L:Vars with readable names (crew and pilots, cargo per hold, vehicle states, de-icing steps), the GSX Remote API with automatic handshake finder, a simulator registry, event feed, L:Var filter, and session / log export.
+
 ## 0.4.9.1 - 2026-12-27
 ### Fixed
 - Release files are now named by the build exactly as `latest.yml` expects (`CabinCrew-Sim-Setup-<version>.exe`, `CabinCrew-Sim-<version>-portable.exe`), so a release can be uploaded as built.
