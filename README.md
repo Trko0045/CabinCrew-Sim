@@ -7,8 +7,10 @@
 ![One flight from gate to gate](docs/media/flight.gif)
 
 > **[Join the official Discord](https://discord.gg/jZm7jyBZ8R)** for help, crews and news.
+
+> The game is free. If you like it, you can [buy me a coffee ☕](https://ko-fi.com/cmdrgreen).
 >
-> Beta. Latest version and what changed: [CHANGELOG.md](CHANGELOG.md).
+> Public beta (0.9.x). This release covers everything listed here; what is still to come is in the [roadmap](ROADMAP.md). Latest version and what changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## Download
 
@@ -70,6 +72,12 @@ No scene switch at lift-off. The ground becomes generated terrain: hills, lakes 
 <table><tr><td width="50%" valign="top"><img src="docs/media/take-off.jpg" alt="Take-off"><br><sub>Take-off</sub></td><td width="50%" valign="top"><img src="docs/media/climb.jpg" alt="Climb"><br><sub>Climb</sub></td></tr></table>
 <table><tr><td width="50%" valign="top"><img src="docs/media/approach.jpg" alt="Approach"><br><sub>Approach</sub></td><td width="50%" valign="top"><img src="docs/media/landing.jpg" alt="Landing"><br><sub>Landing</sub></td></tr></table>
 
+### Make it yours, share it
+Editors for seats and aircraft (copy any library aircraft as a new one; the built-in originals are never replaced), cabins (walkways, galleys, toilets, crew seats, stairs and up to three decks), paint for any library aircraft (side and top view match) and audio. The seat plan only sets classes, rows and pitch; who sits where is set in Pre-flight setup when you play. Airlines get a logo and uniform. Publish packs to the [Marketplace](https://trko0045.github.io/CabinCrew-Sim/market/) or install what others made.
+
+<table><tr><td width="50%" valign="top"><img src="docs/media/editors-cabin.jpg" alt="Cabin editor"><br><sub>Cabin editor</sub></td><td width="50%" valign="top"><img src="docs/media/editors-paint.jpg" alt="Paint editor"><br><sub>Paint editor</sub></td></tr></table>
+<table><tr><td width="50%" valign="top"><img src="docs/media/career-brand.jpg" alt="Airline logo and uniform"><br><sub>Airline logo and uniform</sub></td><td width="50%" valign="top"><img src="docs/media/market-web.jpg" alt="Marketplace"><br><sub>Marketplace</sub></td></tr></table>
+
 ### Built for the sim
 Audio panel with announcements, ambient sound and Stream Deck keys. Optional Discord status (Windows app: Full, Limited or Off) and spoken cabin announcements. Seat creator in the Editors menu. Live link to FSUIPC 7 (MSFS 2020) or the X-Plane 12 web API (experimental), GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
 
@@ -88,6 +96,10 @@ Audio panel with announcements, ambient sound and Stream Deck keys. Optional Dis
 | `C` / `V` | Camera follow or free / fit the whole plane |
 | `M` / `B` | Big map / seatbelt sign (manual mode) |
 | `Esc` | Pause menu |
+| `F6` | Announcements |
+| `F7` | Pilot tools (checklists, wind, airport lookup) |
+| `F8` | Report a bug |
+| `F10` | Check for app updates (Windows app) |
 | `F11` | Fullscreen |
 
 ## Your saves

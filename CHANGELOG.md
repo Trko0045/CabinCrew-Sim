@@ -3,11 +3,106 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.106
+Housekeeping release: no game changes. Ten unused screenshots removed from the guide, repository and builds re-synced.
+
+## 0.9.8.105
+Release candidate for the 0.9.x beta: everything built so far is in, documented and translated; the rest is on the roadmap.
+- **Seat plan really is only classes, rows and pitch now.** (0.9.8.102 left the old passenger-type colours, the click-to-empty seats and the boarding-pass hover in the Studio; they are gone.) The cabin designer draws every seat in its class colour and no longer shows who is on board.
+- **Flight setup.** The aircraft is picked on the Flight tab (taken from SimBrief, changeable by hand). The Cabin tab lists all seat plans and all cabins for it (standard, your own, pack cabins) and has the live "who sits where" map with kids, seniors, nervous flyers and VIPs. You choose which cabin the flight uses.
+- **In-game How to play** now has Controls (with F6, F7, F8), Your job (with decks), Multiplayer, Editors and Tips tabs.
+- **Settings guide** lists every tab of the Settings screen (General, Gameplay, Multiplayer, Graphics, World & maps, Sim & GSX, Windows, App info). The Playing guide has the full key list and the cabin mechanics.
+- Danish and Polish for the new texts. Unused code removed. README, roadmap and all guide pages brought up to date.
+
+## 0.9.8.102
+- **Paint editor: pick the aircraft.** The same aircraft list as the plane editor. The side view is now built from the same shape data as the top view (length, wing position, engines, tail), so the two match. A scheme can be tied to one aircraft and then only shows on that aircraft in the 3D world, minimap, maps and live map.
+- **Seat plan reworked.** It only sets classes (business, premium economy, economy), rows and pitch. The per-seat fill and passenger-type editing is gone from the Studio: who sits where is set in Pre-flight setup when you play. The cabin designer lost its Seats tool for the same reason.
+
+## 0.9.8.101
+- **Aircraft editor: copy from the library.** Pick any aircraft in the game and copy it into the form. A built-in aircraft is saved as a new aircraft with its own code; the original is never changed and always stays as the fallback.
+- **Packs can no longer replace built-in aircraft.** A pack can only add new ones. Packs from older versions that tried to replace a built-in aircraft now skip that item.
+- **Translations.** All of the new cabin designer, deck, stairs, aircraft editor, pack and online-error texts are now in Danish and Polish. A build step had silently left out part of the second language pack in earlier builds; that is fixed.
+- **Web edition is smaller (about 1.1 MB instead of 2.5 MB).** It keeps only what cabin crew need: the editors and menu photos are gone and the sounds are lighter.
+- Code clean-up and stricter checks on the text people can type into the editors.
+
+## 0.9.8.1
+- Online screens (airlines, friends, account) now say what really went wrong instead of "Network problem": not signed in, profile not confirmed, database missing a feature (old SQL), request refused, server timeout, or the server unreachable (for example a paused Supabase project).
+
+## 0.9.8.0
+- **Decks.** The cabin designer now has decks: a main deck plus up to two more (double or triple deck aircraft). Each deck has its own walkways, walls, galleys, toilets and crew seats, with a tab per deck. "+ Add a deck" sets one up with aisles, a galley, a toilet and stairs.
+- **Stairs.** A new Stairs tool draws a stairwell that joins a deck with the deck above, shown at the same place on both. Passengers and crew take the stairs up and down (boarding, serving, toilets, deboarding). One stairwell can run through all three decks.
+- You choose which rows of the seat plan sit on which deck. The seat plan itself still only sets rows, classes and pitch.
+- In the game the upper decks are drawn below the main cabin and the camera follows people up and down.
+
+## 0.9.7.3
+- Cabin designer: "Floor" is now **Walkway** (and "Clear the whole floor" is "Open the whole inside").
+- The seat plan now says what it is for: rows, classes and pitch only. Missions and passenger planning stay in Pre-flight setup.
+
+## 0.9.7.2
+- Cabin designer: floors and other things can be resized from any edge, including the bottom. A click just outside an edge now picks it up, the drag keeps working when the pointer leaves the canvas, and the box scrolls while you drag near its top or bottom.
+- Fix: pulling the edge of a long floor (an aisle) could make it jump to a different place. Things are now anchored by their top edge.
+
+## 0.9.7.1
+- Fix: clicking a tool or button in the cabin designer (Wall, Floor, Remove...) no longer jumps the page back to the top. The scroll position stays where it was.
+
+## 0.9.7.0
+- Cabin designer: nothing is pre-made any more. On every aircraft the aisles and cross aisles open as plain floor you can select, move, resize or delete (including the cross aisle), and everything outside the floor is wall. "Clear the whole floor" starts from one open space.
+- The old "Free fuselage: edit the walkways" button is gone; it is simply how every cabin opens now.
+- Fix: floors were labelled "WC" in the designer.
+
+## 0.9.6.0
+- Cabin designer: **Free fuselage**. The dark area is now yours too. "Edit the walkways" turns the aisles and cross aisles into floor you can move, resize or delete. "Empty floor" opens the whole inside of the fuselage into one big floor to shape with walls, closets and corridors.
+- Entrances: doors can be moved far along the fuselage (not just inside the cross aisle) and any width of opening is made by the floor and walls around it.
+- Floors are drawn under the seats, and a floor or wall can now be as long as the whole cabin.
+- Up to 80 things per cabin. "Back to the fixed aisles" returns to the standard walkways.
+
+## 0.9.5.0
+- Cabin designer: new **Floor** tool. Draw extra walking space (corridors, lobbies, ways round) anywhere in the cabin.
+- Walls now really block the way. As soon as a cabin has a wall or extra floor, passengers and crew find their way with path finding instead of the fixed aisles. Seats under a wall are still removed.
+- Toilet doors and queues follow the new walking space.
+
+## 0.9.4.0
+- Cabin designer without the grid. Draw galleys, toilets and walls anywhere in the cabin, at any size and position (half-unit precision), over the aisles too if you like. Select a thing to drag it, pull its edges or corners to resize it, nudge it with the arrow keys (Shift for bigger steps), or type exact numbers (left, from the nose, width, length) and change its type.
+- Crew seats go anywhere the crew can reach (within a short step of an aisle or cross aisle), up to 12; drag to move, double-click to remove. Doors move freely along their cross aisle.
+- Anything drawn over a seat removes that seat. A toilet's door is the nearest aisle. A red outline warns when the crew or passengers could not reach something from an aisle.
+- Things follow the seat plan: items near the rear are measured from the rear, so changing the rows does not drag them across the cabin. Grid cabins from 0.9.2.0 and older are converted automatically.
+- Not yet: free seat positions (seats still come from the aircraft's seat plan), rotation, and decks above or below.
+
+## 0.9.3.0
+- Livery everywhere you look down on the plane: the active paint scheme now colours the aircraft on the minimap, the vector map, the top-down cabin view (wings, engines, tail, and the fuselage edge) and a new from-above preview in the paint editor.
+- Web live map and the in-game live map: CabinCrew Sim flights are drawn as a small top-down airliner in the pilot's own paint (upper fuselage, livery colour and pattern, tail and winglets, wings, engines), sized by aircraft type. Switch it off with "Show pilots' own livery". No database change: the paint was already sent.
+
+## 0.9.2.0
+- Cabin designer is now free-form. Drag galleys, toilets and walls of any size on a snap grid in the free areas (front bay, rear bay, rear wall); aisles always stay open. Put crew seats on any cell of the two cross aisles (up to 8). Move the two doors. Erase with the Erase tool.
+- Toilets always face a cross aisle, so passengers can reach them. A cabin keeps at least one galley and one crew seat. Walls show in the game.
+- Seat plans can only use what the aircraft provides: no more rows than it has and no more seats per block than it has. The built-in high-density plan now packs the same rows tighter instead of adding rows.
+- Cabins from 0.9.0.0 and 0.9.1.0 are converted automatically. Packs and the Marketplace carry the new cabins.
+- Next: decks above and below (double-deckers), and aircraft paint on the maps.
+
+## 0.9.1.0
+- Cabin designer: the Seats and Cabin tabs in Editors → Studio are now one tool. You see the real shell of the chosen aircraft and place things on it: galleys and toilets in a snap grid of bays (one per seat zone at the front and rear, plus the rear wall), crew seats on or off, and both doors moved along the cabin. Seats are filled or emptied by clicking them. The seat plan (classes, rows, pitch) sits under it.
+- Crew seats follow the doors when you move them. Cabins saved with 0.9.0.0 still work.
+- Cabins in packs and on the Marketplace now carry the door positions too.
+- Next: aircraft paint on the minimap, the in-game live map and the web live map.
+
+## 0.9.0.0
+- Marketplace finished: publish seat plans, aircraft, paint, cabins and airline brands (logo and uniform) straight from the editors. Installed packs show "Installed · Remove".
+- Editors: the Overview tab is gone (it lives on the roadmap now). Tabs are Studio, Audio and Marketplace.
+- Friends and airlines are locked until you sign in with Discord and the account is confirmed. Locked tabs show "Needs an account" and nothing is sent to the database.
+- Support link: a Ko-fi button in the app (Settings → Community) and at the bottom of every web page.
+- Clean-up: unused code, styles and a dead feature table removed. Every setting is in use.
+- Danish and Polish text added for the new screens (native-speaker review still welcome).
+- Docs, README and all pictures retaken from this version. New pictures for the cabin editor, paint editor, airline brand and Marketplace.
+
 ## 0.8.0.3
 - Verified accounts: online features (leaderboards, airlines, live map sharing, crew requests) need a Discord sign-in. Without sign-in you only get local play and basic leaderboards.
 - One account works on one device at a time. Linking a new device moves the account.
 - Live map: names are hidden when you are not signed in. Paint colours show on CabinCrew Sim flights.
 - Web edition: sign in with Discord from the join screen to ask a pilot to join. Joining with a code still works without sign-in.
+- Windows app: Play as cabin crew now matches the web edition (name, optional code, live map of pilots who want crew). The Online account row is on Settings → Multiplayer.
+- Live map (web and in the game): a small ⚙ menu with marker colours and a button that hides all controls; a tiny ⚙ stays to bring them back. New "ATC and radio operators" layer: towers, ground, approach, centre and ATIS of the selected network (VATSIM, IVAO).
+- Airline Rules → Logo & uniform (airlines only): your airline logo and the crew coat colour and hat, for you and the NPC crew.
+- Studio → Cabin editor: galleys and toilets in five places per aircraft, and which crew seats exist. Cabins go in packs and on the Marketplace.
 - Delete my data: in the game (Settings), on the web join screen and on the Marketplace Account tab.
 - Marketplace page: Account tab with "Link a game" and delete.
 - Server: run the new SQL file. Older game versions can no longer write online data.
