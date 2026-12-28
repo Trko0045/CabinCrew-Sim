@@ -26,7 +26,7 @@ textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-al
 <main>
 <div class="note">Packs made with the Studio in CabinCrew Sim: seat plans, aircraft and paint schemes. Browse and download without an account. To publish, rate or report you sign in with Discord. New packs are checked before they appear. Install a downloaded pack in the game under <b>Editors → Studio → Installed</b>, or use the game's own Marketplace tab.</div>
 <div class="tabs"><button data-t="browse" class="on">Browse</button><button data-t="publish">Publish</button><button data-t="mine" class="hid" id="tMine">My packs</button><button data-t="acct" class="hid" id="tAcct">Account</button><button data-t="admin" class="hid" id="tAdmin">Review (admin)</button></div>
-<section id="p_browse"><div class="bar"><input id="q" maxlength="30" placeholder="Search packs"><select id="kind"><option value="">All kinds</option><option value="seats">Seat plans</option><option value="aircraft">Aircraft</option><option value="paint">Paint schemes</option></select><select id="sort"><option value="new">Newest</option><option value="top">Top rated</option></select></div><div id="st" class="mut"></div><div class="grid" id="list"></div></section>
+<section id="p_browse"><div class="bar"><input id="q" maxlength="30" placeholder="Search packs"><select id="kind"><option value="">All kinds</option><option value="seats">Seat plans</option><option value="cabin">Cabins</option><option value="logo">Airline brands</option><option value="aircraft">Aircraft</option><option value="paint">Paint schemes</option></select><select id="sort"><option value="new">Newest</option><option value="top">Top rated</option></select></div><div id="st" class="mut"></div><div class="grid" id="list"></div></section>
 <section id="p_publish" class="hid"><div id="pubNeed" class="note">Sign in with Discord to publish. Anyone can browse and download.</div>
 <div id="pubBox" class="hid"><div id="drop">Drop a pack file here (.ccpack.json) or <button id="pick">choose a file</button><input type="file" id="file" accept=".json,application/json" class="hid"></div>
 <div id="pubForm" class="hid"><div class="note" id="pubSum"></div><label class="mut">Title<br><input id="pTitle" maxlength="40" style="width:100%"></label><br><br><label class="mut">Description (optional)<br><textarea id="pDesc" maxlength="300"></textarea></label><br><button id="pSend" class="pri">Submit for review</button> <span id="pMsg" class="mut"></span></div></div></section>
@@ -38,11 +38,12 @@ textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-al
 <section id="p_mine" class="hid"><div class="grid" id="mineList"></div></section>
 <section id="p_admin" class="hid"><div id="admSt" class="mut"></div><div class="grid" id="admList"></div></section>
 </main>
+<div class="mut" style="text-align:center;margin:28px 0 18px;font-size:12px">CabinCrew Sim Marketplace · <a href="../">Home</a> · <a href="../guide/privacy.html">Privacy</a> · <a href="https://discord.gg/jZm7jyBZ8R" rel="noopener">Discord</a> · <a href="https://ko-fi.com/cmdrgreen" rel="noopener">☕ Buy me a coffee</a></div>
 <script>
 "use strict";
 var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',HERE=location.origin+location.pathname;
 var $=function(i){return document.getElementById(i)};
-var KIND={seats:'layout',aircraft:'aircraft',paint:'paint'},KL={seats:'Seat plans',aircraft:'Aircraft',paint:'Paint'};
+var KIND={seats:'layout',aircraft:'aircraft',paint:'paint',cabin:'cabin',logo:'brand'},KL={seats:'Seat plans',aircraft:'Aircraft',paint:'Paint',cabin:'Cabins',logo:'Airline brands'};
 var HEX=/^#[0-9a-fA-F]{6}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function txt(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f<>&"'`\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)}
@@ -72,17 +73,20 @@ function draw(cv,p){var g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle
   g.fillStyle=c('wing','#dfe4ea');g.beginPath();g.moveTo(x0+L*.42,cy+r*.1);g.lineTo(x0+L*.62,cy+r*.1);g.lineTo(x0+L*.5,cy+r*2.3);g.lineTo(x0+L*.44,cy+r*2.3);g.closePath();g.fill();
   g.fillStyle=c('engine','#d7dce3');g.beginPath();g.ellipse(x0+L*.5,cy+r*1.55,L*.055,r*.42,0,0,Math.PI*2);g.fill()}
 /* ---- browse ---- */
-var ALL=[],PAINT={};
+var ALL=[],PAINT={},BRAND={};
+function logoImg(it){var d=it&&it.logo;if(typeof d!=='string'||d.length>90000||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d))return null;var i=document.createElement('img');i.alt='';i.src=d;i.style.cssText='width:72px;height:72px;object-fit:contain;background:#0b1018;border-radius:8px;display:block;margin-bottom:6px';return i}
 function stars(p){return p.stars_n?(p.stars_sum/p.stars_n).toFixed(1)+' ★ ('+p.stars_n+')':'not rated yet'}
 async function load(){$('st').textContent='Loading…';
   try{ALL=await api('market_packs?status=eq.approved&select=id,author_name,kind,title,descr,stars_sum,stars_n,created_at&order=created_at.desc&limit=200');
     var pd=await api('market_packs?status=eq.approved&kind=eq.paint&select=id,data&limit=200');PAINT={};(Array.isArray(pd)?pd:[]).forEach(function(x){try{PAINT[x.id]=x.data.items[0]}catch(e){}});
+    var bd=await api('market_packs?status=eq.approved&kind=eq.logo&select=id,data&limit=200');BRAND={};(Array.isArray(bd)?bd:[]).forEach(function(x){try{BRAND[x.id]=x.data.items[0]}catch(e){}});
     if(!Array.isArray(ALL))ALL=[];render()}catch(e){$('st').textContent='Could not reach the Marketplace. Try again in a moment.'}}
 function render(){var q=txt($('q').value,30).toLowerCase(),k=$('kind').value,s=$('sort').value,box=$('list');box.textContent='';
   var l=ALL.filter(function(p){return UUID.test(String(p.id))&&KIND[p.kind]&&(!k||p.kind===k)&&(!q||(p.title+' '+p.author_name+' '+p.descr).toLowerCase().indexOf(q)>=0)});
   if(s==='top')l.sort(function(a,b){return (b.stars_n?b.stars_sum/b.stars_n:0)-(a.stars_n?a.stars_sum/a.stars_n:0)||b.stars_n-a.stars_n});
   $('st').textContent=l.length?l.length+' pack'+(l.length>1?'s':''):'Nothing here yet.';
   l.forEach(function(p){var c=el('div','card');if(p.kind==='paint'&&PAINT[p.id]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,PAINT[p.id]);c.appendChild(cv)}
+    if(p.kind==='logo'&&BRAND[p.id]){var li=logoImg(BRAND[p.id]);if(li)c.appendChild(li)}
     c.appendChild(el('h3',null,txt(p.title,40)));var m=el('div','row');m.appendChild(el('span','tag',KL[p.kind]));m.appendChild(el('span','mut','by '+txt(p.author_name,24)+' · '+stars(p)));c.appendChild(m);
     if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
     var a=el('div','row'),d=el('button','pri','Download');d.onclick=function(){dl(p,d)};a.appendChild(d);
@@ -113,12 +117,13 @@ async function mine(){var box=$('mineList');box.textContent='';try{var l=await a
   if(!box.children.length)box.appendChild(el('div','mut','You have not published anything yet.'))}catch(e){box.appendChild(el('div','mut','Could not load your packs.'))}}
 async function admin(){var box=$('admList');box.textContent='';$('admSt').textContent='Loading…';try{var l=await rpc('market_admin_list',{});l=Array.isArray(l)?l:[];$('admSt').textContent=l.length?l.length+' waiting':'Nothing waiting for review.';
   l.forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');if(p.kind==='paint'&&p.data&&p.data.items&&p.data.items[0]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,p.data.items[0]);c.appendChild(cv)}
+    if(p.kind==='logo'&&p.data&&p.data.items){var li=logoImg(p.data.items[0]);if(li)c.appendChild(li)}
     c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut',(KL[p.kind]||'?')+' · by '+txt(p.author_name,24)+' · '+txt(p.status,10)+(p.reports?' · '+(p.reports|0)+' reports':'')));if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
     var pre=el('pre',null,JSON.stringify(p.data).slice(0,1500));c.appendChild(pre);var nt=el('input');nt.maxLength=200;nt.placeholder='Note to the author (optional)';c.appendChild(nt);
     var r=el('div','row'),ok=el('button','pri','Approve'),no=el('button',null,'Reject');
     var go=function(v){return async function(){try{await rpc('market_review',{p_id:p.id,p_ok:v,p_note:txt(nt.value,200)});admin()}catch(e){alert('Could not save.')}}};ok.onclick=go(true);no.onclick=go(false);r.append(ok,no);c.appendChild(r);box.appendChild(c)})}catch(e){$('admSt').textContent='Could not load.'}}
 /* ---- shell ---- */
-function ui(){var on=!!SS.t;$('login').classList.toggle('hid',on);$('logout').classList.toggle('hid',!on);$('who').textContent=on?('Signed in as '+(SS.name||'…')):'';
+function ui(){var on=!!SS.t;document.querySelector('[data-t=publish]').textContent=on?'Publish':'\uD83D\uDD12 Publish (needs sign-in)';$('login').classList.toggle('hid',on);$('logout').classList.toggle('hid',!on);$('who').textContent=on?('Signed in as '+(SS.name||'…')):'';
   $('pubNeed').classList.toggle('hid',on);$('pubBox').classList.toggle('hid',!on);$('tMine').classList.toggle('hid',!on);$('tAcct').classList.toggle('hid',!on);$('tAdmin').classList.toggle('hid',!(on&&SS.admin))}
 function tab(t){['browse','publish','mine','acct','admin'].forEach(function(k){$('p_'+k).classList.toggle('hid',k!==t)});document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});if(t==='mine')mine();if(t==='admin')admin()}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
