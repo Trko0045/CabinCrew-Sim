@@ -3,6 +3,16 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.121
+- **Code clean-up:** removed three leftovers nothing used (an old fleet save function and two unused variables) and escaped the GSX variable names shown in Settings. Nothing else changed.
+
+## 0.9.8.120
+- **Marketplace:** the Account tab now shows your account id with a copy button, so you can add yourself as an admin to review packs.
+
+## 0.9.8.119
+- **No computer voice:** announcements now only play recordings. The Windows text-to-speech fallback is gone. With no recording, nothing plays.
+- **Announcement language:** recordings can be added per language (English, Dansk, Polski). The game plays the one for your language and falls back to English when it is missing.
+
 ## 0.9.8.118
 - **One menu:** the Windows button is gone. The ☰ button and Esc open one clean menu: game buttons on the left, what to show on screen on the right (including the new **Announcements** and **Top buttons** switches), and Resume / Close at the bottom.
 - **No pause while connected:** when the game is linked to your simulator, shared with crew or live online, the menu opens on top and the game keeps running. Pause only applies to offline and demo flights.
