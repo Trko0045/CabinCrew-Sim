@@ -29,6 +29,7 @@ body.nui #side,body.nui #embl{display:none!important}body.nui #map{inset:0}body.
 <label><input type="checkbox" data-k="vatsim"><span class="dot" data-c="vatsim" style="background:#4cd07d"></span> VATSIM</label>
 <label><input type="checkbox" data-k="ivao"><span class="dot" data-c="ivao" style="background:#f5a524"></span> IVAO</label>
 <label><input type="checkbox" data-k="atc"><span class="dot" id="dotatc" style="background:#43b581"></span> ATC and radio coverage (circles show the approximate range of each station; on the networks selected)</label>
+<div id="atcSub" style="margin:2px 0 6px 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 8px;font-size:12px"><label><input type="checkbox" data-f="Delivery" checked> Delivery</label><label><input type="checkbox" data-f="Ground" checked> Ground</label><label><input type="checkbox" data-f="Tower" checked> Tower</label><label><input type="checkbox" data-f="Approach" checked> Approach</label><label><input type="checkbox" data-f="Departure" checked> Departure</label><label><input type="checkbox" data-f="Centre" checked> Centre</label><label><input type="checkbox" data-f="FSS" checked> FSS</label><label><input type="checkbox" data-f="ATIS" checked> ATIS</label></div>
 <div class="mut">PilotEdge and SimToolkitPro have no public traffic feed we can use yet.</div>
 <h2>Filters</h2>
 <label><input type="checkbox" data-k="wantCrew"> Only pilots who want crew (join them)</label>
@@ -66,10 +67,10 @@ body.nui #side,body.nui #embl{display:none!important}body.nui #map{inset:0}body.
 (function(){
 'use strict';
 var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW';   // public (publishable) key only
-var DEF={wantCrew:false,cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:true,radar:false,base:'sat',q:'',atc:false,usePaint:true,col:{}};
+var DEF={wantCrew:false,cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:true,radar:false,base:'sat',q:'',atc:false,usePaint:true,col:{},atcf:{}};
 var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap2')||'{}'))}catch(e){}
 var CREW=/[?&]crew=1(&|$)/.test(location.search);if(CREW)Object.assign(S,{wantCrew:true,cc:true,vatsim:false,ivao:false,planOnly:false,hideGround:false,q:''});
-S.col=(S.col&&typeof S.col==='object')?S.col:{};var save=function(){try{localStorage.setItem('ccmap2',JSON.stringify(S))}catch(e){}};
+S.col=(S.col&&typeof S.col==='object')?S.col:{};S.atcf=(S.atcf&&typeof S.atcf==='object')?S.atcf:{};var save=function(){try{localStorage.setItem('ccmap2',JSON.stringify(S))}catch(e){}};
 var $=function(i){return document.getElementById(i)},st=$('st');
 var map=L.map('map',{worldCopyJump:true,zoomControl:true,attributionControl:false}).setView([50,10],4);
 var esri=function(p){return 'https://server.arcgisonline.com/ArcGIS/rest/services/'+p+'/MapServer/tile/{z}/{y}/{x}'};
@@ -81,7 +82,7 @@ var BASES={voyager:carto('rastertiles/voyager'),light:carto('light_all'),dark:ca
 L.control.attribution({prefix:'<a href="https://leafletjs.com/">Leaflet</a>'}).addTo(map);
 function setBase(b){if(!BASES[b])b='sat';S.base=b;if(bl)map.removeLayer(bl);bl=L.tileLayer(BASES[b][0],BASES[b][1]).addTo(map);bl.bringToBack();save();setNames()}
 function setNames(){if(nl){map.removeLayer(nl);nl=null}if(S.names&&(S.base==='sat'||S.base==='topo'||S.base==='street'))nl=L.tileLayer(esri('Reference/World_Boundaries_and_Places'),{maxZoom:19,opacity:.9,attribution:ESRI_A}).addTo(map)}
-var line=null,first=true,pop=null,rl=null,radarErr=false;
+var first=true,pop=null,rl=null,radarErr=false;
 /* weather radar (RainViewer, free, no key): the latest frame, refreshed every 10 minutes; their tiles stop at zoom 7 and are enlarged beyond that */
 function setRadar(){if(rl){map.removeLayer(rl);rl=null}radarErr=false;if(!S.radar)return;
   fetch('https://api.rainviewer.com/public/weather-maps.json',{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
@@ -146,11 +147,24 @@ function AirCanvas(map,onPick){
 var COLD={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524',atc:'#43b581'},COL={},HEX=/^#[0-9a-fA-F]{6}$/;function setCols(){Object.keys(COLD).forEach(function(k){COL[k]=HEX.test(String(S.col[k]||''))?S.col[k]:COLD[k];var i=$('col_'+k);if(i)i.value=COL[k]});document.querySelectorAll('.dot[data-c]').forEach(function(d){d.style.background=COL[d.dataset.c]});var a=$('dotatc');if(a)a.style.background=COL.atc}
 setCols();var NAME={cc:'CabinCrew Sim',vatsim:'VATSIM',ivao:'IVAO'},SZ={cc:26,vatsim:15,ivao:15,atc:16};
 var WIDE=/^(A3[3-8]|A22|B74|B77|B78|B76|B75|IL9|MD1|DC1|L10|C5|C17)/i,SMALL=/^(AT[4-7]|DH8|DHC|E1[0-9]|E[34]|CRJ|C2|C3|PC1|SF3|JS|BE|SW|AN2|B190)/i;function ccSize(ac){ac=String(ac||'');return WIDE.test(ac)?40:SMALL.test(ac)?26:32}
+/* ---- the route of the selected aircraft: flown part solid, rest dashed, great circles between the airports. Airport positions come from the public VATSpy data, loaded once on the first pick. ---- */
+var rtl=L.layerGroup().addTo(map),selKey=null,APT=null,APTP=null,VSPY='https://raw.githubusercontent.com/vatsimnetwork/vatspy-data-project/master/VATSpy.dat';
+function aptLoad(){return APTP||(APTP=fetch(VSPY,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.length>8e6)throw 0;var m={},sec='';t.split('\n').forEach(function(l){l=l.trim();if(l.charAt(0)==='['){sec=l;return}if(sec!=='[Airports]'||!l||l.charAt(0)===';')return;var a=l.split('|');if(a.length<4||!/^[A-Z0-9]{3,4}$/.test(a[0]))return;var la=+a[2],lo=+a[3];if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)m[a[0]]=[la,lo]});APT=m;return m}).catch(function(e){APTP=null;throw e}))}
+function gcPath(a,b){var r=Math.PI/180,la1=a[0]*r,lo1=a[1]*r,la2=b[0]*r,lo2=b[1]*r,sh=Math.pow(Math.sin((la2-la1)/2),2)+Math.cos(la1)*Math.cos(la2)*Math.pow(Math.sin((lo2-lo1)/2),2),d=2*Math.asin(Math.min(1,Math.sqrt(sh))),out=[[a[0],a[1]]];
+  if(isFinite(d)&&d>1e-5){var n=Math.max(2,Math.min(90,Math.ceil(d/(Math.PI/90))));for(var i=1;i<n;i++){var f=i/n,A=Math.sin((1-f)*d)/Math.sin(d),B=Math.sin(f*d)/Math.sin(d),x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2),y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2),z=A*Math.sin(la1)+B*Math.sin(la2);out.push([Math.atan2(z,Math.sqrt(x*x+y*y))/r,Math.atan2(y,x)/r])}}
+  out.push([b[0],b[1]]);for(var j=1;j<out.length;j++){while(out[j][1]-out[j-1][1]>180)out[j][1]-=360;while(out[j][1]-out[j-1][1]<-180)out[j][1]+=360}return out}
+function showRoute(it){rtl.clearLayers();if(!S.route||!it||it.k==='atc')return;var p=it.p,key=selKey,col=COL[it.k]||'#7fb0ff',cur=[it.lat,it.lon],
+    pl=Array.isArray(p.route)?p.route.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])}):[],o=String(p.o||'').toUpperCase(),d=String(p.d||'').toUpperCase();
+  if(pl.length>1)L.polyline(pl,{color:col,weight:2,opacity:.9,dashArray:'6 6'}).addTo(rtl);
+  if(!/^[A-Z0-9]{3,4}$/.test(o)&&!/^[A-Z0-9]{3,4}$/.test(d))return;
+  aptLoad().then(function(A){if(key!==selKey||!S.route)return;rtl.clearLayers();var a=A[o],b=A[d];
+    if(pl.length>1)L.polyline(pl,{color:col,weight:2,opacity:.9,dashArray:'6 6'}).addTo(rtl);
+    else{if(a)L.polyline(gcPath(a,cur),{color:col,weight:3,opacity:.95}).addTo(rtl);if(b)L.polyline(gcPath(cur,b),{color:col,weight:2,opacity:.85,dashArray:'6 6'}).addTo(rtl)}
+    [[a,o],[b,d]].forEach(function(z){if(z[0])L.circleMarker(z[0],{radius:5,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindTooltip(z[1],{permanent:true,direction:'top',offset:[0,-4]}).addTo(rtl)})},function(){})}
 var air=AirCanvas(map,function(it){
-  var p=it.p;if(line){map.removeLayer(line);line=null}
-  if(it.k==='atc'){if(pop)map.closePopup(pop);pop=L.popup().setLatLng([it.lat,it.lon]).setContent(card([p.cs,p.fac+(p.freq?' · '+p.freq+' MHz':''),p.net+' · '+(p.fac==='ATIS'?'information broadcast':'controller online')])).openOn(map);return}
-  var rt=S.route&&Array.isArray(p.route)?p.route.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])}):[];
-  if(rt.length>1)line=L.polyline(rt,{color:COL[it.k],weight:2,opacity:.9,dashArray:'6 6'}).addTo(map);
+  var p=it.p;
+  if(it.k==='atc'){selKey=null;rtl.clearLayers();if(pop)map.closePopup(pop);pop=L.popup().setLatLng([it.lat,it.lon]).setContent(card([p.cs,p.fac+(p.freq?' · '+p.freq+' MHz':''),p.net+' · '+(p.fac==='ATIS'?'information broadcast':'controller online')])).openOn(map);return}
+  selKey=it.k+'|'+String(p.cs||'');showRoute(it);
   if(pop)map.closePopup(pop);
   pop=L.popup().setLatLng([it.lat,it.lon]).setContent(crewLink(card([(p.cs||'Flight')+(p.pilot&&p.pilot!==p.cs?' · '+p.pilot:''),(p.o||'?')+' → '+(p.d||'?')+(p.ac?' · '+p.ac:''),Math.round(num(p.alt))+' ft · '+Math.round(num(p.gs))+' kt'+(p.phase?' · '+p.phase:''),NAME[it.k]+(it.k==='cc'?(p.takes?' · takes crew requests in the app':''):'')+(it.k==='cc'&&p.crew!=null?' · crew on board: '+num(p.crew):'')]),it.k==='cc'&&p.takes?p.fid:'')).openOn(map)});
 
@@ -188,9 +202,10 @@ function render(){
     ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||!passes(p))return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:p.hdg,col:(k==='cc'&&S.usePaint&&p.paint&&/^#[0-9a-fA-F]{6}$/.test(String(p.paint.band||'')))?p.paint.band:COL[k],sz:k==='cc'&&S.usePaint?ccSize(p.aircraft):SZ[k],lv:k==='cc'&&S.usePaint?air.lv(p.paint):null,k:k,p:p,x:-99,y:-99});if(k==='cc')pts.push([+p.lat,+p.lon])});
     counts.push(n+' '+NAME[k])});
   if(S.atc)[['atcv','vatsim'],['atci','ivao']].forEach(function(z){if(!S[z[1]])return;var ch=cache[z[0]],n=0;if(ch.err)msg.push(NAME[z[1]]+' ATC unavailable');
-    ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon))return;var q=S.q.trim().toUpperCase();if(q&&p.cs.toUpperCase().indexOf(q)<0)return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:0,col:COL.atc,sz:SZ.atc,k:'atc',rng:p.fr?0:(ATCR[p.fac]||30),poly:p.fr||null,p:p,x:-99,y:-99})});
+    ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||S.atcf[p.fac]===false)return;var q=S.q.trim().toUpperCase();if(q&&p.cs.toUpperCase().indexOf(q)<0)return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:0,col:COL.atc,sz:SZ.atc,k:'atc',rng:p.fr?0:(ATCR[p.fac]||30),poly:p.fr||null,p:p,x:-99,y:-99})});
     counts.push(n+' '+NAME[z[1]]+' ATC')});
   air.set(items,S.labels);
+  if(selKey){var sf=items.filter(function(i){return i.k+'|'+String(i.p.cs||'')===selKey})[0];if(sf)showRoute(sf);else{selKey=null;rtl.clearLayers()}}
   if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
   st.textContent=(counts.join(' · ')||'Pick a network on the left.')+(radarErr?' · radar unavailable':'')+(msg.length?' · '+msg.join(', '):'')+(function(){var m=0;Object.keys(cache).forEach(function(k){m=Math.max(m,cache[k].t)});return m?' · updated '+new Date(m).toLocaleTimeString():''})()}
 function refresh(force){
@@ -198,7 +213,9 @@ function refresh(force){
     jobs.push(FEED[k]().then(function(a){ch.a=a;ch.err=false;ch.t=Date.now()},function(){ch.err=true;ch.t=Date.now()}).then(function(){ch.busy=false}))});
   if(jobs.length)Promise.all(jobs).then(render);else render()}
 // controls
-document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!S[i.dataset.k];i.onchange=function(){S[i.dataset.k]=i.checked;save();if(i.dataset.k==='names')setNames();else if(i.dataset.k==='radar')setRadar();else refresh(false)}});
+document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!S[i.dataset.k];i.onchange=function(){S[i.dataset.k]=i.checked;save();atcSubSync();if(i.dataset.k==='names')setNames();else if(i.dataset.k==='radar')setRadar();else refresh(false)}});
+function atcSubSync(){document.querySelectorAll('#atcSub input').forEach(function(i){i.checked=S.atcf[i.dataset.f]!==false;i.disabled=!S.atc})}
+document.querySelectorAll('#atcSub input').forEach(function(i){i.onchange=function(){S.atcf[i.dataset.f]=i.checked;save();render()}});atcSubSync();
 var qt=0;$('q').value=S.q;$('q').oninput=function(){S.q=this.value.replace(/[^A-Za-z0-9 ]/g,'');save();clearTimeout(qt);qt=setTimeout(render,150)};
 $('base').value=S.base;$('base').onchange=function(){setBase(this.value)};
 /* settings menu: hide / restore the interface, marker colours */

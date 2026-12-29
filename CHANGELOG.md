@@ -3,6 +3,17 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.124
+- Code check-up: no unused functions, settings or dangling element ids found; nothing removed.
+- Docs: new "Map settings" note describing the single settings panel on both live maps.
+
+## 0.9.8.123
+- **Live map in the app:** one settings panel instead of two. The ⚙ button opens and closes it, and it remembers whether you left it open. Show/hide switches, ATC channels and colours are all in it, and the ATC channel boxes line up properly.
+
+## 0.9.8.122
+- **Routes:** click any plane on the live map (web and app) and its route is drawn: flown part solid, the rest dashed, origin and destination marked. Works for CabinCrew, VATSIM and IVAO.
+- **ATC channels:** Delivery, Ground, Tower, Approach, Departure, Centre, FSS and ATIS can each be switched on or off, on the web map and in the app (Settings → Multiplayer → Online network). New switches for ATC and radio and for the route in Settings too.
+
 ## 0.9.8.121
 - **Code clean-up:** removed three leftovers nothing used (an old fleet save function and two unused variables) and escaped the GSX variable names shown in Settings. Nothing else changed.
 
