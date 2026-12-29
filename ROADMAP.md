@@ -16,9 +16,17 @@ What already shipped is in the [changelog](CHANGELOG.md).
 | Installed content: packs on and off, export (built-in aircraft are never replaced) | Editors → Studio → Installed | Ready |
 | Audio: announcements, ambient sound, packs, Stream Deck keys | Editors → Audio | Ready |
 | Marketplace: seat plans, cabins, aircraft, paint schemes, airline brands | Editors → Marketplace and the web page | Ready |
-| Route book and fleet | Career → Routes, Fleet | Ready |
-| Airline rules: menu, prices, profit share | Career → Airline rules | Ready |
-| Airline logo and crew uniform | Career → Airline rules → Logo & uniform | Ready (airlines only) |
+| Route book | Career → Routes | Ready |
+| Your own game rules (menu, prices, profit share) | Career → Game rules | Ready |
+| Airlines: create, join, rankings | Airlines (main menu and web) | Ready |
+| Airline rules shared with the crew | Airlines → Rules (web: money rules) | Ready |
+| Crew and roles (owner, manager, pilot) | Airlines → Crew | Ready |
+| Route network of an airline | Airlines → Routes | Ready |
+| Job board: post, take, assign, complete | Airlines → Jobs (also on the web) | Ready |
+| Positions: dispatcher, operations, HR, chief pilot | Airlines → Crew | Ready |
+| SimBrief from jobs, routes and aircraft | Airlines (Plan in SimBrief) | Ready |
+| Fleet manager: aircraft, registrations, seat plans, status | Airlines → Fleet (also on the web) | Ready |
+| Airline logo and crew uniform | Airlines → Rules → Logo & uniform (Windows game) | Ready |
 | Scenario editor: passenger mixes, gate events, special flights | Editors | Planned |
 | Airline logo on the aircraft | Studio → Paint | Planned |
 | Aircraft paint on the minimap, in-game live map and web live map | Studio → Paint | Ready |
@@ -26,7 +34,7 @@ What already shipped is in the [changelog](CHANGELOG.md).
 | Free seat positions, rotation, extra doors and exits | Studio → Cabin designer | Planned |
 
 ## Planned next
-- **Airline management on the web:** after a Discord sign-in, manage airlines, members, roles, fleet and dispatch from a browser, also on the go.
+- **Airline suite, next steps:** a map route planner (distance, block time, fuel), hiring applications, duty rosters, announcements, staff notes, pilot hours and ranks inside an airline, finances and crew pay, invitations and hubs.
 - **Cargo flights:** a Cargo mode next to Passenger (cargo planes, loading the hold, weight and balance). Cargo airlines share one airline account like passenger airlines.
 - **More simulators:** MSFS 2024, FSX, FSX:SE, Prepar3D v4 and v5, once they can be tested. X-Plane 12 is experimental and needs real-world testing; X-Plane 11 has no web API.
 - **SimBrief dispatch** with flight and route editing for airline managers.

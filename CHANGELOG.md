@@ -3,6 +3,34 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.118
+- **One menu:** the Windows button is gone. The ☰ button and Esc open one clean menu: game buttons on the left, what to show on screen on the right (including the new **Announcements** and **Top buttons** switches), and Resume / Close at the bottom.
+- **No pause while connected:** when the game is linked to your simulator, shared with crew or live online, the menu opens on top and the game keeps running. Pause only applies to offline and demo flights.
+- **Map button** (top bar) now cycles Map off, Dark, Terrain, Street, Satellite and Light.
+- **Announcements** card right under Ground services: all cabin announcements, chime and stop, one click each.
+
+## 0.9.8.117
+- **Live map:** CabinCrew pilots who are logged in are always shown, with or without a SimBrief plan. The "filed flight plan" filter now only applies to VATSIM and IVAO traffic.
+- **Map library:** the Kort map now tries two backup addresses and retries, so a slow first load no longer leaves the map blank until a restart.
+
+## 0.9.8.115
+- **Job board** (Airlines → Jobs, also on the web). Owner, managers and dispatchers post flights; pilots take them (up to 3 at once, lowest rank respected), fly them and mark them done. Managers can assign, edit and cancel jobs. Pay goes to the pilot's own account. In the game a finished simulator flight marks the job done by itself.
+- **Positions with rights:** dispatcher (jobs, routes), operations (fleet, routes), HR (remove pilots) and chief pilot (jobs, remove pilots), set by the owner and managers on the Crew tab.
+- **SimBrief everywhere it fits:** "Plan in SimBrief" on jobs, routes and aircraft opens the SimBrief dispatch page with airline, flight number, airports, aircraft and registration filled in; "Load my SimBrief plan" on a job brings that plan into Flight setup.
+- **Needs the new SQL file** (adds positions, rights and jobs). Run `CabinCrewSim_supabase_setup.sql` once in Supabase again.
+
+## 0.9.8.112
+- **New main menu tab: Airlines.** Create or join airlines and run them from one place: Overview, Crew, Fleet, Routes, Rules and Rankings. The creator and the airline lists moved out of Career.
+- **Crew and roles:** owner, manager and pilot. The owner makes managers; managers can remove pilots.
+- **Fleet and routes are shared** through the online database (only the crew of an airline can read them; at most 100 aircraft and 200 routes). The old fleet page in Career is gone; a fleet saved on this device can be uploaded once.
+- **Rules are shared:** owners and managers press "Share with the crew" and pilots get the prices automatically. Your own game's rules are now under Career → Game rules.
+- **Also on the web.** The web edition has an Airlines button with the same tabs, so you can manage on the go (Discord sign-in; no menu, logo or uniform editing there).
+- **Live maps:** ATC and radio now shows the area each station covers. VATSIM centres and FIRs use the real boundary shapes with their names; towers, grounds, approaches and others show a circle of their approximate range. The colour is green by default and can still be changed.
+- **Needs the new SQL file:** run the updated `CabinCrewSim_supabase_setup.sql` once in Supabase (it adds the airline suite tables and functions).
+
+## 0.9.8.107
+- **Airline manager.** The fleet manager moved out of the main Career menu into Career → Airline manager (the old "Airline rules" page), next to the airline's rules. The page has two tabs, Rules and Fleet. Danish and Polish included.
+
 ## 0.9.8.106
 Housekeeping release: no game changes. Ten unused screenshots removed from the guide, repository and builds re-synced.
 

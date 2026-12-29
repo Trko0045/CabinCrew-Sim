@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src https://cdnjs.cloudflare.com; connect-src https://api.rainviewer.com https://muwkxxrxgbvgfbmfzoch.supabase.co https://data.vatsim.net https://api.ivao.aero; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src https://cdnjs.cloudflare.com; connect-src https://api.rainviewer.com https://muwkxxrxgbvgfbmfzoch.supabase.co https://data.vatsim.net https://api.ivao.aero https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CabinCrew Sim · Live map</title>
@@ -28,12 +28,12 @@ body.nui #side,body.nui #embl{display:none!important}body.nui #map{inset:0}body.
 <label><input type="checkbox" data-k="cc" checked><span class="dot" data-c="cc" style="background:#7fb0ff"></span> CabinCrew Sim</label>
 <label><input type="checkbox" data-k="vatsim"><span class="dot" data-c="vatsim" style="background:#4cd07d"></span> VATSIM</label>
 <label><input type="checkbox" data-k="ivao"><span class="dot" data-c="ivao" style="background:#f5a524"></span> IVAO</label>
-<label><input type="checkbox" data-k="atc"><span class="dot" id="dotatc" style="background:#ff5d8f"></span> ATC and radio operators (on the networks selected)</label>
+<label><input type="checkbox" data-k="atc"><span class="dot" id="dotatc" style="background:#43b581"></span> ATC and radio coverage (circles show the approximate range of each station; on the networks selected)</label>
 <div class="mut">PilotEdge and SimToolkitPro have no public traffic feed we can use yet.</div>
 <h2>Filters</h2>
 <label><input type="checkbox" data-k="wantCrew"> Only pilots who want crew (join them)</label>
-<label><input type="checkbox" data-k="planOnly" checked> Only flights with a filed flight plan</label>
-<div class="mut" style="margin:-2px 0 4px 26px">Hides pilots without a plan (on VATSIM and IVAO) and CabinCrew flights without a SimBrief route. Leaves the legit ones.</div>
+<label><input type="checkbox" data-k="planOnly" checked> Only VATSIM / IVAO flights with a filed plan</label>
+<div class="mut" style="margin:-2px 0 4px 26px">Hides VATSIM and IVAO pilots without a plan. CabinCrew pilots are always shown, with or without SimBrief.</div>
 <label><input type="checkbox" data-k="hideGround"> Hide aircraft on the ground</label>
 <label><input type="checkbox" data-k="labels"> Show callsigns on the map</label>
 <label><input type="checkbox" data-k="route" checked> Show the route of a selected flight</label>
@@ -125,8 +125,15 @@ function AirCanvas(map,onPick){
   function size(){var w=map.getContainer().clientWidth,h=map.getContainer().clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}}
   function paint(){raf=0;size();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(dpr,0,0,dpr,0,0);
     var w=c.width/dpr,h=c.height/dpr,wide=map.getZoom()>=6&&labels,drawn=0;
-    for(var n=0;n<items.length;n++){var it=items[n],p=map.latLngToContainerPoint([it.lat,it.lon]);it.x=p.x;it.y=p.y;
+    /* centre zones (FIR boundaries) */
+    for(var m0=0;m0<items.length;m0++){var iy=items[m0];if(!iy.poly)continue;g.beginPath();iy.poly.rings.forEach(function(rg){rg.forEach(function(q,k){var pt=map.latLngToContainerPoint(q);if(k)g.lineTo(pt.x,pt.y);else g.moveTo(pt.x,pt.y)});g.closePath()});
+      g.globalAlpha=.13;g.fillStyle=iy.col;g.fill('evenodd');g.globalAlpha=.7;g.strokeStyle=iy.col;g.lineWidth=1.3;g.stroke();g.globalAlpha=1}
+    /* coverage of ATC and radio: a soft circle of the station's approximate range, under the aircraft */
+    for(var m=0;m<items.length;m++){var iz=items[m];if(!iz.rng)continue;var pz=map.latLngToContainerPoint([iz.lat,iz.lon]),qz=map.latLngToContainerPoint([iz.lat+iz.rng/60,iz.lon]),rz=Math.abs(pz.y-qz.y);if(rz<4||pz.x+rz<0||pz.y+rz<0||pz.x-rz>w||pz.y-rz>h)continue;
+      g.beginPath();g.arc(pz.x,pz.y,rz,0,6.2832);g.globalAlpha=.1;g.fillStyle=iz.col;g.fill();g.globalAlpha=.55;g.strokeStyle=iz.col;g.lineWidth=1.2;g.stroke();g.globalAlpha=1}
+    for(var n=0;n<items.length;n++){var it=items[n],ll=it.poly&&isFinite(it.poly.lat)&&isFinite(it.poly.lon)?[it.poly.lat,it.poly.lon]:[it.lat,it.lon],p=map.latLngToContainerPoint(ll);it.x=p.x;it.y=p.y;
       if(p.x<-20||p.y<-20||p.x>w+20||p.y>h+20)continue;
+      if(it.poly){if(map.getZoom()>=3){var tl=String(it.p.cs||'').split('_')[0];g.font='bold 12px system-ui';var tw=g.measureText(tl).width;g.fillStyle='rgba(11,16,24,.8)';g.fillRect(p.x-tw/2-5,p.y-9,tw+10,18);g.fillStyle='#fff';g.fillText(tl,p.x-tw/2,p.y+4)}continue}
       var hb=it.k==='atc'?0:Math.round(num(it.hdg)/10)%36;g.drawImage(it.lv?spriteLv(it.lv,it.sz,hb):sprite(it.col,it.sz,hb,it.k==='atc'),p.x-it.sz/2,p.y-it.sz/2,it.sz,it.sz);
       if((wide||(it.k==='atc'&&map.getZoom()>=7))&&drawn<400){drawn++;g.font='11px system-ui';g.fillStyle='#e8eef7';g.strokeStyle='#0b1018';g.lineWidth=3;g.strokeText(it.p.cs||'',p.x+it.sz/2+2,p.y+4);g.fillText(it.p.cs||'',p.x+it.sz/2+2,p.y+4)}}}
   function sched(){if(!raf)raf=requestAnimationFrame(paint)}
@@ -136,7 +143,7 @@ function AirCanvas(map,onPick){
   map.on('mousemove',function(e){var hit=false;for(var n=0;n<items.length;n++){var it=items[n],dx=it.x-e.containerPoint.x,dy=it.y-e.containerPoint.y;if(dx*dx+dy*dy<100){hit=true;break}}map.getContainer().style.cursor=hit?'pointer':''});
   return{set:function(a,l){items=a;labels=!!l;sched()},redraw:sched,lv:lvOf}}
 
-var COLD={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524',atc:'#ff5d8f'},COL={},HEX=/^#[0-9a-fA-F]{6}$/;function setCols(){Object.keys(COLD).forEach(function(k){COL[k]=HEX.test(String(S.col[k]||''))?S.col[k]:COLD[k];var i=$('col_'+k);if(i)i.value=COL[k]});document.querySelectorAll('.dot[data-c]').forEach(function(d){d.style.background=COL[d.dataset.c]});var a=$('dotatc');if(a)a.style.background=COL.atc}
+var COLD={cc:'#7fb0ff',vatsim:'#4cd07d',ivao:'#f5a524',atc:'#43b581'},COL={},HEX=/^#[0-9a-fA-F]{6}$/;function setCols(){Object.keys(COLD).forEach(function(k){COL[k]=HEX.test(String(S.col[k]||''))?S.col[k]:COLD[k];var i=$('col_'+k);if(i)i.value=COL[k]});document.querySelectorAll('.dot[data-c]').forEach(function(d){d.style.background=COL[d.dataset.c]});var a=$('dotatc');if(a)a.style.background=COL.atc}
 setCols();var NAME={cc:'CabinCrew Sim',vatsim:'VATSIM',ivao:'IVAO'},SZ={cc:26,vatsim:15,ivao:15,atc:16};
 var WIDE=/^(A3[3-8]|A22|B74|B77|B78|B76|B75|IL9|MD1|DC1|L10|C5|C17)/i,SMALL=/^(AT[4-7]|DH8|DHC|E1[0-9]|E[34]|CRJ|C2|C3|PC1|SF3|JS|BE|SW|AN2|B190)/i;function ccSize(ac){ac=String(ac||'');return WIDE.test(ac)?40:SMALL.test(ac)?26:32}
 var air=AirCanvas(map,function(it){
@@ -151,16 +158,23 @@ var air=AirCanvas(map,function(it){
 function ext(url,pick){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},15000);return fetch(url,{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(pick).finally(function(){clearTimeout(t)})}
 function sessTok(){try{var o=JSON.parse(sessionStorage.getItem('ccm')||'null');if(!o||!o.t)return null;var p=JSON.parse(atob(o.t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p&&p.exp*1000>Date.now()+30000?o.t:null}catch(e){return null}}
 var FEED={
- cc:function(){var T=sessTok();return fetch(URL_+'/rest/v1/live_flights?select=flight_id,flight_no,aircraft,origin,dest,route,allow_crew,lat,lon,hdg,alt_ft,gs_kt,phase,crew_count,paint,updated_at'+(T?',pilot_name':''),{headers:T?{apikey:KEY,Authorization:'Bearer '+T}:{apikey:KEY},credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){var now=Date.now();return rows.filter(function(r){return now-new Date(r.updated_at).getTime()<90000&&isFinite(+r.lat)&&isFinite(+r.lon)}).map(function(r){return{lat:+r.lat,lon:+r.lon,hdg:r.hdg,alt:r.alt_ft,gs:r.gs_kt,cs:r.flight_no||r.pilot_name,o:r.origin,d:r.dest,ac:r.aircraft,plan:!!(r.origin&&r.dest),pilot:r.pilot_name||'',phase:r.phase,crew:r.crew_count,takes:r.allow_crew,fid:r.flight_id,paint:r.paint&&typeof r.paint==='object'?r.paint:null,route:r.route}})})},
+ cc:function(){var T=sessTok();return fetch(URL_+'/rest/v1/live_flights?select=flight_id,flight_no,aircraft,origin,dest,route,allow_crew,lat,lon,hdg,alt_ft,gs_kt,phase,crew_count,paint,updated_at'+(T?',pilot_name':''),{headers:T?{apikey:KEY,Authorization:'Bearer '+T}:{apikey:KEY},credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){var now=Date.now();return rows.filter(function(r){return now-new Date(r.updated_at).getTime()<90000&&isFinite(+r.lat)&&isFinite(+r.lon)}).map(function(r){return{lat:+r.lat,lon:+r.lon,hdg:r.hdg,alt:r.alt_ft,gs:r.gs_kt,cs:r.flight_no||r.pilot_name,o:r.origin,d:r.dest,ac:r.aircraft,plan:true,pilot:r.pilot_name||'',phase:r.phase,crew:r.crew_count,takes:r.allow_crew,fid:r.flight_id,paint:r.paint&&typeof r.paint==='object'?r.paint:null,route:r.route}})})},
  vatsim:function(){return ext('https://data.vatsim.net/v3/vatsim-data.json',function(j){return (j.pilots||[]).map(function(p){var f=p.flight_plan;return{lat:p.latitude,lon:p.longitude,hdg:p.heading,alt:p.altitude,gs:p.groundspeed,cs:p.callsign,o:f&&f.departure,d:f&&f.arrival,ac:f&&f.aircraft_short,plan:!!(f&&f.departure&&f.arrival)}})})},
  ivao:function(){return ext('https://api.ivao.aero/v2/tracker/whazzup',function(j){return ((j.clients||{}).pilots||[]).filter(function(p){return p.lastTrack}).map(function(p){var f=p.flightPlan,t=p.lastTrack;return{lat:t.latitude,lon:t.longitude,hdg:t.heading,alt:t.altitude,gs:t.groundSpeed,cs:p.callsign,o:f&&f.departureId,d:f&&f.arrivalId,ac:f&&f.aircraftId,plan:!!(f&&f.departureId&&f.arrivalId)}})})}};
 /* ATC and radio operators: VATSIM gives the stations in the data feed and their radio positions in the transceivers feed; IVAO gives a position on each ATC client. Only downloaded when ATC is on AND that network is selected. */
-var FAC={2:'Delivery',3:'Ground',4:'Tower',5:'Approach',6:'Centre',1:'FSS'};
+/* centre (FIR) zones, from the public VATSpy data; loaded once, only when ATC is on and a centre is online */
+var FIRURL='https://raw.githubusercontent.com/vatsimnetwork/vatspy-data-project/master/Boundaries.geojson',FIR=null,FIRP=null;
+function firLoad(){return FIRP||(FIRP=fetch(FIRURL,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var m={};((j&&j.features)||[]).forEach(function(f){var id=String(f.properties&&f.properties.id||''),g=f.geometry;if(!/^[A-Z0-9_-]{2,8}$/.test(id)||!g)return;
+  var polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[],rings=[];
+  polys.forEach(function(pl){pl.forEach(function(r){var o=[],la=null,lo=null;(r||[]).forEach(function(q){var x=+q[0],y=+q[1];if(!isFinite(x)||!isFinite(y))return;if(la===null||Math.abs(y-la)>.04||Math.abs(x-lo)>.04){o.push([y,x]);la=y;lo=x}});if(o.length>3)rings.push(o)})});
+  if(rings.length){var e=m[id]||(m[id]={rings:[],lat:+f.properties.label_lat,lon:+f.properties.label_lon});e.rings=e.rings.concat(rings)}});FIR=m;return m}).catch(function(e){FIRP=null;throw e}))}
+var ATCR={Delivery:20,Ground:20,Tower:50,Approach:100,Departure:100,Centre:300,FSS:400,ATIS:20},FAC={2:'Delivery',3:'Ground',4:'Tower',5:'Approach',6:'Centre',1:'FSS'};
 function frq(v){v=+v;if(!isFinite(v))return '';if(v>1000)v=v/1000;return v>=100&&v<=140?v.toFixed(3):''}
 FEED.atcv=function(){return Promise.all([ext('https://data.vatsim.net/v3/vatsim-data.json',function(j){return j}),ext('https://data.vatsim.net/v3/transceivers-data.json',function(j){return j})]).then(function(a){
   var pos={};(a[1]||[]).forEach(function(c){var t=c&&c.transceivers&&c.transceivers[0];if(c&&c.callsign&&t&&isFinite(+t.latDeg)&&isFinite(+t.lonDeg))pos[c.callsign]=[+t.latDeg,+t.lonDeg]});
   var out=[];((a[0]||{}).controllers||[]).forEach(function(c){var f=FAC[c.facility];if(f&&pos[c.callsign])out.push({lat:pos[c.callsign][0],lon:pos[c.callsign][1],cs:String(c.callsign).slice(0,16),fac:f,freq:frq(c.frequency),net:'VATSIM',plan:true,gs:0,alt:0})});
-  ((a[0]||{}).atis||[]).forEach(function(c){if(pos[c.callsign])out.push({lat:pos[c.callsign][0],lon:pos[c.callsign][1],cs:String(c.callsign).slice(0,16),fac:'ATIS',freq:frq(c.frequency),net:'VATSIM',plan:true,gs:0,alt:0})});return out})};
+  ((a[0]||{}).atis||[]).forEach(function(c){if(pos[c.callsign])out.push({lat:pos[c.callsign][0],lon:pos[c.callsign][1],cs:String(c.callsign).slice(0,16),fac:'ATIS',freq:frq(c.frequency),net:'VATSIM',plan:true,gs:0,alt:0})});if(!out.some(function(x){return x.fac==='Centre'||x.fac==='FSS'}))return out;
+  return firLoad().then(function(m){out.forEach(function(x){if(x.fac==='Centre'||x.fac==='FSS')x.fr=m[String(x.cs).split('_')[0]]||null});return out},function(){return out})})};
 FEED.atci=function(){return ext('https://api.ivao.aero/v2/tracker/whazzup',function(j){var out=[];((j.clients||{}).atcs||[]).forEach(function(c){var t=c.lastTrack||{},cs=String(c.callsign||'').slice(0,16),m=/_(DEL|GND|TWR|APP|DEP|CTR|FSS|ATIS)$/.exec(cs);if(!m||!isFinite(+t.latitude)||!isFinite(+t.longitude))return;
   out.push({lat:+t.latitude,lon:+t.longitude,cs:cs,fac:{DEL:'Delivery',GND:'Ground',TWR:'Tower',APP:'Approach',DEP:'Departure',CTR:'Centre',FSS:'FSS',ATIS:'ATIS'}[m[1]],freq:frq((c.atcSession||{}).frequency),net:'IVAO',plan:true,gs:0,alt:0})});return out})};
 var EVERY={cc:10000,vatsim:20000,ivao:20000,atcv:60000,atci:60000},cache={};Object.keys(EVERY).forEach(function(k){cache[k]={t:0,a:[],err:false,busy:false}});
@@ -174,7 +188,7 @@ function render(){
     ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||!passes(p))return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:p.hdg,col:(k==='cc'&&S.usePaint&&p.paint&&/^#[0-9a-fA-F]{6}$/.test(String(p.paint.band||'')))?p.paint.band:COL[k],sz:k==='cc'&&S.usePaint?ccSize(p.aircraft):SZ[k],lv:k==='cc'&&S.usePaint?air.lv(p.paint):null,k:k,p:p,x:-99,y:-99});if(k==='cc')pts.push([+p.lat,+p.lon])});
     counts.push(n+' '+NAME[k])});
   if(S.atc)[['atcv','vatsim'],['atci','ivao']].forEach(function(z){if(!S[z[1]])return;var ch=cache[z[0]],n=0;if(ch.err)msg.push(NAME[z[1]]+' ATC unavailable');
-    ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon))return;var q=S.q.trim().toUpperCase();if(q&&p.cs.toUpperCase().indexOf(q)<0)return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:0,col:COL.atc,sz:SZ.atc,k:'atc',p:p,x:-99,y:-99})});
+    ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon))return;var q=S.q.trim().toUpperCase();if(q&&p.cs.toUpperCase().indexOf(q)<0)return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:0,col:COL.atc,sz:SZ.atc,k:'atc',rng:p.fr?0:(ATCR[p.fac]||30),poly:p.fr||null,p:p,x:-99,y:-99})});
     counts.push(n+' '+NAME[z[1]]+' ATC')});
   air.set(items,S.labels);
   if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
