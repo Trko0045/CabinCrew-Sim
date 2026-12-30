@@ -18,7 +18,7 @@ Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example 
 - **Code clean-up:** removed three leftovers nothing used (an old fleet save function and two unused variables) and escaped the GSX variable names shown in Settings. Nothing else changed.
 
 ## 0.9.8.120
-- **Marketplace:** the Account tab now shows your account id with a copy button, so you can add yourself as an admin to review packs.
+- **Marketplace:** the Account tab now shows your account id with a copy button, for admin panel or other marketplace / user issues or to review packs.
 
 ## 0.9.8.119
 - **No computer voice:** announcements now only play recordings. The Windows text-to-speech fallback is gone. With no recording, nothing plays.
