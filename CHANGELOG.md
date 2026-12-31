@@ -3,6 +3,9 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.125
+- **Phones:** the website no longer renders wider than the screen. The live-map frame on the home page now fits the phone, and the top links on the docs pages wrap instead of pushing the page wider. Tables and code blocks scroll inside the page.
+
 ## 0.9.8.124
 - Code check-up: no unused functions, settings or dangling element ids found; nothing removed.
 - Docs: new "Map settings" note describing the single settings panel on both live maps.
@@ -18,7 +21,7 @@ Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example 
 - **Code clean-up:** removed three leftovers nothing used (an old fleet save function and two unused variables) and escaped the GSX variable names shown in Settings. Nothing else changed.
 
 ## 0.9.8.120
-- **Marketplace:** the Account tab now shows your account id with a copy button, for admin panel or other marketplace / user issues or to review packs.
+- **Marketplace:** the Account tab now shows your account id with a copy button, so you can add yourself as an admin to review packs.
 
 ## 0.9.8.119
 - **No computer voice:** announcements now only play recordings. The Windows text-to-speech fallback is gone. With no recording, nothing plays.

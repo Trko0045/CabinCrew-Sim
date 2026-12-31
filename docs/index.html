@@ -45,7 +45,8 @@ kbd{background:#0f141b;border:1px solid #2d3a4b;border-bottom-width:2px;border-r
 details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:8px 0}
 summary{cursor:pointer;padding:13px 16px;font-weight:600}details p{margin:0;padding:0 16px 14px;color:var(--mut)}
 footer{margin:70px 0 30px;padding-top:20px;border-top:1px solid #232c39;color:var(--mut);font-size:13px;text-align:center}
-@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}.feat,.grid2{grid-template-columns:1fr}.feat:nth-of-type(even) .t{order:0}nav a.h{display:none}}
+.mapshot{aspect-ratio:16/8;min-height:320px;max-width:100%}.mapshot iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:800px){.mapshot{aspect-ratio:auto;height:72vh;min-height:360px}.steps{grid-template-columns:1fr 1fr}.feat,.grid2{grid-template-columns:1fr}.feat:nth-of-type(even) .t{order:0}nav a.h{display:none}}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@ footer{margin:70px 0 30px;padding-top:20px;border-top:1px solid #232c39;color:va
 
 <h2 id="live">Live now</h2>
 <p style="color:var(--mut);margin:-6px 0 14px">Pilots flying with CabinCrew Sim who chose to show their flight. Pilots who want crew can be joined straight from your browser: tick <i>Only pilots who want crew</i> in the full map, or use <a href="play/">Play in your browser</a> and press <b>Join a flight</b>, which opens this map.</p>
-<div class="shot" style="aspect-ratio:16/8;min-height:320px"><iframe src="map/?embed=1" title="CabinCrew Sim live map" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" style="width:100%;height:100%;border:0;display:block"></iframe></div>
+<div class="shot mapshot"><iframe src="map/?embed=1" title="CabinCrew Sim live map" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" style="width:100%;height:100%;border:0;display:block"></iframe></div>
 <div class="cta" style="margin-top:14px"><a class="btn" href="map/">Open the full live map</a><a class="btn ghost" href="play/">Join a flight in your browser</a></div>
 
 <h2 id="new">New in the app</h2>
