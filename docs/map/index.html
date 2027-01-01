@@ -68,7 +68,7 @@ body.nui #side,body.nui #embl{display:none!important}body.nui #map{inset:0}body.
 'use strict';
 /* the build header lets the server turn away old versions; if a gateway refuses it (405 or a blocked request) the read is repeated once without it */
 var NOHM=false;function ccGet(url,T){var h={apikey:KEY};if(T)h.Authorization='Bearer '+T;if(!NOHM)h['x-cc-build']=CCB;return fetch(url,{headers:h,credentials:'omit'}).then(function(r){if(r.status===405&&!NOHM){NOHM=true;return ccGet(url,T)}return r},function(e){if(!NOHM){NOHM=true;return ccGet(url,T)}throw e})}
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.139';   // public (publishable) key only
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.149';   // public (publishable) key only
 var DEF={wantCrew:false,cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:true,radar:false,base:'sat',q:'',atc:false,usePaint:true,col:{},atcf:{}};
 var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap2')||'{}'))}catch(e){}
 var CREW=/[?&]crew=1(&|$)/.test(location.search);if(CREW)Object.assign(S,{wantCrew:true,cc:true,vatsim:false,ivao:false,planOnly:false,hideGround:false,q:''});

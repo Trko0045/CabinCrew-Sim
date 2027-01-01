@@ -29,7 +29,7 @@ img.logo{width:56px;height:56px;object-fit:contain;border-radius:10px;background
 <main><div id="app"></div></main>
 <script>
 "use strict";
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.139',HERE=location.origin+location.pathname;
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.149',HERE=location.origin+location.pathname;
 var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,HEX=/^#[0-9a-fA-F]{6}$/,LOGO=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
 var RANKS=['Newbie','Trainee','Student','Amateur','Private','Cabin Crew','Senior Crew','1st Officer','Senior Officer','Purser','Captain','Flight Captain','Senior Captain','Com Captain','Maverick','Doolittle','Wien','Lindbergh','Crossfield'];
 var ROLE={owner:'Owner',manager:'Manager',pilot:'Pilot'},POST={chief_pilot:'Chief pilot',dispatcher:'Dispatcher',ops:'Operations',hr:'HR'},DAYS=['M','T','W','T','F','S','S'];
@@ -148,15 +148,15 @@ async function sbFill(F,msg){try{if(SBU==null){SBU=sbId(await rpcA('sb_get',{}))
   catch(e){msg.textContent='SimBrief could not be reached, or has no plan. Type the flight in yourself.'}}
 function sbFillBtn(g,F,msg){var w=el('div','row',null,'grid-column:1/-1;align-items:center');w.appendChild(btn('Fill from my latest SimBrief plan',function(){sbFill(F,msg)},'pri'));w.appendChild(el('span','mut','or fill it in yourself below',"font-size:11px"));g.insertBefore(w,g.firstChild)}
 /* ================= shell ================= */
-var TABS=[['ov','Overview'],['jobs','Jobs'],['crew','Crew'],['fleet','Fleet'],['routes','Routes'],['rules','Rules'],['find','Airlines']];
+var TABS=[['ov','Overview'],['jobs','Jobs'],['roster','Roster'],['crew','Crew'],['fleet','Fleet'],['routes','Routes'],['rules','Rules'],['find','Airlines']];
 async function draw(app){
   var a=cur(),hd=el('div','row',null,'margin-bottom:10px');
   if(MINE.length){var s=el('select');MINE.forEach(function(x){var o=el('option',null,x.name+' ('+x.code+')');o.value=x.id;if(x.id===V.id)o.selected=true;s.appendChild(o)});s.onchange=function(){V.id=s.value;V.edit=null;V.sec=V.sec==='find'?'ov':V.sec;boot()};hd.appendChild(s)}
-  hd.appendChild(btn('+ New airline',function(){V.sec='new';V.edit=null;go()},'pri'));app.appendChild(hd);
+  hd.appendChild(btn('+ New airline',function(){if(MINE.length>=LIM){var m=document.querySelector('#app .msg');if(m)m.textContent='You can be in at most '+LIM+' airlines. Leave one first.';return}V.sec='new';V.edit=null;go()},MINE.length>=LIM?'':'pri'));app.appendChild(hd);
   var bar=el('div','tabs');TABS.forEach(function(t){if(!a&&t[0]!=='find')return;bar.appendChild(btn(t[1],function(){V.sec=t[0];V.edit=null;go()},V.sec===t[0]?'on':''))});app.appendChild(bar);
   var box=el('div');app.appendChild(box);var st=el('div','msg');app.appendChild(st);
   try{if(V.sec==='new')formAirline(box,st,null);else if(!a&&V.sec!=='find'){V.sec='find';await tabFind(box,st,null)}
-    else if(V.sec==='ov')await tabOv(box,st,a);else if(V.sec==='jobs')await tabJobs(box,st,a);else if(V.sec==='crew')await tabCrew(box,st,a);
+    else if(V.sec==='ov')await tabOv(box,st,a);else if(V.sec==='jobs')await tabJobs(box,st,a);else if(V.sec==='roster')await tabRoster(box,st,a);else if(V.sec==='crew')await tabCrew(box,st,a);
     else if(V.sec==='fleet')await tabFleet(box,st,a);else if(V.sec==='routes')await tabRoutes(box,st,a);else if(V.sec==='rules')await tabRules(box,st,a);else await tabFind(box,st,a)}
   catch(e){st.textContent=why(e)}}
 async function go(){var app=$('app');app.textContent='';await draw(app)}
@@ -223,7 +223,8 @@ function formJob(a,l,idx,rt,fl,st){
 /* ================= crew ================= */
 async function tabCrew(box,st,a){
   var l=(await rpcA('air_members',{p_id:a.id}))||[];
-  box.appendChild(el('div','mut','The owner makes managers. Owner and managers give a pilot a position: a dispatcher plans jobs and routes, operations looks after the fleet and routes, HR removes pilots, and the chief pilot assigns jobs and removes pilots. Pilots join from the Airlines tab.',"margin-bottom:8px"));
+  box.appendChild(el('div','mut','The owner makes managers. Owner and managers give a pilot a position: a dispatcher plans jobs and routes, operations looks after the fleet and routes, HR removes pilots, and the chief pilot assigns jobs and removes pilots. Pilots join from the Airlines tab, or by application or invitation when the owner has chosen that.',"margin-bottom:8px"));
+  try{await hiring(box,st,a,l)}catch(e){st.textContent=why(e)}
   var card=el('div','card');box.appendChild(card);
   l.forEach(function(m){var r=el('div','li'),isMe=m.uid===ME.uid;r.appendChild(el('b','grow',txt(m.name,16)||'Crew'));
     r.appendChild(el('span','pill',(ROLE[m.role]||m.role)+(m.post?' · '+POST[m.post]:'')));r.appendChild(el('span','mut','Joined '+String(m.joined_at||'').slice(0,10)));
@@ -234,6 +235,47 @@ async function tabCrew(box,st,a){
       if(a.role==='owner'||(has(a,'crew')&&m.role==='pilot'))r.appendChild(btn('Remove',async function(){if(!confirm('Remove '+(txt(m.name,16)||'this crew member')+' from '+a.name+'?'))return;try{await rpcA('air_kick',{p_id:a.id,p_target:m.uid});go()}catch(e){st.textContent=why(e)}},'ghost'))}
     card.appendChild(r)});
   if(!l.length)card.appendChild(el('div','mut','No crew yet.'))}
+/* ================= hiring: applications, invitations, how pilots join ================= */
+var MODES=[['open','Open: anyone can join'],['apply','By application: managers accept pilots'],['closed','Invitation only']];
+async function hiring(box,st,a,members){
+  if(!has(a,'crew')&&a.role!=='owner')return;
+  var card=el('div','card');card.appendChild(el('b',null,'Hiring'));
+  if(a.role==='owner'){var cur='open';try{var r0=await api('airlines?select=join_mode&id=eq.'+encodeURIComponent(a.id));if(Array.isArray(r0)&&r0[0]&&MODES.some(function(m){return m[0]===r0[0].join_mode}))cur=r0[0].join_mode}catch(e){}
+    var row=el('div','row',null,'margin:8px 0');row.appendChild(el('span','mut','How pilots join'));var sel=el('select');MODES.forEach(function(m){var o=el('option',null,m[1]);o.value=m[0];if(m[0]===cur)o.selected=true;sel.appendChild(o)});
+    sel.onchange=async function(){try{st.textContent=(await rpcA('air_set_join_mode',{p_id:a.id,p_mode:sel.value}))?'Saved.':'Could not save.'}catch(e){st.textContent=why(e)}};row.appendChild(sel);card.appendChild(row)}
+  var l=(await rpcA('air_app_list',{p_id:a.id}))||[];
+  if(!l.length)card.appendChild(el('div','mut','No open applications or invitations.',"margin:6px 0"));
+  async function ans(id,ok){try{var r=await rpcA('air_app_answer',{p_app:id,p_accept:ok});if(ok&&!r)st.textContent='Could not accept. The pilot may already be in 2 airlines.';go()}catch(e){st.textContent=why(e)}}
+  l.forEach(function(x){if(!UUID.test(String(x.id)))return;var r=el('div','li');r.appendChild(el('b',null,txt(x.name,16)||'Pilot'));r.appendChild(el('span','pill',x.kind==='apply'?'Application':'Invited'));r.appendChild(el('span','mut grow',txt(x.message,200)));
+    if(x.kind==='apply'){r.appendChild(btn('Accept',function(){ans(x.id,true)},'pri'));r.appendChild(btn('Decline',function(){ans(x.id,false)},'ghost'))}else r.appendChild(btn('Withdraw',function(){ans(x.id,false)},'ghost'));card.appendChild(r)});
+  if(has(a,'crew')){var fr=[];try{fr=((await rpcA('friend_list',{}))||[]).filter(function(f){return f.rel==='friend'&&!members.some(function(m){return m.uid===f.uid})&&!l.some(function(x){return x.uid===f.uid})})}catch(e){}
+    var ir=el('div','row',null,'margin-top:8px');
+    if(!fr.length)ir.appendChild(el('span','mut','Invite a friend: add them as a friend in the game first, then they show up here.'));
+    else{var fs=el('select');fr.forEach(function(f){var o=el('option',null,txt(f.name,16)||'Friend');o.value=f.uid;fs.appendChild(o)});ir.appendChild(el('span','mut','Invite a friend'));ir.appendChild(fs);
+      ir.appendChild(btn('Invite',async function(){try{var ok=await rpcA('air_invite',{p_id:a.id,p_target:fs.value});st.textContent=ok?'Invitation sent.':'Could not invite. They need a SimBrief account and a free airline place.';go()}catch(e){st.textContent=why(e)}},'pri'))}
+    card.appendChild(ir)}
+  box.appendChild(card)}
+/* ================= duty roster ================= */
+async function tabRoster(box,st,a){
+  var can=has(a,'jobs'),l=(await rpcA('air_roster_list',{p_id:a.id}))||[],mem=can?((await rpcA('air_members',{p_id:a.id}))||[]):[];
+  var today=new Date().toISOString().slice(0,10),mine=l.filter(function(x){return x.uid===ME.uid&&String(x.duty_date)>=today});
+  function hm(d){return d&&/^\d{4}$/.test(d)?d.slice(0,2)+':'+d.slice(2)+'Z':''}
+  box.appendChild(el('div','mut',mine.length?'Your next duty: '+txt(mine[0].duty_date,10)+(mine[0].no?' · '+txt(mine[0].no,8):'')+(mine[0].orig?' · '+txt(mine[0].orig,4)+' → '+(txt(mine[0].dest,4)||'?'):'')+(mine[0].dep?' · '+hm(mine[0].dep):''):'You have no duty on the roster.',"margin-bottom:8px;font-size:13px;color:#e8eef7"));
+  if(can){var f=el('div','card'),g=el('div','form');f.appendChild(g);var F={};
+    var ps=el('select');mem.forEach(function(m){var o=el('option',null,txt(m.name,16)||'Crew');o.value=m.uid;ps.appendChild(o)});var w=el('label',null,'Pilot');w.appendChild(ps);g.appendChild(w);
+    var dt=inp(g,F,'d','Date',today,10,'date');dt.min=today;dt.max=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
+    inp(g,F,'no','Flight',null,8,0,'SK100');inp(g,F,'o','From',null,4,0,'EKCH');inp(g,F,'t','To',null,4,0,'ENGM');inp(g,F,'tm','Departs (UTC)',null,5,'time');inp(g,F,'n','Note',null,120);
+    var msg=el('span','mut');
+    f.appendChild(btn('Add duty',async function(){if(!ps.value||!F.d.value){msg.textContent='Pick a pilot and a date.';return}
+      try{var id=await rpcA('air_roster_save',{p_id:a.id,p_item:{uid:ps.value,duty_date:F.d.value,no:cl(F.no.value,8),orig:cl(F.o.value,4),dest:cl(F.t.value,4),dep:String(F.tm.value||'').replace(':',''),note:txt(F.n.value,120)}});
+        if(!UUID.test(String(id||''))){msg.textContent='Could not add. Check the date (up to 90 days ahead), the pilot, and that the roster has fewer than 400 duties.';return}go()}catch(e){msg.textContent=why(e)}},'pri'));f.appendChild(msg);box.appendChild(f)}
+  if(!l.length)box.appendChild(el('div','mut',can?'The roster is empty. Add the first duty above.':'The roster is empty.'));
+  var card=el('div','card'),last='';
+  l.forEach(function(x){var d=txt(x.duty_date,10);if(d!==last){last=d;card.appendChild(el('div',null,d+(d===today?' · today':''),"margin:10px 0 2px;font-weight:700;color:#9cc2ff;font-size:13px"))}
+    var r=el('div','li',null,x.uid===ME.uid?'background:#10233a;border-radius:8px;padding-left:8px':'');r.appendChild(el('b',null,(x.uid===ME.uid?'★ ':'')+(txt(x.name,16)||'Crew'),"min-width:120px"));
+    r.appendChild(el('span',null,[txt(x.no,8),x.orig?txt(x.orig,4)+' → '+(txt(x.dest,4)||'?'):'',hm(x.dep)].filter(Boolean).join(' · ')));r.appendChild(el('span','mut grow',txt(x.note,120)));
+    if(can&&UUID.test(String(x.id)))r.appendChild(btn('✕',async function(){try{await rpcA('air_roster_delete',{p_id:a.id,p_entry:x.id});go()}catch(e){st.textContent=why(e)}},'ghost'));card.appendChild(r)});
+  if(l.length)box.appendChild(card)}
 /* ================= fleet ================= */
 var FLN=['oew','mzfw','mtow','mlw','fuel','pax'];
 async function tabFleet(box,st,a){
@@ -312,19 +354,43 @@ async function tabRules(box,st,a){
   if(can){var msg=el('span','mut');c.appendChild(btn('Share with the crew',async function(){var o=cleanRules(r);if(JSON.stringify(o).length>7500){msg.textContent='The rules are too big to share.';return}msg.textContent='Sharing…';
     try{msg.textContent=(await rpcA('air_rules_set',{p_id:a.id,p_data:o}))?'Shared. Your crew gets these rules the next time they open the airline.':'Could not share the rules.'}catch(e){msg.textContent=why(e)}},'pri'));c.appendChild(document.createTextNode(' '));c.appendChild(msg)}}
 /* ================= airlines: find, join, create ================= */
-async function publicList(box,member){
-  try{var l=await api('airline_board?select=id,name,code,kind,color,description,logo,trips,revenue,pilots&order=trips.desc&limit=100');box.textContent='';l=Array.isArray(l)?l:[];
-    var q=txt(V.q,30).toLowerCase();l=l.filter(function(x){return UUID.test(String(x.id))&&(!q||(String(x.name)+' '+String(x.code)).toLowerCase().indexOf(q)>=0)});
-    if(!l.length)box.appendChild(el('div','mut','No airlines found.'));
+var LIM=2;   // at most 2 airlines per account, owned or joined
+function numLine(x){x=x||{};return (x.pilots|0)+' pilot'+((x.pilots|0)===1?'':'s')+' · '+(x.trips|0)+' trips · €'+Number(x.revenue||0).toLocaleString()}
+async function publicList(box,member,skip){
+  try{var q=txt(V.q,32).replace(/[^A-Za-z0-9 ._-]/g,''),l;
+    if(q)l=await api('rpc/airline_search',{method:'POST',body:JSON.stringify({p_q:q,p_limit:60})});
+    else l=await api('airline_board?select=id,name,code,kind,color,description,logo,trips,revenue,pilots,join_mode&order=trips.desc&limit=100');
+    box.textContent='';l=Array.isArray(l)?l:[];
+    l=l.filter(function(x){return UUID.test(String(x.id))&&!(skip&&skip[x.id])});
+    if(!l.length)box.appendChild(el('div','mut',q?'No airline found.':'No airlines yet.'));
     l.forEach(function(x){var r=el('div','li');r.appendChild(logoEl(x,40));var t=el('div','grow');t.appendChild(el('b',null,txt(x.name,32)+' ('+txt(x.code,4)+')'));
-      t.appendChild(el('div','mut',(x.kind==='real'?'Real-world':'Fantasy')+' · '+(x.pilots|0)+' pilots · '+(x.trips|0)+' trips · €'+Number(x.revenue||0).toLocaleString()+(x.description?' · '+txt(x.description,200):'')));r.appendChild(t);
-      if(member){var inMine=MINE.some(function(m){return m.id===x.id});r.appendChild(inMine?el('span','ok','Member'):btn('Join',async function(){this.disabled=true;try{var ok=await rpcA('airline_join',{p_id:x.id});if(ok===true){V.id=x.id;V.sec='ov';reload()}else{this.disabled=false;document.querySelector('#app .msg').textContent='Could not join. You can be in at most 10 airlines.'}}catch(e){this.disabled=false}},'pri'))}
+      t.appendChild(el('div','mut',(x.kind==='real'?'Real-world':'Fantasy')+' · '+numLine(x)+(x.description?' · '+txt(x.description,200):'')));r.appendChild(t);
+      var jm=x.join_mode||'open';
+      if(member&&MINE.length>=LIM)r.appendChild(el('span','mut','Limit '+LIM));
+      else if(member&&jm==='closed')r.appendChild(el('span','mut','Invitation only'));
+      else if(member&&jm==='apply'){var ab=btn('Apply',function(){ab.remove();var i=el('input');i.placeholder='A short message (optional)';i.maxLength=200;r.appendChild(i);
+        r.appendChild(btn('Send',async function(){try{var ok=await rpcA('air_apply',{p_id:x.id,p_msg:txt(i.value,200)});document.querySelector('#app .msg').textContent=ok?'Application sent to '+txt(x.name,32)+'.':'Could not apply. You may have applied already, have 5 open applications, or be in 2 airlines.';go()}catch(e){document.querySelector('#app .msg').textContent=why(e)}},'pri'))},'pri');r.appendChild(ab)}
+      else if(member){{r.appendChild(btn('Join',async function(){this.disabled=true;try{var ok=await rpcA('airline_join',{p_id:x.id});if(ok===true){V.id=x.id;V.sec='ov';reload()}else{this.disabled=false;document.querySelector('#app .msg').textContent='Could not join. You can be in at most '+LIM+' airlines.'}}catch(e){this.disabled=false}},'pri'))}}
       box.appendChild(r)})}
   catch(e){box.textContent='';box.appendChild(el('div','mut','Could not load the airlines.'))}}
 async function tabFind(box,st,a){
-  if(!a)box.appendChild(el('div','mut','You are not in an airline yet. Create one, or join one from the list.',"margin-bottom:8px"));
-  var s=el('input');s.placeholder='Search airlines';s.maxLength=30;s.value=V.q;s.style.marginBottom='10px';s.onchange=function(){V.q=s.value;go()};box.appendChild(s);
-  var c=el('div','card');box.appendChild(c);await publicList(c,true)}
+  if(!MINE.length)box.appendChild(el('div','mut','You are not in an airline yet. Create one, or join one from the list.',"margin-bottom:8px"));
+  var skip={};
+  if(MINE.length){box.appendChild(el('b',null,'My airlines ('+MINE.length+' of '+LIM+')',"display:block;margin:4px 0"));
+    var tot={};try{var ids=MINE.map(function(m){return m.id}).filter(function(i){return UUID.test(String(i))});var tt=await api('airline_totals?select=*&airline_id=in.('+ids.join(',')+')');(Array.isArray(tt)?tt:[]).forEach(function(x){tot[x.airline_id]=x})}catch(e){}
+    MINE.forEach(function(m){skip[m.id]=1;var r=el('div','li',null,'border:1px solid #3b5f95;background:#10233a;border-radius:10px;padding:8px;margin-bottom:6px');r.appendChild(logoEl(m,40));var t=el('div','grow');t.appendChild(el('b',null,'📌 '+txt(m.name,32)+' ('+txt(m.code,4)+')'));
+      var x=tot[m.id]||{};t.appendChild(el('div','mut',(m.kind==='real'?'Real-world':'Fantasy')+' · '+(m.role==='owner'?'Owner':'Crew')+' · '+numLine({pilots:x.pilots,trips:x.trips,revenue:x.revenue})));r.appendChild(t);
+      r.appendChild(btn('Open panel',function(){V.id=m.id;V.sec='ov';V.edit=null;reload()},'pri'));box.appendChild(r)})}
+  var inv=[];try{inv=(await rpcA('my_invites',{}))||[]}catch(e){}
+  if(inv.length){box.appendChild(el('b',null,'Invitations and applications',"display:block;margin:10px 0 4px"));
+    inv.forEach(function(i){if(!UUID.test(String(i.id)))return;var r=el('div','li',null,'border:1px solid #2d3e55;border-radius:10px;padding:8px;margin-bottom:6px');var t=el('div','grow');t.appendChild(el('b',null,txt(i.name,32)+' ('+txt(i.code,4)+')'));t.appendChild(el('div','mut',i.kind==='invite'?'You are invited to join':'Your application is waiting for an answer'));r.appendChild(t);
+      async function ans(ok){try{var res=await rpcA('air_app_answer',{p_app:i.id,p_accept:ok});if(ok&&!res)st.textContent='Could not join. You can be in at most '+LIM+' airlines.';else if(ok){V.id=i.airline_id;V.sec='ov';reload();return}go()}catch(e){st.textContent=why(e)}}
+      if(i.kind==='invite'){r.appendChild(btn('Accept',function(){ans(true)},'pri'));r.appendChild(btn('Decline',function(){ans(false)},'ghost'))}else r.appendChild(btn('Withdraw',function(){ans(false)},'ghost'));box.appendChild(r)})}
+  var row=el('div','row',null,'margin:12px 0 8px;gap:6px');var s=el('input');s.placeholder='Search airlines by name or code';s.maxLength=32;s.value=V.q||'';s.style.flex='1';
+  function doSearch(){V.q=s.value;go()}s.onkeydown=function(e){if(e.key==='Enter')doSearch()};row.appendChild(s);row.appendChild(btn('Search',doSearch,'pri'));
+  if(V.q)row.appendChild(btn('Clear',function(){V.q='';go()}));box.appendChild(row);
+  box.appendChild(el('b',null,V.q?'Airlines matching “'+txt(V.q,32)+'”':'Best airlines by trips',"display:block;margin-bottom:4px"));
+  var c=el('div','card');box.appendChild(c);await publicList(c,true,skip)}
 function resize(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sizes=[96,64,48],i;for(i=0;i<sizes.length;i++){var z=sizes[i],cv=document.createElement('canvas'),k=Math.min(1,z/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
   var u=cv.toDataURL('image/webp',.8);if(!LOGO.test(u))u=cv.toDataURL('image/png');if(LOGO.test(u)&&u.length<=19000){cb(u);return}}cb(null)};im.onerror=function(){cb(null)};im.src=String(fr.result)};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
 function formAirline(box,st,a){
@@ -337,7 +403,7 @@ function formAirline(box,st,a){
   bar.appendChild(btn('Save',async function(){var name=txt(F.name.value,32),code=cl(F.code.value,4);if(name.length<3||code.length<2){msg.textContent='Give the airline a name (3+ letters) and a code (2-4 letters).';return}
     var col=HEX.test(F.color.value)?F.color.value:'#4f8cff';msg.textContent='Saving…';
     try{if(a){var ok=await rpcA('airline_update',{p_id:a.id,p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo});if(!ok){msg.textContent='Could not save. That name may be taken.';return}V.sec='ov'}
-      else{var id=await rpcA('airline_create',{p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo||''});if(!UUID.test(String(id||''))){msg.textContent='Could not create it. The name may be taken, or you already own 3 airlines.';return}V.id=id;V.sec='ov'}
+      else{var id=await rpcA('airline_create',{p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo||''});if(!UUID.test(String(id||''))){msg.textContent='Could not create it. The name may be taken, or you are already in 2 airlines.';return}V.id=id;V.sec='ov'}
       V.edit=null;reload()}catch(e){msg.textContent=why(e)}},'pri'));
   bar.appendChild(btn('Cancel',function(){V.sec=a?'ov':'find';V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);box.appendChild(f)}
 /* ================= start ================= */

@@ -3,6 +3,32 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.149
+- Live map: planes are updated about every 4-5 seconds instead of 8-10 (pilots send their position every 4 s, the map reads every 5 s) and glide smoothly between updates along their heading at their ground speed, instead of jumping. Markers are kept between updates (no flicker, open popups stay open). Friend list and pilot names are refreshed less often to keep the database load small.
+- Translations (Danish, Polish): fixed a wrong entry that showed "No recording yet" as "Oplæsningsstemme"/"Głos lektora", filled an empty entry, removed 41 duplicate entries, translated the side and gust parts of the wind lines (for example "from the left", "gusts"), and added the missing texts (Rookie, Build, Back to the flight, Stops the session for good and more).
+- Security: the GSX Remote tunnel (host side) now rejects paths with control characters, spaces or backslashes, limits path and body size, forwards only content-type and accept headers, and allows at most 8 open sockets per host; the page inside the tunnel only accepts messages from the game window. Crew counters are forced to numbers before they are shown.
+- Web edition slimmed to the bare minimum (join and play with the Windows host, demo flight, crew profile, bug report, language): simulator adapters, logbook, landing recorder, fleet manager, airline suite, taxi overlay and connection tools are no longer in the web page (about 200 kB smaller). Airlines are on the website's Airlines page.
+- Discord status (full mode): the card now shows the flight phase (At gate, Climbing, Cruise...) and the hover text lists aircraft, registration, passengers, alternate, crew and route. Needs the new Windows app build.
+- **Career → Routes:** the three add-route boxes (by hand, route planner, SimBrief) are now one card with a drop-down, and the choice is remembered.
+- **Plan in SimBrief now loads back.** After you press Plan in SimBrief and come back to the game, the plan you just made is fetched and added to the route book by itself (it waits for a plan newer than the click). Needs your SimBrief username under From SimBrief.
+- **Fix: the 2-airline limit could be beaten** by sending several join, accept or create requests at the same moment (a test got 7 airlines). The database now enforces the limit where the membership is written, one pilot at a time. Needs the new SQL file.
+- Stress tested: parallel joins/accepts/creates, wrong secrets, other airlines' applications and roster entries, hostile text in names and notes, and 400 roster rows / 150 applications / 100 search results in the game. Nothing else found.
+- The roster only clears old duties when there are any (fewer database writes).
+- **Hiring.** The owner picks how pilots join (Crew tab → Hiring): open, by application, or invitation only. Pilots apply with a short message and managers accept or decline; managers can invite friends. Invitations and your own applications are listed at the top of Rankings. Still at most 2 airlines per account.
+- **Duty roster.** A new Roster tab: managers, dispatchers and chief pilots give pilots duty days (date, flight, route, departure). Every pilot sees the next duty and can start it with Fly this.
+- **Route planner.** Career → Routes: two airports and an aircraft give distance, block time and a fuel estimate (trip, taxi, contingency, alternate, reserve) drawn on the map. A rough guide; SimBrief makes the real plan.
+- Needs the new SQL file (run it once in Supabase). The airlines website has the same hiring and roster screens.
+- **Advanced touchdown telemetry.** Each recorded landing now also stores the pitch, bank and indicated airspeed (IAS) at touchdown, for MSFS (FSUIPC) and X-Plane. They show in the Logbook's landing list and in the CSV export. Older landings simply have no values.
+- **Airlines: search and stats.** Search every airline by name or code and see its crew numbers (pilots, trips, revenue), in the game and on the airlines website.
+- **Pinned airlines.** The airlines you are in sit at the top of the list with an **Open panel** button that opens that airline's own panel (crew, fleet, routes, jobs, rules).
+- **Two airlines per account.** You can join any airline, but an account can be in at most 2 (owned or joined). Needs the new SQL file (run it once in Supabase).
+- Career → Routes and Logbook: a **Show all on map** button (on by default). Switch it off to clear the map, then use **Show on map** on each route to draw only the ones you pick.
+- The import panel in the Logbook can be minimized (remembered).
+- Clicking a route line on the map no longer shows an orange selection box.
+- Web edition: the title screen no longer has the Airlines and Docs buttons (airlines live on the website).
+- **Fixes the "HTTP 405" on Airlines, friends and other signed-in screens.** The database recorded "last seen" while checking your sign-in, but the server runs read-only calls in a read-only mode, so every signed-in read failed. Those calls are now normal (writing) calls. **Run the new SQL file once** to apply it; the game itself did not need changing.
+- The SQL file has a new check line, "read-only safe (no 405)", that must say ok.
+
 ## 0.9.8.139
 - Housekeeping for the public repository: the database admin notes are kept in the private package only, and the changelog no longer names internal database functions or private file paths.
 - Windows app: the Pilot tools pop-out now opens as its own normal window (it was always refused before, which showed "the browser blocked the pop-out window"). In a web browser you still need to allow pop-ups for the page.
