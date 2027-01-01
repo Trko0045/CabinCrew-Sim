@@ -50,3 +50,6 @@ Open an issue on [GitHub](https://github.com/Trko0045/CabinCrew-Sim/issues/new/c
 
 ## Online accounts (0.8.0.3)
 Online features need a Discord sign-in. We store your Discord user id, display name and what you choose to share (scores, flights, airlines, Marketplace packs). Names on the live map are shown only to signed-in users. One account works on one device at a time. You can delete your account and all online data any time: in the game (Settings), on the web join screen, or on the Marketplace Account tab.
+
+## Human check (hCaptcha)
+When you create or link an online account, delete it, or publish a Marketplace pack, the website asks for a quick check from hCaptcha (hCaptcha / Intuition Machines, Inc.). The check runs only on our website pages, never inside the game window, and only when you start one of those actions. hCaptcha loads its own script and may process your IP address, browser details and how you interact with the box, under its own privacy policy (https://www.hcaptcha.com/privacy). We receive only a yes or no, and store a one-time pass for a few minutes so the action can go through; the pass is deleted when used or after 10 minutes.
