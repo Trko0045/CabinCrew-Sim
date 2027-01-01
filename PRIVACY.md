@@ -25,6 +25,9 @@ Hosting or joining a flight uses PeerJS (WebRTC). The PeerJS broker and the othe
 ## Other services the game contacts
 Depending on what you use, your browser or app may request: map tiles (Esri), map library files (Leaflet, cdnjs), airport data (OurAirports), taxiway and apron data (OpenStreetMap, through the Overpass service, only if you switch the taxi overlay on and zoom in on an airport; it sends the map area you are looking at), weather reports (METAR from metar.vatsim.net or aviationweather.gov, only when you use the wind calculator or airport lookup, sending the airport code), your flight plan (SimBrief, using the username you type), and text-to-speech from your own browser or system. These services see your IP address and the request itself and have their own policies. The game does not use analytics or tracking cookies.
 
+## The Airlines web page
+The Airlines page (web) needs the Discord sign-in. It reads and writes only your airline data through the online network, and loads a public airport list (VATSpy data from raw.githubusercontent.com) to show distances. SimBrief opens in a new tab only when you press **Plan in SimBrief**. Your browser keeps the sign-in for that tab only.
+
 ## The web live map
 The live map page on the project site loads map tiles (CARTO, OpenStreetMap or Esri), the VATSIM and IVAO public data, and the CabinCrew flights that pilots chose to share. Your browser contacts those services directly, so they see your IP address. The page keeps your map settings only in your browser. It shows only what each pilot allows in the game. If you switch on the weather radar button (on the live map or in the game), your browser also contacts RainViewer (api.rainviewer.com and tilecache.rainviewer.com) for the radar images; they see your IP address.
 
@@ -53,3 +56,9 @@ Online features need a Discord sign-in. We store your Discord user id, display n
 
 ## Human check (hCaptcha)
 When you create or link an online account, delete it, or publish a Marketplace pack, the website asks for a quick check from hCaptcha (hCaptcha / Intuition Machines, Inc.). The check runs only on our website pages, never inside the game window, and only when you start one of those actions. hCaptcha loads its own script and may process your IP address, browser details and how you interact with the box, under its own privacy policy (https://www.hcaptcha.com/privacy). We receive only a yes or no, and store a one-time pass for a few minutes so the action can go through; the pass is deleted when used or after 10 minutes.
+
+## SimBrief name, inactivity and unverified accounts
+- **SimBrief name.** To make or join an airline you give your SimBrief username or Pilot ID. It is saved on your online profile so the website can fill jobs from your plan. Only you can read it back; other players never see it. The game and website look your plans up directly on SimBrief; CabinCrew Sim never sees your SimBrief password.
+- **Accounts nobody uses are deleted.** If you have not used the online features (game or website) for one year, your online account and everything stored with it (profile, friends, airline memberships, scores, Marketplace packs) is deleted. Anything stored on your own PC is never touched.
+- **No unverified accounts.** Online data is only kept for accounts verified with Discord. Anything without a verified account is removed.
+- **Version header.** Every request carries the version number of the game or page so very old versions can be turned away. It contains nothing about you.

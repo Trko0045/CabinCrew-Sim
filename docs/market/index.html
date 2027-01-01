@@ -22,7 +22,7 @@ button{cursor:pointer}button.pri{background:#2f6bff;border-color:#2f6bff;color:#
 textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto;background:#0b1018;padding:8px;border-radius:8px;font-size:11px}
 .hid{display:none!important}
 </style></head><body>
-<header><b>CABINCREW<small>MARKETPLACE</small></b><a href="../">Home</a><a href="../map/">Live map</a><a href="../guide/marketplace.html">How it works</a><span class="sp"></span><span id="who" class="mut"></span><button id="login" class="pri">Sign in with Discord</button><button id="logout" class="hid">Sign out</button></header>
+<header><b>CABINCREW<small>MARKETPLACE</small></b><a href="../">Home</a><a href="../map/">Live map</a><a href="../airlines/">Airlines</a><a href="../guide/marketplace.html">How it works</a><span class="sp"></span><span id="who" class="mut"></span><button id="login" class="pri">Sign in with Discord</button><button id="logout" class="hid">Sign out</button></header>
 <main>
 <div class="note">Packs made with the Studio in CabinCrew Sim: seat plans, aircraft and paint schemes. Browse and download without an account. To publish, rate or report you sign in with Discord. New packs are checked before they appear. Install a downloaded pack in the game under <b>Editors → Studio → Installed</b>, or use the game's own Marketplace tab.</div>
 <div class="tabs"><button data-t="browse" class="on">Browse</button><button data-t="publish">Publish</button><button data-t="mine" class="hid" id="tMine">My packs</button><button data-t="acct" class="hid" id="tAcct">Account</button><button data-t="admin" class="hid" id="tAdmin">Review (admin)</button></div>
@@ -42,7 +42,7 @@ textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-al
 <div class="mut" style="text-align:center;margin:28px 0 18px;font-size:12px">CabinCrew Sim Marketplace · <a href="../">Home</a> · <a href="../guide/privacy.html">Privacy</a> · <a href="https://discord.gg/jZm7jyBZ8R" rel="noopener">Discord</a> · <a href="https://ko-fi.com/cmdrgreen" rel="noopener">☕ Buy me a coffee</a></div>
 <script>
 "use strict";
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',HERE=location.origin+location.pathname;
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.131',HERE=location.origin+location.pathname;
 var $=function(i){return document.getElementById(i)};
 var KIND={seats:'layout',aircraft:'aircraft',paint:'paint',cabin:'cabin',logo:'brand'},KL={seats:'Seat plans',aircraft:'Aircraft',paint:'Paint',cabin:'Cabins',logo:'Airline brands'};
 var HEX=/^#[0-9a-fA-F]{6}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,7 +60,7 @@ async function fresh(){if(!SS.t)return false;if(Date.now()<SS.exp-60000)return t
   try{var r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.r}),credentials:'omit'});if(!r.ok)throw 0;var j=await r.json();return setTok(j.access_token,j.refresh_token)}catch(e){out();return false}}
 function out(){SS={t:null,r:null,exp:0,uid:'',name:'',admin:false};try{sessionStorage.removeItem('ccm')}catch(e){}ui()}
 /* ---- network ---- */
-async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'Content-Type':'application/json'};if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
+async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'x-cc-build':CCB,'Content-Type':'application/json'};if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);
   try{var r=await fetch(URL_+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body,signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
     if(!r.ok)throw new Error('HTTP '+r.status);var len=+r.headers.get('content-length')||0;if(len>4e6)throw new Error('big');return await r.json()}finally{clearTimeout(tm)}}
