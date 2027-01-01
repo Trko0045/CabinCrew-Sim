@@ -3,6 +3,9 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.151
+- Live map, other networks (VATSIM, IVAO): the pilot lists are read every 10 seconds instead of 20, and the planes glide along their heading at their ground speed between updates (about once a second), in the game and on the website's live map page. The website map also reads the networks every 10 seconds now.
+
 ## 0.9.8.150
 - Documentation brought up to date: README, roadmap (hiring, rosters, route planner, touchdown telemetry and the Discord details are now listed as ready), privacy notes (what the Full Discord status sends), security notes (GSX tunnel limits, two-airline limit), and the guide pages (Discord status, live map, web edition).
 - The live map page on the website now reads CabinCrew flights every 5 seconds instead of 10.
