@@ -35,7 +35,7 @@ Full guides are in the **[documentation](docs/guide/index.html)** (also on the p
 
 ## Online features (opt-in)
 
-Off by default, nothing is sent until you switch it on. Leaderboards, recent flights, a satellite live map (CabinCrew players, VATSIM, IVAO and friends), a friends list, and **airlines**: create or join one, give it a logo, and fly for it. When you fly for an airline, the trip's money goes to the airline's shared account. Airlines are ranked by trips and revenue. Your rank (Newbie to Crossfield) follows your XP.
+Off by default, nothing is sent until you switch it on. Leaderboards, recent flights, a satellite live map (CabinCrew players, VATSIM, IVAO and friends), a friends list, and **airlines**: create or join one (up to two per account; open, by application or by invitation), give it a logo, plan duty rosters, and fly for it. The live map updates planes every few seconds and glides them between updates. When you fly for an airline, the trip's money goes to the airline's shared account. Airlines are ranked by trips and revenue. Your rank (Newbie to Crossfield) follows your XP.
 
 ## Updates
 
@@ -79,7 +79,7 @@ Editors for seats and aircraft (copy any library aircraft as a new one; the buil
 <table><tr><td width="50%" valign="top"><img src="docs/media/career-brand.jpg" alt="Airline logo and uniform"><br><sub>Airline logo and uniform</sub></td><td width="50%" valign="top"><img src="docs/media/market-web.jpg" alt="Marketplace"><br><sub>Marketplace</sub></td></tr></table>
 
 ### Built for the sim
-Audio panel with announcements, ambient sound and Stream Deck keys. Optional Discord status (Windows app: Full, Limited or Off) and spoken cabin announcements. Seat creator in the Editors menu. Live link to FSUIPC 7 (MSFS 2020) or the X-Plane 12 web API (experimental), GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
+Audio panel with announcements, ambient sound and Stream Deck keys. Optional Discord status (Windows app: Full shows the flight phase and aircraft, passengers, alternate and route on hover; Limited shows airline and route; or Off) and spoken cabin announcements. Seat creator in the Editors menu. Live link to FSUIPC 7 (MSFS 2020) or the X-Plane 12 web API (experimental), GSX boarding and ground services, SimBrief import, and the real runway from the airport database on your flight.
 
 ### Clean menus
 <p align="center"><img src="docs/media/main-menu.jpg" alt="Main menu" width="480"><br><sub>Main menu</sub></p>

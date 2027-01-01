@@ -26,6 +26,11 @@ What already shipped is in the [changelog](CHANGELOG.md).
 | Positions: dispatcher, operations, HR, chief pilot | Airlines → Crew | Ready |
 | SimBrief from jobs, routes and aircraft | Airlines (Plan in SimBrief) | Ready |
 | Fleet manager: aircraft, registrations, seat plans, status | Airlines → Fleet (also on the web) | Ready |
+| Hiring: open, by application or invitation only; invite friends; two airlines per account | Airlines → Crew (also on the web) | Ready |
+| Duty roster: flights and dates for the crew, up to 90 days ahead | Airlines → Roster (also on the web) | Ready |
+| Route planner: distance, block time and a rough fuel estimate | Career → Routes | Ready |
+| Touchdown telemetry: pitch, bank and airspeed at touchdown, in the logbook and CSV | Career → Logbook | Ready |
+| Discord status with flight phase and details on hover | Options → General → Discord (Windows app) | Ready |
 | Airline logo and crew uniform | Airlines → Rules → Logo & uniform (Windows game) | Ready |
 | Scenario editor: passenger mixes, gate events, special flights | Editors | Planned |
 | Airline logo on the aircraft | Studio → Paint | Planned |
@@ -34,13 +39,12 @@ What already shipped is in the [changelog](CHANGELOG.md).
 | Free seat positions, rotation, extra doors and exits | Studio → Cabin designer | Planned |
 
 ## Planned next
-- **Airline suite, next steps:** a map route planner (distance, block time, fuel), hiring applications, duty rosters, announcements, staff notes, pilot hours and ranks inside an airline, finances and crew pay, invitations and hubs.
+- **Airline suite, next steps:** announcements, staff notes, pilot hours and ranks inside an airline, finances and crew pay, and hub airports. (Hiring applications, invitations, duty rosters and the map route planner are done.)
 - **Cargo flights:** a Cargo mode next to Passenger (cargo planes, loading the hold, weight and balance). Cargo airlines share one airline account like passenger airlines.
 - **More simulators:** MSFS 2024, FSX, FSX:SE, Prepar3D v4 and v5, once they can be tested. X-Plane 12 is experimental and needs real-world testing; X-Plane 11 has no web API.
 - **SimBrief dispatch** with flight and route editing for airline managers.
 - **Weather:** ActiveSky as a weather source, and real weather (rain, fog, cloud) in the 3D world.
 - **Live map:** FIR boundaries for VATSIM and IVAO. PilotEdge and SimToolkitPro traffic once a usable feed exists.
-- **Advanced touchdown telemetry** (pitch, bank, airspeed).
 - **Audio packs on the Marketplace,** so an airline's announcements reach the whole crew.
 - **Supporter tiers and cloud backup** tied to the account. Perks will be cosmetic or convenience, never required to play or rank.
 - **Social:** a CabinCrew feed and a view of all active flights. Company mail and rank-based manager permissions.

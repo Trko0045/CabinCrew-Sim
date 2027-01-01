@@ -3,6 +3,10 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.150
+- Documentation brought up to date: README, roadmap (hiring, rosters, route planner, touchdown telemetry and the Discord details are now listed as ready), privacy notes (what the Full Discord status sends), security notes (GSX tunnel limits, two-airline limit), and the guide pages (Discord status, live map, web edition).
+- The live map page on the website now reads CabinCrew flights every 5 seconds instead of 10.
+
 ## 0.9.8.149
 - Live map: planes are updated about every 4-5 seconds instead of 8-10 (pilots send their position every 4 s, the map reads every 5 s) and glide smoothly between updates along their heading at their ground speed, instead of jumping. Markers are kept between updates (no flicker, open popups stay open). Friend list and pilot names are refreshed less often to keep the database load small.
 - Translations (Danish, Polish): fixed a wrong entry that showed "No recording yet" as "Oplæsningsstemme"/"Głos lektora", filled an empty entry, removed 41 duplicate entries, translated the side and gust parts of the wind lines (for example "from the left", "gusts"), and added the missing texts (Rookie, Build, Back to the flight, Stops the session for good and more).

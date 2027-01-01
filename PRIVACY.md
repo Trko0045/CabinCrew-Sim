@@ -9,7 +9,7 @@ Short version: the game works offline and keeps your data on your own device. An
 Settings, profile, career, saved layouts, custom aircraft, packs, airline rules and recorded audio are stored in your browser or app storage (localStorage and IndexedDB). Clearing the app's data deletes them. We do not receive them.
 
 ## Discord status (off by default)
-If you switch it on, the game sends your airline, route, flight number and crew mode (depending on Full or Limited) **only to the Discord app on your own computer**, which shows it on your profile. We receive nothing, and we never see your Discord account, messages, friends or token. Switch it to Off and the status is cleared.
+If you switch it on, the game sends your airline, route, flight number, crew mode and, in Full mode, the flight phase and aircraft, registration, passenger count, alternate and route text (Limited sends only airline, flight number and route) **only to the Discord app on your own computer**, which shows it on your profile. We receive nothing, and we never see your Discord account, messages, friends or token. Switch it to Off and the status is cleared.
 
 ## Online network (off by default)
 If you turn it on, the following is sent to our server (hosted on Supabase) and stored:
