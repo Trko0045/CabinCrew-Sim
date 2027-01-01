@@ -3,6 +3,26 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.132
+
+- Settings tidied: every section appears once and in a sensible order (General: Interface, Sound, Simulator, Discord; Multiplayer: Shared flights, Online network, Live map; Graphics: 3D world, Quality, Scale). The duplicate "On-screen panels" row in General is gone; the Windows page has them.
+- Live map layers and ATC channels have their own section under Multiplayer.
+- Pause menu now looks like the main menu: brand, tabs, fullscreen button and your profile chip at the top right, and picture tiles (Resume shows the blurred game, Main menu, End flight at the gate, Save to file).
+- The save-file picture is also used on the Load session file tile.
+- Security check of every database function: sign-in and permission checks, locked tables, fixed search paths. One fix: the codes used to link the game to Discord are now made with cryptographically random bytes.
+- Old versions stay turned away once the lock is switched on (now from 0.9.8.131).
+(Builds .128 and .129 were never published; everything from them is included here.)
+- **SimBrief is the base planning tool.** Flight setup, the Career route book and the airline jobs and routes all have **Plan in SimBrief**; airline jobs and routes (game and website) can be **filled from your latest SimBrief plan**, or typed in yourself. **An airline needs a SimBrief account**: to create, join or take jobs you save your SimBrief username or Pilot ID first (checked against SimBrief; stored on your profile, visible only to you).
+- **Settings → App info → Verify with GitHub**: compares this copy with the newest GitHub release and the published SHA-256 checksum (`SHA256SUMS.txt`).
+- **Older versions are turned away** by the online network (switch in the database, see `SQL-COMMANDS.md`). The game and website send their version with every request.
+- **Privacy:** accounts unused for a year are deleted online (nothing on your PC is touched); no unverified accounts are kept.
+- Career: the Routes page no longer needs a visit to the Logbook before it shows routes, and the two maps no longer share state.
+- **Pause menu rebuilt like the main menu**: tabs (Game, Flight setup, Pilot tools, Controls, Options – which opens the main Settings), no emoji and no side toggles. The on-screen panel switches moved to Settings → General ("On-screen panels"); "Plane vs ground squash" is now in Settings → Graphics.
+- Danish and Polish: a full pass over old and new screens (about 330 texts added); web pages are English only.
+- Database: new `sb_set/sb_has/sb_get`, `check_build`, `purge_inactive`.
+- **Airlines on the web** (`/airlines/`): run an airline from a phone or browser with your Discord account: overview, job board, crew with roles and positions, fleet, routes (with distance and flight-time estimates and "Plan in SimBrief"), shared money rules, and find / create / join airlines. Works with the same data as the game.
+- Server: the airline functions also accept the website's Discord sign-in (no game secret needed); new `web_me` and `web_start` (a profile can now be created from the website, with the human check when it is on).
+
 ## 0.9.8.127
 - **Human check (hCaptcha)** before creating or linking an online account, before deleting it and before publishing a Marketplace pack. It runs on the website pages; the server only accepts these actions with a one-time pass from the check. It ships switched off until the keys are set up (steps in the private package, `tools/edge/README.md`).
 - The in-game "Delete my online data" button now opens the website Account page, where the check runs.
