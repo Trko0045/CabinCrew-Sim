@@ -3,8 +3,19 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
-## 0.9.8.132
+## 0.9.8.139
+- Housekeeping for the public repository: the database admin notes are kept in the private package only, and the changelog no longer names internal database functions or private file paths.
+- Windows app: the Pilot tools pop-out now opens as its own normal window (it was always refused before, which showed "the browser blocked the pop-out window"). In a web browser you still need to allow pop-ups for the page.
+- The connection test moved from App info to the Developer tab (Settings → Developer, visible when developer mode is on).
+- Connection test now also tries the calls the Airlines page makes (my_airlines, profile_claim, sb_has, air_perms, friend_list) with harmless dummy values and shows the status of each, to find which one answers with an error.
+- Verify this app: GitHub releases tagged with the Windows app number (for example v0.9.935) are now understood as game version 0.9.8.135, so the app no longer says a newer version exists when you are up to date. It reads the version from the release's file names or title first, then from the tag.
+- The same "retry without the version header on HTTP 405" safety net now also covers the online airlines, marketplace and map pages and the web edition's sign-in.
+- Pause menu: the profile chip at the top right opens your friends list and requests (with a Back button).
+- Online network: if the server answers HTTP 405 (or blocks the request) because of the version header, the app retries without it and keeps working. Other errors now say which request failed.
+- New Settings → App info → Connection test: tries the same public request with and without the version header and shows the status of each, so a connection problem can be pinned down.
+- Pilot tools: when the browser blocks the pop-out window the message shows once (it used to pile up on every click), and the checklist rows are laid out properly again (box beside the text, left aligned). The panel is no longer see-through.
 
+## 0.9.8.132
 - Settings tidied: every section appears once and in a sensible order (General: Interface, Sound, Simulator, Discord; Multiplayer: Shared flights, Online network, Live map; Graphics: 3D world, Quality, Scale). The duplicate "On-screen panels" row in General is gone; the Windows page has them.
 - Live map layers and ATC channels have their own section under Multiplayer.
 - Pause menu now looks like the main menu: brand, tabs, fullscreen button and your profile chip at the top right, and picture tiles (Resume shows the blurred game, Main menu, End flight at the gate, Save to file).
