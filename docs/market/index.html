@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://muwkxxrxgbvgfbmfzoch.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'unsafe-inline' https://*.hcaptcha.com; img-src 'self' data: https://*.hcaptcha.com; frame-src https://*.hcaptcha.com; connect-src 'self' https://muwkxxrxgbvgfbmfzoch.supabase.co https://*.hcaptcha.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CabinCrew Sim · Marketplace</title>
@@ -65,6 +65,27 @@ async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'Content-Type'
   try{var r=await fetch(URL_+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body,signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
     if(!r.ok)throw new Error('HTTP '+r.status);var len=+r.headers.get('content-length')||0;if(len>4e6)throw new Error('big');return await r.json()}finally{clearTimeout(tm)}}
 function rpc(fn,a){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(a||{})},true)}
+/* hCaptcha: true = passed (or not set up), false = cancelled / failed. The server only accepts the action when it holds the pass this creates. */
+async function ccCaptcha(sb,key,jwt,cfgUrl){
+  var site='';try{var r0=await fetch(cfgUrl,{cache:'no-store',credentials:'omit'});if(r0.ok){var j0=await r0.json();site=String(j0&&j0.sitekey||'')}}catch(e){}
+  if(!/^[0-9a-f-]{36}$/i.test(site))return true;
+  if(!window.hcaptcha){await new Promise(function(ok,no){var s=document.createElement('script');s.src='https://js.hcaptcha.com/1/api.js?render=explicit';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(function(){})}
+  if(!window.hcaptcha)return false;
+  return new Promise(function(done){
+    var o=document.createElement('div');o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center';
+    var b=document.createElement('div');b.style.cssText='background:#101a28;border:1px solid #2d3e55;border-radius:12px;padding:16px;max-width:92vw;text-align:center;color:#e8eef7;font:14px system-ui,sans-serif';
+    var t=document.createElement('div');t.textContent='Quick check: are you a person?';t.style.marginBottom='10px';
+    var w=document.createElement('div');w.style.minHeight='78px';
+    var m=document.createElement('div');m.style.cssText='margin-top:8px;font-size:12px;color:#8fa0b6';
+    var c=document.createElement('button');c.textContent='Cancel';c.style.marginTop='10px';
+    b.appendChild(t);b.appendChild(w);b.appendChild(m);b.appendChild(c);o.appendChild(b);document.body.appendChild(o);
+    var fin=function(v){try{o.remove()}catch(e){}done(v)};
+    c.onclick=function(){fin(false)};
+    try{window.hcaptcha.render(w,{sitekey:site,theme:'dark',
+      callback:async function(tok){m.textContent='Checking…';
+        try{var r=await fetch(sb+'/functions/v1/captcha-verify',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+jwt},body:JSON.stringify({token:tok}),credentials:'omit',referrerPolicy:'no-referrer'});var j=await r.json().catch(function(){return{}});fin(r.ok&&j.ok===true)}catch(e){fin(false)}},
+      'error-callback':function(){m.textContent='The check could not load. Try again.'}})}catch(e){fin(false)}})}
+async function human(){if(!(await fresh()))return false;return ccCaptcha(URL_,KEY,SS.t,'../captcha.json')}
 /* ---- paint preview ---- */
 function draw(cv,p){var g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#0f1722';g.fillRect(0,0,W,H);var cx=W/2,cy=H*.56,L=W*.78,r=H*.13,x0=cx-L/2;
   var c=function(k,d){return HEX.test(String(p[k]||''))?p[k]:d};g.save();g.beginPath();g.moveTo(x0,cy);g.bezierCurveTo(x0,cy-r*1.1,x0+L*.1,cy-r,x0+L*.2,cy-r);g.lineTo(x0+L*.78,cy-r);g.bezierCurveTo(x0+L*.92,cy-r,x0+L,cy-r*.3,x0+L,cy-r*.05);g.lineTo(x0+L,cy+r*.15);g.bezierCurveTo(x0+L*.92,cy+r*.6,x0+L*.8,cy+r,x0+L*.7,cy+r);g.lineTo(x0+L*.2,cy+r);g.bezierCurveTo(x0+L*.08,cy+r,x0,cy+r*.8,x0,cy);g.closePath();g.clip();
@@ -108,6 +129,7 @@ function onFile(f){if(!f)return;if(f.size>200000){$('pMsg').textContent='That fi
 $('pick').onclick=function(){$('file').click()};$('file').onchange=function(){onFile(this.files[0])};
 $('drop').ondragover=function(e){e.preventDefault();this.classList.add('on')};$('drop').ondragleave=function(){this.classList.remove('on')};$('drop').ondrop=function(e){e.preventDefault();this.classList.remove('on');onFile(e.dataTransfer.files[0])};
 $('pSend').onclick=async function(){if(!PACK)return;var t=txt($('pTitle').value,40);if(t.length<2){$('pMsg').textContent='Give it a title.';return}var b=this;b.disabled=true;$('pMsg').textContent='Sending…';
+  if(!(await human())){$('pMsg').textContent='The check was not completed. Try again.';b.disabled=false;return}
   try{var id=await rpc('market_publish',{p_kind:PACK.kind,p_title:t,p_descr:txt($('pDesc').value,300),p_data:PACK.data});
     $('pMsg').textContent=id?'Submitted. It appears after review (check My packs).':'Not accepted: check the file, or you have too many packs waiting (3 at a time, 5 per day).';if(id){PACK=null;$('pubForm').classList.add('hid')}}
   catch(e){$('pMsg').textContent='Could not send. Sign in again and retry.'}b.disabled=false};
@@ -130,8 +152,10 @@ function tab(t){['browse','publish','mine','acct','admin'].forEach(function(k){$
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
 $('uidCopy').onclick=function(){var v=$('uidBox').value;if(!v)return;try{navigator.clipboard.writeText(v);this.textContent='Copied'}catch(e){$('uidBox').select()}};
 $('lgo').onclick=async function(){var c=String($('lcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(c.length!==8){$('lmsg').textContent='The code has 8 letters and numbers.';return}var b=this;b.disabled=true;
+  if(!(await human())){$('lmsg').textContent='The check was not completed. Try again.';b.disabled=false;return}
   try{var ok=await rpc('link_confirm',{p_code:c});$('lmsg').textContent=ok===true?'Linked. Your game signs in by itself in a few seconds.':'That code did not work. It may have expired or be used already. Get a new one in the game.'}catch(e){$('lmsg').textContent='Could not link right now. Sign in again and retry.'}b.disabled=false};
 $('adel').onclick=async function(){if(!confirm('Delete your online account and ALL your online data? This cannot be undone.'))return;if(!confirm('Really delete everything? Last question.'))return;
+  if(!(await human())){$('dmsg').textContent='The check was not completed. Try again.';return}
   try{var ok=await rpc('account_delete_me',{});if(ok===true){out();$('dmsg').textContent='';alert('Your online account and data were deleted.');tab('browse');load()}else $('dmsg').textContent='Could not delete right now.'}catch(e){$('dmsg').textContent='Could not delete. Sign in again and retry.'}};
 $('login').onclick=function(){location.href=URL_+'/auth/v1/authorize?provider=discord&redirect_to='+encodeURIComponent(HERE)};$('logout').onclick=out;
 ['q','kind','sort'].forEach(function(i){$(i).oninput=render;$(i).onchange=render});

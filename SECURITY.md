@@ -12,3 +12,10 @@ Only the latest release is supported.
 - Nothing is sent online unless you switch the network on. Everything you type or import (plan files, profile files, names, codes, host and port) is checked and cleaned before it is used or drawn.
 - Network calls only go to https addresses (or to your own computer for the simulator link), time out, and have a size limit.
 - On the server, nobody writes straight into a table. Every change goes through a function that checks a secret and cleans and limits every value, and the tables are locked with row level security.
+
+## Hardening in the app and on the website (0.9.8.126)
+
+- The Windows app runs the page in a sandbox with no access to the computer, opens only ordinary web links (https/http) in your browser, refuses every permission request except full screen and the copy button, and only answers its three system calls (Discord status, hot keys, always on top) for its own page.
+- The game page and the website carry a Content Security Policy: no plug-ins, no base-tag or form tricks, and scripts only from the game itself and its three map/connection library hosts.
+- Text from the network (names, callsigns, airline names, pack titles) is escaped before it is drawn.
+- Creating or linking an account, deleting an account and publishing a Marketplace pack can require a quick human check (hCaptcha). The server refuses those actions without a one-time pass that only the check can create. Wrong link codes are limited to 10 per 10 minutes per account.

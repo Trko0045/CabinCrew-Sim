@@ -3,6 +3,16 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
+## 0.9.8.127
+- **Human check (hCaptcha)** before creating or linking an online account, before deleting it and before publishing a Marketplace pack. It runs on the website pages; the server only accepts these actions with a one-time pass from the check. It ships switched off until the keys are set up (steps in the private package, `tools/edge/README.md`).
+- The in-game "Delete my online data" button now opens the website Account page, where the check runs.
+- Wrong link codes are limited to 10 per 10 minutes per account.
+- Privacy and security pages describe hCaptcha.
+- **Security check-up.** Windows app: runs sandboxed; only https/http links are ever opened in your browser; every permission request except full screen and copy is refused; its system calls are only answered for the game's own page; the update link is checked before it opens.
+- Content Security Policy added to the game page (PC and web) and to the website: no plug-ins, no base-tag or form tricks, scripts only from the game and its three library hosts.
+- Profile statistics are escaped before they are drawn.
+- Website: security notes in SECURITY.md updated.
+
 ## 0.9.8.125
 - **Phones:** the website no longer renders wider than the screen. The live-map frame on the home page now fits the phone, and the top links on the docs pages wrap instead of pushing the page wider. Tables and code blocks scroll inside the page.
 
