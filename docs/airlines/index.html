@@ -29,7 +29,7 @@ img.logo{width:56px;height:56px;object-fit:contain;border-radius:10px;background
 <main><div id="app"></div></main>
 <script>
 "use strict";
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.132',HERE=location.origin+location.pathname;
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.139',HERE=location.origin+location.pathname;
 var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,HEX=/^#[0-9a-fA-F]{6}$/,LOGO=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
 var RANKS=['Newbie','Trainee','Student','Amateur','Private','Cabin Crew','Senior Crew','1st Officer','Senior Officer','Purser','Captain','Flight Captain','Senior Captain','Com Captain','Maverick','Doolittle','Wien','Lindbergh','Crossfield'];
 var ROLE={owner:'Owner',manager:'Manager',pilot:'Pilot'},POST={chief_pilot:'Chief pilot',dispatcher:'Dispatcher',ops:'Operations',hr:'HR'},DAYS=['M','T','W','T','F','S','S'];
@@ -50,7 +50,10 @@ function fromStore(){try{var o=JSON.parse(sessionStorage.getItem('ccm')||'null')
 async function fresh(){if(!SS.t)return false;if(Date.now()<SS.exp-60000)return true;if(!SS.r)return false;
   try{var r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.r}),credentials:'omit'});if(!r.ok)throw 0;var j=await r.json();return setTok(j.access_token,j.refresh_token)}catch(e){out();return false}}
 function out(){SS={t:null,r:null,exp:0,uid:''};ME=null;MINE=[];try{sessionStorage.removeItem('ccm')}catch(e){}boot()}
-async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'x-cc-build':CCB,'Content-Type':'application/json'};if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
+var NOH=false;
+/* the build header lets the server turn away old versions; if a gateway refuses it (405 or a blocked request) the call is repeated once without it */
+async function api(path,opt,authed){try{return await api0(path,opt,authed,!NOH)}catch(e){if(!NOH&&(/^HTTP 405/.test(String(e&&e.message))||(e&&e.name==='TypeError'))){var r=await api0(path,opt,authed,false);NOH=true;return r}throw e}}
+async function api0(path,opt,authed,hdr){opt=opt||{};var h={apikey:KEY,'Content-Type':'application/json'};if(hdr)h['x-cc-build']=CCB;if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);
   try{var r=await fetch(URL_+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body,signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
     if(!r.ok)throw new Error('HTTP '+r.status);var len=+r.headers.get('content-length')||0;if(len>4e6)throw new Error('big');return await r.json()}finally{clearTimeout(tm)}}
