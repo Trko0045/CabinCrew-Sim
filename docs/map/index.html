@@ -68,7 +68,7 @@ body.nui #side,body.nui #embl{display:none!important}body.nui #map{inset:0}body.
 'use strict';
 /* the build header lets the server turn away old versions; if a gateway refuses it (405 or a blocked request) the read is repeated once without it */
 var NOHM=false;function ccGet(url,T){var h={apikey:KEY};if(T)h.Authorization='Bearer '+T;if(!NOHM)h['x-cc-build']=CCB;return fetch(url,{headers:h,credentials:'omit'}).then(function(r){if(r.status===405&&!NOHM){NOHM=true;return ccGet(url,T)}return r},function(e){if(!NOHM){NOHM=true;return ccGet(url,T)}throw e})}
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.150';   // public (publishable) key only
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.151';   // public (publishable) key only
 var DEF={wantCrew:false,cc:true,vatsim:false,ivao:false,planOnly:true,hideGround:false,labels:false,route:true,names:true,radar:false,base:'sat',q:'',atc:false,usePaint:true,col:{},atcf:{}};
 var S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ccmap2')||'{}'))}catch(e){}
 var CREW=/[?&]crew=1(&|$)/.test(location.search);if(CREW)Object.assign(S,{wantCrew:true,cc:true,vatsim:false,ivao:false,planOnly:false,hideGround:false,q:''});
@@ -193,11 +193,14 @@ FEED.atcv=function(){return Promise.all([ext('https://data.vatsim.net/v3/vatsim-
   return firLoad().then(function(m){out.forEach(function(x){if(x.fac==='Centre'||x.fac==='FSS')x.fr=m[String(x.cs).split('_')[0]]||null});return out},function(){return out})})};
 FEED.atci=function(){return ext('https://api.ivao.aero/v2/tracker/whazzup',function(j){var out=[];((j.clients||{}).atcs||[]).forEach(function(c){var t=c.lastTrack||{},cs=String(c.callsign||'').slice(0,16),m=/_(DEL|GND|TWR|APP|DEP|CTR|FSS|ATIS)$/.exec(cs);if(!m||!isFinite(+t.latitude)||!isFinite(+t.longitude))return;
   out.push({lat:+t.latitude,lon:+t.longitude,cs:cs,fac:{DEL:'Delivery',GND:'Ground',TWR:'Tower',APP:'Approach',DEP:'Departure',CTR:'Centre',FSS:'FSS',ATIS:'ATIS'}[m[1]],freq:frq((c.atcSession||{}).frequency),net:'IVAO',plan:true,gs:0,alt:0})});return out})};
-var EVERY={cc:5000,vatsim:20000,ivao:20000,atcv:60000,atci:60000},cache={};Object.keys(EVERY).forEach(function(k){cache[k]={t:0,a:[],err:false,busy:false}});
+var EVERY={cc:5000,vatsim:10000,ivao:10000,atcv:60000,atci:60000},cache={};Object.keys(EVERY).forEach(function(k){cache[k]={t:0,a:[],err:false,busy:false}});
 function wanted(k){return k==='atcv'?S.atc&&S.vatsim:k==='atci'?S.atc&&S.ivao:!!S[k]}
 function passes(p){
   if(S.wantCrew&&!p.takes)return false;if(S.planOnly&&!p.plan)return false;if(S.hideGround&&(num(p.gs)<30&&num(p.alt)<500))return false;
   var q=S.q.trim().toUpperCase();if(q&&String(p.cs||'').toUpperCase().indexOf(q)<0&&String(p.o||'').toUpperCase()!==q&&String(p.d||'').toUpperCase()!==q)return false;return true}
+var curItems=[];
+/* planes glide between the updates (about once a second): along their heading at their ground speed */
+setInterval(function(){if(document.hidden||!curItems.length)return;var now=Date.now(),mv=0;curItems.forEach(function(i){if(!(i.g>30)||!i.T)return;var dt=Math.min(Math.max((now-i.T)/1000,0),45),d=i.g*dt/3600,h=(+i.hdg||0)*Math.PI/180;i.lat=i.lat0+d*Math.cos(h)/60;i.lon=i.lon0+d*Math.sin(h)/(60*Math.max(.2,Math.cos(i.lat0*Math.PI/180)));mv++});if(mv)air.set(curItems,S.labels)},1000);
 function render(){
   var items=[],counts=[],msg=[],pts=[];
   ['vatsim','ivao','cc'].forEach(function(k){if(!S[k])return;var n=0,ch=cache[k];if(ch.err)msg.push(NAME[k]+' unavailable');
@@ -206,6 +209,7 @@ function render(){
   if(S.atc)[['atcv','vatsim'],['atci','ivao']].forEach(function(z){if(!S[z[1]])return;var ch=cache[z[0]],n=0;if(ch.err)msg.push(NAME[z[1]]+' ATC unavailable');
     ch.a.forEach(function(p){if(!isFinite(+p.lat)||!isFinite(+p.lon)||S.atcf[p.fac]===false)return;var q=S.q.trim().toUpperCase();if(q&&p.cs.toUpperCase().indexOf(q)<0)return;n++;items.push({lat:+p.lat,lon:+p.lon,hdg:0,col:COL.atc,sz:SZ.atc,k:'atc',rng:p.fr?0:(ATCR[p.fac]||30),poly:p.fr||null,p:p,x:-99,y:-99})});
     counts.push(n+' '+NAME[z[1]]+' ATC')});
+  items.forEach(function(i){if(i.k!=='atc'&&i.p&&!i.rng&&cache[i.k]){i.lat0=i.lat;i.lon0=i.lon;i.g=num(i.p.gs);i.T=cache[i.k].t}});curItems=items;
   air.set(items,S.labels);
   if(selKey){var sf=items.filter(function(i){return i.k+'|'+String(i.p.cs||'')===selKey})[0];if(sf)showRoute(sf);else{selKey=null;rtl.clearLayers()}}
   if(first&&pts.length&&S.cc){first=false;try{map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:6})}catch(e){}}
