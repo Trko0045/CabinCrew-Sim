@@ -1,68 +1,42 @@
-name: 💡 Feature Request
-description: Suggest a new feature or improvement for CabinCrew Sim.
-title: "[FEATURE] "
-labels: ["enhancement", "needs-review"]
+name: Feature request
+description: Suggest something new or an improvement
+labels: [feature]
 body:
   - type: markdown
     attributes:
       value: |
-        Have an idea to improve CabinCrew Sim?
-        We'd love to hear it!
-
-  - type: textarea
-    id: problem
-    attributes:
-      label: Is your feature request related to a problem?
-      description: Describe the problem or limitation.
-      placeholder: I'm frustrated because...
-    validations:
-      required: true
-
-  - type: textarea
-    id: solution
-    attributes:
-      label: Describe your proposed feature
-      description: Explain what you would like to see added.
-      placeholder: I would like CabinCrew Sim to...
-    validations:
-      required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Have you considered any alternative solutions?
-
+        One idea per request, please. It helps to say what you are trying to do, not only what you want added.
   - type: dropdown
-    id: category
+    id: area
     attributes:
-      label: Feature category
+      label: Which part of the game?
       options:
-        - Passenger behaviour / AI
-        - Cabin crew gameplay
-        - Catering / Galley
-        - Aircraft / Cabin layouts
-        - SimBrief integration
-        - FSUIPC integration
-        - GSX integration
-        - Multiplayer
-        - Mobile version
-        - UI / User experience
-        - Maps / Flight information
-        - Performance / Optimization
+        - Cabin gameplay
+        - Passengers and crew
+        - Outside world and flight
+        - Menus and interface
+        - Flight setup and SimBrief
+        - Simulator link (FSUIPC / GSX)
+        - Online crew (multiplayer)
+        - Phone edition
         - Other
     validations:
       required: true
-
   - type: textarea
-    id: screenshots
+    id: problem
     attributes:
-      label: Screenshots / References
-      description: |
-        Attach images, videos or examples if they help explain your idea.
-
+      label: What are you trying to do?
+      description: The situation or problem behind the idea.
+    validations:
+      required: true
   - type: textarea
-    id: additional
+    id: idea
     attributes:
-      label: Additional information
-      description: Any other ideas or details?
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: alt
+    attributes:
+      label: Anything you do today instead?
+      description: Optional. Workarounds, or how other games or tools do it.

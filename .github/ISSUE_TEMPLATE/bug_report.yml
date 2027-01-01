@@ -1,99 +1,67 @@
-name: 🐛 Bug Report
-description: Report a bug or problem with CabinCrew Sim.
-title: "[BUG] "
-labels: ["bug", "needs-triage"]
+name: Bug report
+description: Something is broken, looks wrong or behaves unexpectedly
+labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve CabinCrew Sim!
-        Please provide as much detail as possible.
-
-  - type: textarea
-    id: description
-    attributes:
-      label: Describe the bug
-      description: A clear description of what happened.
-      placeholder: What went wrong?
-    validations:
-      required: true
-
-  - type: textarea
-    id: reproduce
-    attributes:
-      label: Steps to reproduce
-      description: How can we reproduce this bug?
-      placeholder: |
-        1. Start CabinCrew Sim
-        2. Load a flight
-        3. Start boarding
-        4. See the error
-    validations:
-      required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected behaviour
-      description: What should have happened?
-    validations:
-      required: true
-
-  - type: dropdown
+        Thanks for helping. Please check the [changelog](../blob/main/CHANGELOG.md) first: the bug may already be fixed in a newer release.
+  - type: input
     id: version
     attributes:
-      label: CabinCrew Sim version
-      options:
-        - 0.3.0.2.0.101 BETA
-        - Other / Older version
+      label: Game version
+      description: Shown at the bottom of the main menu, or in Settings -> App info.
+      placeholder: "0.4.0.0"
     validations:
       required: true
-
   - type: dropdown
-    id: simulator
+    id: edition
     attributes:
-      label: Simulator
+      label: Edition
+      options: [PC app (Windows), PC in the browser, Phone]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
       options:
-        - Microsoft Flight Simulator 2020
-        - Microsoft Flight Simulator 2024
-        - Demo Mode (No simulator)
+        - Cabin (passengers, crew, tray, galley)
+        - Outside world (gate, taxi, runway, flight)
+        - 3D rendering or performance
+        - Flight setup, SimBrief or saved flights
+        - Menus, settings or how to play
+        - Simulator link (FSUIPC / GSX)
+        - Online crew (multiplayer)
         - Other
-
-  - type: dropdown
-    id: aircraft
-    attributes:
-      label: Aircraft
-      description: Which aircraft were you using?
-      options:
-        - Airbus A320
-        - Boeing 737
-        - Boeing 747
-        - Boeing 777
-        - Boeing 787
-        - Airbus A350
-        - Other / Not applicable
-
-  - type: dropdown
-    id: connection
-    attributes:
-      label: Simulator connection
-      options:
-        - FSUIPC 7
-        - GSX
-        - Both
-        - Not connected / Demo Mode
-        - Other
-
+    validations:
+      required: true
   - type: textarea
-    id: screenshots
+    id: what
     attributes:
-      label: Screenshots / Logs
-      description: |
-        Attach screenshots, videos or log files if possible.
-        They can help identify the problem much faster.
-
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
   - type: textarea
-    id: additional
+    id: steps
     attributes:
-      label: Additional information
-      description: Anything else we should know?
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a demo flight
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Only what applies. For graphics problems add your GPU and the Settings -> Graphics -> 3D quality you use.
+      placeholder: |
+        Windows 11, RTX 3060, MSFS 2020, FSUIPC 7.x, GSX (Pro / free / none)
+        Mode: sim link / demo mode
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Drag images in here. If the game shows an error, paste it.
