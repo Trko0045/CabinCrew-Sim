@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'unsafe-inline' https://*.hcaptcha.com; img-src 'self' data: https://*.hcaptcha.com; frame-src https://*.hcaptcha.com; connect-src 'self' https://muwkxxrxgbvgfbmfzoch.supabase.co https://raw.githubusercontent.com https://www.simbrief.com https://*.hcaptcha.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CabinCrew Sim · Airlines</title>
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#0b1018;color:#e8eef7;font:14px system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:#6aa2ff}header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #1d2a3b;background:#101a28;flex-wrap:wrap}
+header b{letter-spacing:.12em}header small{color:#7fb0ff;margin-left:4px;letter-spacing:.2em}.sp{flex:1}
+main{max-width:1000px;margin:0 auto;padding:16px}
+button,select,input,textarea{font:inherit;color:#e8eef7;background:#1b2636;border:1px solid #2d3e55;border-radius:8px;padding:7px 11px;max-width:100%}
+input[type=color]{padding:2px;height:34px;width:56px}input[type=range]{padding:0}
+button{cursor:pointer}button.pri{background:#2f6bff;border-color:#2f6bff;color:#fff}button.ghost{background:none}button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tabs button.on{background:#2f6bff;border-color:#2f6bff}
+.card{background:#101a28;border:1px solid #1d2a3b;border-radius:12px;padding:14px;margin:0 0 12px}
+.mut{color:#8fa0b6;font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #232c39;flex-wrap:wrap}.li:last-child{border-bottom:0}
+.grow{flex:1;min-width:180px}.stat{padding:10px 12px;border:1px solid #2d3e55;border-radius:10px}.stat b{display:block;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}.form label{font-size:11px;display:block}.form input,.form select{width:100%;display:block;margin-top:2px}
+.pill{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#1b2636;border:1px solid #2d3e55;color:#9cc2ff}
+.ok{color:#4cd07d}.warn{color:#e6c34a}.bad{color:#e0626b}.dim{color:#8fa0b6}
+img.logo{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#0f1722}
+.msg{min-height:18px;margin:6px 0;font-size:13px}
+@media(max-width:640px){main{padding:10px}.li{gap:6px}.grow{min-width:0;flex-basis:100%}}
+</style></head><body>
+<header><b>CABINCREW<small>AIRLINES</small></b><a href="../">Home</a><a href="../map/">Live map</a><a href="../market/">Marketplace</a><a href="../play/">Play</a><span class="sp"></span><span id="who" class="mut"></span><button id="login" class="pri">Sign in with Discord</button><button id="logout" class="ghost" hidden>Sign out</button></header>
+<main><div id="app"></div></main>
+<script>
+"use strict";
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.132',HERE=location.origin+location.pathname;
+var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,HEX=/^#[0-9a-fA-F]{6}$/,LOGO=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+var RANKS=['Newbie','Trainee','Student','Amateur','Private','Cabin Crew','Senior Crew','1st Officer','Senior Officer','Purser','Captain','Flight Captain','Senior Captain','Com Captain','Maverick','Doolittle','Wien','Lindbergh','Crossfield'];
+var ROLE={owner:'Owner',manager:'Manager',pilot:'Pilot'},POST={chief_pilot:'Chief pilot',dispatcher:'Dispatcher',ops:'Operations',hr:'HR'},DAYS=['M','T','W','T','F','S','S'];
+var FLST=[['active','Active'],['maint','In maintenance'],['stored','Stored']],CURS=['EUR','USD','GBP','DKK','SEK','NOK','PLN','CHF','JPY','AUD','CAD'];
+var TYPES=['A20N','A21N','A319','A320','A321','A332','A333','A359','A388','B37M','B38M','B733','B738','B739','B744','B748','B752','B763','B772','B77W','B788','B789','BCS3','AT76','DH8D','E190','CRJ9','C172'];
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x,css){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(css)e.style.cssText=css;return e}
+function txt(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f<>&"'`\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)}
+function cl(v,n){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,n)}
+function btn(label,fn,cls){var b=el('button',cls||'',label);b.onclick=fn;return b}
+function hhmm(s){return s&&/^\d{4}$/.test(s)?s.slice(0,2)+':'+s.slice(2)+'Z':''}
+/* ---- session (this tab only) ---- */
+var SS={t:null,r:null,exp:0,uid:''};
+function jwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){return null}}
+function setTok(t,r){var p=jwt(t);if(!p||!p.exp||!UUID.test(String(p.sub||'')))return false;SS.t=t;SS.r=r||SS.r;SS.exp=p.exp*1000;SS.uid=p.sub;try{sessionStorage.setItem('ccm',JSON.stringify({t:SS.t,r:SS.r}))}catch(e){}return true}
+function fromHash(){var h=location.hash.replace(/^#/,'');if(h.indexOf('access_token=')<0)return;var q={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))});history.replaceState(null,'',HERE);if(q.access_token)setTok(q.access_token,q.refresh_token)}
+function fromStore(){try{var o=JSON.parse(sessionStorage.getItem('ccm')||'null');if(o&&o.t)setTok(o.t,o.r)}catch(e){}}
+async function fresh(){if(!SS.t)return false;if(Date.now()<SS.exp-60000)return true;if(!SS.r)return false;
+  try{var r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.r}),credentials:'omit'});if(!r.ok)throw 0;var j=await r.json();return setTok(j.access_token,j.refresh_token)}catch(e){out();return false}}
+function out(){SS={t:null,r:null,exp:0,uid:''};ME=null;MINE=[];try{sessionStorage.removeItem('ccm')}catch(e){}boot()}
+async function api(path,opt,authed){opt=opt||{};var h={apikey:KEY,'x-cc-build':CCB,'Content-Type':'application/json'};if(authed){if(!(await fresh()))throw new Error('login');h.Authorization='Bearer '+SS.t}
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);
+  try{var r=await fetch(URL_+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body,signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw new Error('HTTP '+r.status);var len=+r.headers.get('content-length')||0;if(len>4e6)throw new Error('big');return await r.json()}finally{clearTimeout(tm)}}
+function rpc(fn,a){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(a||{})},true)}
+/* the airline functions take the player's id; on the website the Discord sign-in is the proof, so no secret is sent */
+function rpcA(fn,a){return rpc(fn,Object.assign({p_uid:ME.uid,p_secret:''},a||{}))}
+function why(e){return e&&e.message==='login'?'Please sign in again.':'That did not work. Check your connection and try again.'}
+/* hCaptcha: true = passed (or not set up), false = cancelled / failed. The server only accepts the action when it holds the pass this creates. */
+async function ccCaptcha(sb,key,jwt,cfgUrl){
+  var site='';try{var r0=await fetch(cfgUrl,{cache:'no-store',credentials:'omit'});if(r0.ok){var j0=await r0.json();site=String(j0&&j0.sitekey||'')}}catch(e){}
+  if(!/^[0-9a-f-]{36}$/i.test(site))return true;
+  if(!window.hcaptcha){await new Promise(function(ok,no){var s=document.createElement('script');s.src='https://js.hcaptcha.com/1/api.js?render=explicit';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(function(){})}
+  if(!window.hcaptcha)return false;
+  return new Promise(function(done){
+    var o=document.createElement('div');o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center';
+    var b=document.createElement('div');b.style.cssText='background:#101a28;border:1px solid #2d3e55;border-radius:12px;padding:16px;max-width:92vw;text-align:center;color:#e8eef7;font:14px system-ui,sans-serif';
+    var t=document.createElement('div');t.textContent='Quick check: are you a person?';t.style.marginBottom='10px';
+    var w=document.createElement('div');w.style.minHeight='78px';
+    var m=document.createElement('div');m.style.cssText='margin-top:8px;font-size:12px;color:#8fa0b6';
+    var c=document.createElement('button');c.textContent='Cancel';c.style.marginTop='10px';
+    b.appendChild(t);b.appendChild(w);b.appendChild(m);b.appendChild(c);o.appendChild(b);document.body.appendChild(o);
+    var fin=function(v){try{o.remove()}catch(e){}done(v)};
+    c.onclick=function(){fin(false)};
+    try{window.hcaptcha.render(w,{sitekey:site,theme:'dark',
+      callback:async function(tok){m.textContent='Checking…';
+        try{var r=await fetch(sb+'/functions/v1/captcha-verify',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+jwt},body:JSON.stringify({token:tok}),credentials:'omit',referrerPolicy:'no-referrer'});var j=await r.json().catch(function(){return{}});fin(r.ok&&j.ok===true)}catch(e){fin(false)}},
+      'error-callback':function(){m.textContent='The check could not load. Try again.'}})}catch(e){fin(false)}})}
+async function human(){if(!(await fresh()))return false;return ccCaptcha(URL_,KEY,SS.t,'../captcha.json')}
+/* ---- airports (for distance and flight time hints) ---- */
+var APT=null,APTP=null;
+function airports(){if(APTP)return APTP;APTP=(async function(){APT={};try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},8000);
+  var r=await fetch('https://raw.githubusercontent.com/vatsimnetwork/vatspy-data-project/master/VATSpy.dat',{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});clearTimeout(tm);if(!r.ok)return APT;
+  var on=false;(await r.text()).split('\n').forEach(function(l){if(l[0]==='['){on=l.indexOf('[Airports]')===0;return}if(!on||l[0]===';')return;var p=l.split('|'),la=+p[2],lo=+p[3];if(/^[A-Z0-9]{3,4}$/.test(p[0])&&isFinite(la)&&isFinite(lo))APT[p[0]]=[la,lo]})}catch(e){}return APT})();return APTP}
+function hint(o,d){var A=APT&&APT[o],B=APT&&APT[d];if(!A||!B)return '';var R=Math.PI/180,dl=(B[1]-A[1])*R,a1=A[0]*R,a2=B[0]*R;
+  var h=Math.sin((a2-a1)/2)*Math.sin((a2-a1)/2)+Math.cos(a1)*Math.cos(a2)*Math.sin(dl/2)*Math.sin(dl/2),nm=Math.round(2*Math.asin(Math.min(1,Math.sqrt(h)))*3440.065);
+  var m=Math.round(nm/440*60+25);return nm.toLocaleString()+' nm · about '+Math.floor(m/60)+'h '+('0'+m%60).slice(-2)+'m'}
+function sbUrl(a,o){var q=new URLSearchParams(),al=String(a&&a.code||'').toUpperCase(),no=cl(o.no,8);if(/^[A-Z]{3}$/.test(al))q.set('airline',al);
+  if(no){var n=no;if(al&&n.indexOf(al)===0)n=n.slice(al.length);else n=n.replace(/^[A-Z]{2,3}(?=\d)/,'');if(n)q.set('fltnum',n.slice(0,5));q.set('static_id',('CC'+no).slice(0,20))}
+  if(/^[A-Z0-9]{4}$/.test(o.orig||''))q.set('orig',o.orig);if(/^[A-Z0-9]{4}$/.test(o.dest||''))q.set('dest',o.dest);if(/^[A-Z0-9]{3,4}$/.test(o.type||''))q.set('type',o.type);if(/^[A-Z0-9-]{2,10}$/.test(o.reg||''))q.set('reg',o.reg);
+  return 'https://dispatch.simbrief.com/options/custom?'+q.toString()}
+function sbBtn(a,o){return btn('Plan in SimBrief',function(){window.open(sbUrl(a,o),'_blank','noopener')})}
+/* ---- state ---- */
+var ME=null,MINE=[],V={sec:'ov',id:'',edit:null,jf:'open',q:''};
+function cur(){for(var i=0;i<MINE.length;i++)if(MINE[i].id===V.id)return MINE[i];return null}
+function has(a,w){return !!a&&Array.isArray(a.perms)&&a.perms.indexOf(w)>=0}
+function field(g,F,k,lab,mk){var w=el('label',null,lab),i=mk();F[k]=i;w.appendChild(i);g.appendChild(w);return i}
+function inp(g,F,k,lab,val,max,type,ph){return field(g,F,k,lab,function(){var i=el('input');if(max)i.maxLength=max;if(type)i.type=type;i.placeholder=ph||'';i.value=val==null?'':val;return i})}
+function sel(g,F,k,lab,opts,val){return field(g,F,k,lab,function(){var s=el('select');opts.forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];if(String(o[0])===String(val))op.selected=true;s.appendChild(op)});return s})}
+function logoEl(a,n){var i=el('img','logo');i.alt='';if(n){i.style.width=i.style.height=n+'px'}if(a&&LOGO.test(String(a.logo||'')))i.src=a.logo;else{i.style.background=HEX.test(String(a&&a.color))?a.color:'#4f8cff';i.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='}return i}
+/* ================= boot / sign-in ================= */
+async function boot(){var app=$('app');app.textContent='';$('who').textContent='';$('login').hidden=!!SS.t;$('logout').hidden=!SS.t;
+  if(!SS.t){drawOut(app);return}
+  app.appendChild(el('div','mut','Loading…'));
+  try{var m=await rpc('web_me',{});m=Array.isArray(m)?m[0]:m;if(!m||!m.uid){app.textContent='';drawStart(app);return}
+    ME={uid:String(m.uid),name:txt(m.name,16)};$('who').textContent='Signed in as '+ME.name;
+    var hs=false;try{hs=(await rpcA('sb_has',{}))===true}catch(e){hs=true}   // an older database without this check never blocks
+    if(!hs){app.textContent='';drawSb(app);return}
+    MINE=(await rpcA('my_airlines',{}))||[];if(!cur())V.id=(MINE[0]||{}).id||'';
+    var a=cur();if(a){a.perms=(await rpcA('air_perms',{p_id:a.id}))||[]}else V.sec='find';
+    app.textContent='';await draw(app)}catch(e){app.textContent='';app.appendChild(el('div','card',why(e)))}}
+function drawOut(app){var c=el('div','card');c.appendChild(el('h2',null,'Run your airline from anywhere',"margin:0 0 6px"));
+  c.appendChild(el('p','mut','Create an airline, post flights, manage crew, fleet and routes from your phone or browser. Sign in with Discord, the same account you use in the game. Pilots pick jobs here and fly them in the simulator.'));app.appendChild(c);
+  var f=el('div','card');f.appendChild(el('b',null,'Airlines on the network'));var box=el('div');f.appendChild(box);app.appendChild(f);publicList(box,false)}
+function drawStart(app){var c=el('div','card');c.appendChild(el('h2',null,'One step before you start',"margin:0 0 6px"));
+  c.appendChild(el('p','mut','You are signed in, but you do not have a CabinCrew profile yet (the game makes one the first time you sign in there). You can make it here. If you play the game later, sign in there with the same Discord account and it joins this profile.'));
+  var m=el('div','msg');c.appendChild(btn('Create my profile',async function(){this.disabled=true;m.textContent='One moment…';
+    if(!(await human())){m.textContent='The check was not completed. Try again.';this.disabled=false;return}
+    try{var r=await rpc('web_start',{});r=Array.isArray(r)?r[0]:r;if(r&&r.uid)boot();else{m.textContent='Could not create the profile. Try again in a moment.';this.disabled=false}}catch(e){m.textContent=why(e);this.disabled=false}},'pri'));c.appendChild(m);app.appendChild(c)}
+/* ================= SimBrief first ================= */
+function sbId(x){x=String(x==null?'':x).trim();return /^[A-Za-z0-9_. -]{1,40}$/.test(x)?x:''}
+function sbUrl(u){return 'https://www.simbrief.com/api/xml.fetcher.php?'+(/^\d+$/.test(u)?'userid='+u:'username='+encodeURIComponent(u))+'&json=1'}
+async function sbCheck(u){u=sbId(u);if(!u)return{ok:false,msg:'Enter your SimBrief username or Pilot ID (letters, digits, dot, dash, underscore).'};
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},9000);
+  try{var r=await fetch(sbUrl(u),{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});var tx=(await r.text()).slice(0,4000);
+    if(/Unknown UserID/i.test(tx))return{ok:false,msg:'SimBrief does not know that username or Pilot ID.'};return{ok:true,user:u}}
+  catch(e){return{ok:false,msg:'Could not reach SimBrief to check it. Try again in a moment.'}}finally{clearTimeout(t)}}
+function drawSb(app){var c=el('div','card');c.appendChild(el('h2',null,'A SimBrief account comes first',"margin:0 0 6px"));
+  c.appendChild(el('p','mut','Airlines use SimBrief for their jobs and routes, so everyone in a crew needs a free SimBrief account. Enter your SimBrief username or Pilot ID (SimBrief → Account Settings).'));
+  var i=el('input');i.maxLength=40;i.placeholder='SimBrief username or Pilot ID';i.style.maxWidth='280px';var m=el('div','msg'),row=el('div','row');
+  row.appendChild(i);row.appendChild(btn('Check and save',async function(){m.textContent='Checking with SimBrief…';var r=await sbCheck(i.value);if(!r.ok){m.textContent=r.msg;return}
+    try{if(!(await rpcA('sb_set',{p_user:r.user}))){m.textContent='The database did not accept that.';return}boot()}catch(e){m.textContent=why(e)}},'pri'));
+  var mk=el('a',null,'Create a SimBrief account');mk.href='https://www.simbrief.com/';mk.target='_blank';mk.rel='noopener';mk.style.alignSelf='center';row.appendChild(mk);c.appendChild(row);c.appendChild(m);app.appendChild(c)}
+var SBU=null;
+async function sbFill(F,msg){try{if(SBU==null){SBU=sbId(await rpcA('sb_get',{}))}}catch(e){SBU=''}
+  if(!SBU){msg.textContent='Your SimBrief name is not saved yet.';return}
+  msg.textContent='Asking SimBrief…';
+  try{var r=await fetch(sbUrl(SBU),{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw 0;var o=await r.json(),g=function(p){var v=p.split('.').reduce(function(a,k){return a&&typeof a==='object'?a[k]:undefined},o);return v==null||typeof v==='object'?'':String(v)};
+    var f=cl(g('origin.icao_code'),4),t=cl(g('destination.icao_code'),4);if(!f||!t){msg.textContent='SimBrief has no readable plan yet. Plan a flight there first, or type it in yourself.';return}
+    var no=cl(g('general.icao_airline')+g('general.flight_number'),8);if(no&&F.no)F.no.value=no;F.orig.value=f;F.dest.value=t;var ty=cl(g('aircraft.icaocode'),6);if(ty&&F.type)F.type.value=ty;
+    var reg=cl(g('aircraft.reg'),10);if(reg&&F.reg){for(var i=0;i<F.reg.options.length;i++)if(F.reg.options[i].value===reg)F.reg.value=reg}
+    msg.textContent='Filled from your SimBrief plan '+f+' → '+t+'. You can still change anything.'}
+  catch(e){msg.textContent='SimBrief could not be reached, or has no plan. Type the flight in yourself.'}}
+function sbFillBtn(g,F,msg){var w=el('div','row',null,'grid-column:1/-1;align-items:center');w.appendChild(btn('Fill from my latest SimBrief plan',function(){sbFill(F,msg)},'pri'));w.appendChild(el('span','mut','or fill it in yourself below',"font-size:11px"));g.insertBefore(w,g.firstChild)}
+/* ================= shell ================= */
+var TABS=[['ov','Overview'],['jobs','Jobs'],['crew','Crew'],['fleet','Fleet'],['routes','Routes'],['rules','Rules'],['find','Airlines']];
+async function draw(app){
+  var a=cur(),hd=el('div','row',null,'margin-bottom:10px');
+  if(MINE.length){var s=el('select');MINE.forEach(function(x){var o=el('option',null,x.name+' ('+x.code+')');o.value=x.id;if(x.id===V.id)o.selected=true;s.appendChild(o)});s.onchange=function(){V.id=s.value;V.edit=null;V.sec=V.sec==='find'?'ov':V.sec;boot()};hd.appendChild(s)}
+  hd.appendChild(btn('+ New airline',function(){V.sec='new';V.edit=null;go()},'pri'));app.appendChild(hd);
+  var bar=el('div','tabs');TABS.forEach(function(t){if(!a&&t[0]!=='find')return;bar.appendChild(btn(t[1],function(){V.sec=t[0];V.edit=null;go()},V.sec===t[0]?'on':''))});app.appendChild(bar);
+  var box=el('div');app.appendChild(box);var st=el('div','msg');app.appendChild(st);
+  try{if(V.sec==='new')formAirline(box,st,null);else if(!a&&V.sec!=='find'){V.sec='find';await tabFind(box,st,null)}
+    else if(V.sec==='ov')await tabOv(box,st,a);else if(V.sec==='jobs')await tabJobs(box,st,a);else if(V.sec==='crew')await tabCrew(box,st,a);
+    else if(V.sec==='fleet')await tabFleet(box,st,a);else if(V.sec==='routes')await tabRoutes(box,st,a);else if(V.sec==='rules')await tabRules(box,st,a);else await tabFind(box,st,a)}
+  catch(e){st.textContent=why(e)}}
+async function go(){var app=$('app');app.textContent='';await draw(app)}
+async function reload(){await boot()}
+/* ================= overview ================= */
+async function tabOv(box,st,a){
+  var hd=el('div','row',null,'gap:14px;margin-bottom:6px');hd.appendChild(logoEl(a));var t=el('div','grow');t.appendChild(el('b',null,a.name+' ('+a.code+')',"font-size:18px"));
+  t.appendChild(el('div','mut',(a.kind==='real'?'Real-world airline':'Fantasy airline')+(a.description?' · '+a.description:'')));
+  var me=null,res=await Promise.all([rpcA('air_members',{p_id:a.id}),rpcA('air_fleet_list',{p_id:a.id}),rpcA('air_route_list',{p_id:a.id}),rpcA('air_job_list',{p_id:a.id}),api('airline_board?select=trips,revenue,pilots&id=eq.'+encodeURIComponent(a.id))]);
+  var mem=res[0]||[],fl=res[1]||[],rt=res[2]||[],jb=res[3]||[],b=(Array.isArray(res[4])&&res[4][0])||{trips:0,revenue:0};
+  mem.forEach(function(m){if(m.uid===ME.uid)me=m});
+  t.appendChild(el('span','pill',(ROLE[a.role]||a.role)+(me&&me.post?' · '+POST[me.post]:''),'margin-top:6px;display:inline-block'));hd.appendChild(t);box.appendChild(hd);
+  var g=el('div','stats');[['Crew',mem.length],['Aircraft',fl.length],['Routes',rt.length],['Open jobs',jb.filter(function(j){return j.status==='open'}).length],['Trips',b.trips|0],['Revenue','€'+Number(b.revenue||0).toLocaleString()]].forEach(function(x){var c=el('div','stat');c.appendChild(el('b',null,String(x[1])));c.appendChild(el('span','mut',x[0]));g.appendChild(c)});box.appendChild(g);
+  var act=el('div','row');
+  if(a.role==='owner'){act.appendChild(btn('Edit airline',function(){V.sec='new';V.edit=a;go()}));
+    act.appendChild(btn('Delete airline',async function(){if(!confirm('Delete '+a.name+'? Its trips and revenue are removed from the rankings.'))return;try{await rpcA('airline_delete',{p_id:a.id});V.id='';reload()}catch(e){st.textContent=why(e)}}))}
+  else act.appendChild(btn('Leave airline',async function(){if(!confirm('Leave '+a.name+'?'))return;try{await rpcA('airline_leave',{p_id:a.id});V.id='';reload()}catch(e){st.textContent=why(e)}}));
+  box.appendChild(act);
+  var mine=jb.filter(function(j){return j.pilot_uid===ME.uid&&j.status==='taken'});
+  if(mine.length){var c=el('div','card',null,'margin-top:14px');c.appendChild(el('b',null,'Your jobs in progress'));mine.forEach(function(j){var r=el('div','li');r.appendChild(el('b',null,j.no+'  '+j.orig+' → '+j.dest));r.appendChild(sbBtn(a,j));c.appendChild(r)});box.appendChild(c)}
+  box.appendChild(el('div','mut','To fly for this airline in the game: open Airlines, choose it and press “Fly for this”. Jobs you take here show up there too.',"margin-top:12px"))}
+/* ================= jobs ================= */
+async function tabJobs(box,st,a){
+  var can=has(a,'jobs'),jl=(await rpcA('air_job_list',{p_id:a.id}))||[],mem=[];await airports();
+  if(can){try{mem=(await rpcA('air_members',{p_id:a.id}))||[]}catch(e){}}
+  var top=el('div','row',null,'margin-bottom:8px');[['open','Open'],['mine','My jobs'],['all','All']].forEach(function(x){top.appendChild(btn(x[1],function(){V.jf=x[0];go()},V.jf===x[0]?'pri':''))});
+  if(can)top.appendChild(btn('+ Post a job',function(){V.edit=-1;go()},'pri'));box.appendChild(top);
+  box.appendChild(el('div','mut',can?'Post flights for your pilots. They pick one, plan it in SimBrief and fly it. You can also give a job to a named pilot.':'Pick a job, plan it in SimBrief and fly it for the airline in the simulator.',"margin-bottom:8px"));
+  if(V.edit!=null&&can){var rt=[],fl=[];try{rt=(await rpcA('air_route_list',{p_id:a.id}))||[];fl=(await rpcA('air_fleet_list',{p_id:a.id}))||[]}catch(e){}box.appendChild(formJob(a,jl,V.edit,rt,fl,st))}
+  var sh=jl.filter(function(j){return V.jf==='all'||(V.jf==='open'?j.status==='open':j.pilot_uid===ME.uid)});
+  if(!sh.length&&V.edit==null)box.appendChild(el('div','mut',V.jf==='open'?'No open jobs right now.':V.jf==='mine'?'You have no jobs. Take one from the Open list.':'No jobs yet.'));
+  var card=el('div','card');box.appendChild(card);
+  sh.forEach(function(j){var mine=j.pilot_uid===ME.uid,c=el('div','li',null,'align-items:flex-start'),info=el('div','grow');
+    info.appendChild(el('b',null,j.no+'  '+j.orig+' → '+j.dest,'font-size:15px'));
+    info.appendChild(el('div','mut',[j.type||'Any aircraft',j.reg,j.dep_date||'',hhmm(j.dep),j.pay?'Pay €'+j.pay:'',j.min_rank?'Needs '+RANKS[Math.min(j.min_rank,RANKS.length-1)]:'',hint(j.orig,j.dest)].filter(Boolean).join(' · ')));
+    if(j.note)info.appendChild(el('div','mut',j.note,'font-style:italic'));c.appendChild(info);
+    var col={open:'ok',taken:'warn',done:'dim',cancelled:'bad'}[j.status]||'dim';
+    c.appendChild(el('span',col,({open:'Open',taken:'Taken',done:'Done',cancelled:'Cancelled'})[j.status]+(j.pilot_name&&j.status!=='open'?': '+txt(j.pilot_name,16):''),'font-size:12px;min-width:110px'));
+    var acts=el('div','row'),call=function(fn,extra){return async function(){try{var r=await rpcA(fn,Object.assign({p_id:a.id,p_job:j.id},extra||{}));if(r===false||r==null){st.textContent='That did not work. The job may have changed; try again.';return}go()}catch(e){st.textContent=why(e)}}};
+    if(j.status==='open')acts.appendChild(btn('Take this job',call('air_job_claim'),'pri'));
+    if(j.status==='taken'&&mine){acts.appendChild(sbBtn(a,j));acts.appendChild(btn('Mark done',call('air_job_complete')));acts.appendChild(btn('Give back',call('air_job_release')))}
+    else if(can&&(j.status==='open'||j.status==='taken'))acts.appendChild(sbBtn(a,j));
+    if(can&&(j.status==='open'||j.status==='taken')){
+      var s=el('select');[['','Assign to…']].concat(mem.map(function(m){return [m.uid,txt(m.name,16)||'Crew']})).concat(j.status==='taken'?[['__open','Back to open']]:[]).forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];s.appendChild(op)});
+      s.onchange=function(){if(s.value)call('air_job_assign',{p_target:s.value==='__open'?null:s.value})()};acts.appendChild(s);
+      acts.appendChild(btn('Edit',function(){V.edit=jl.indexOf(j);go()}));acts.appendChild(btn('Cancel job',function(){if(confirm('Cancel job '+j.no+'?'))call('air_job_cancel')()}))}
+    if(can&&(j.status==='done'||j.status==='cancelled'))acts.appendChild(btn('✕',call('air_job_delete'),'ghost'));
+    c.appendChild(acts);card.appendChild(c)})}
+function formJob(a,l,idx,rt,fl,st){
+  var pre=V.pre;V.pre=null;var cur0=idx>=0?l[idx]:(pre?{no:pre.no,orig:pre.orig,dest:pre.dest,type:pre.type||'',reg:'',dep_date:'',dep:pre.dep||'',pay:0,min_rank:0,note:''}:{no:'',orig:'',dest:'',type:'',reg:'',dep_date:'',dep:'',pay:0,min_rank:0,note:''}),f=el('div','card',null,'border-color:#2f6bff55'),F={};
+  f.appendChild(el('b',null,idx>=0?'Edit job '+cur0.no:'New job'));var g=el('div','form');f.appendChild(g);
+  if(idx<0&&rt.length){field(g,F,'rt','Fill from a route',function(){var s=el('select',null,null,'width:100%'),o0=el('option',null,'Choose a route…');o0.value='';s.appendChild(o0);rt.forEach(function(r,k){var o=el('option',null,r.no+'  '+r.orig+' → '+r.dest);o.value=String(k);s.appendChild(o)});
+    s.onchange=function(){var r=rt[+s.value];if(!r)return;F.no.value=r.no;F.orig.value=r.orig;F.dest.value=r.dest;F.type.value=r.type||'';F.dep.value=r.dep?r.dep.slice(0,2)+':'+r.dep.slice(2):''};return s})}
+  inp(g,F,'no','Flight number',cur0.no,8,0,'SK123');inp(g,F,'orig','From (ICAO)',cur0.orig,4,0,'EKCH');inp(g,F,'dest','To (ICAO)',cur0.dest,4,0,'ENGM');inp(g,F,'type','Aircraft type (ICAO)',cur0.type,6,0,'A320');
+  sel(g,F,'reg','Registration',[['','Any']].concat(fl.map(function(x){return [x.reg,x.reg+(x.name?' · '+txt(x.name,24):'')]})),cur0.reg||'');
+  inp(g,F,'dep_date','Date (UTC)',cur0.dep_date,0,'date');inp(g,F,'dep','Departs (UTC)',cur0.dep?cur0.dep.slice(0,2)+':'+cur0.dep.slice(2):'',0,'time');inp(g,F,'pay','Pay (€)',cur0.pay,6,'number','0');
+  sel(g,F,'min_rank','Lowest rank',RANKS.map(function(r,k){return [k,r]}),cur0.min_rank|0);var nt=inp(g,F,'note','Notes for the pilot',cur0.note,120);nt.parentNode.style.gridColumn='1/-1';
+  var bar=el('div','row',null,'margin-top:10px'),msg=el('span','mut');
+  sbFillBtn(g,F,msg);
+  bar.appendChild(btn('Save',async function(){var o={no:cl(F.no.value,8),orig:cl(F.orig.value,4),dest:cl(F.dest.value,4),type:cl(F.type.value,6),reg:F.reg.value,dep_date:F.dep_date.value,dep:F.dep.value.replace(':',''),pay:Math.max(0,Math.min(100000,Math.round(+F.pay.value||0))),min_rank:+F.min_rank.value|0,note:txt(F.note.value,120)};
+    if(idx>=0)o.id=cur0.id;if(!/^[A-Z0-9]{2,8}$/.test(o.no)||!/^[A-Z0-9]{3,4}$/.test(o.orig)||!/^[A-Z0-9]{3,4}$/.test(o.dest)||o.orig===o.dest){msg.textContent='A job needs a flight number and two different airports (ICAO codes).';return}
+    msg.textContent='Saving…';try{if(!(await rpcA('air_job_save',{p_id:a.id,p_item:o}))){msg.textContent='Could not save. There may be 100 jobs already (delete finished ones), or the job was already flown.';return}V.edit=null;go()}catch(e){msg.textContent=why(e)}},'pri'));
+  bar.appendChild(btn('Cancel',function(){V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);return f}
+/* ================= crew ================= */
+async function tabCrew(box,st,a){
+  var l=(await rpcA('air_members',{p_id:a.id}))||[];
+  box.appendChild(el('div','mut','The owner makes managers. Owner and managers give a pilot a position: a dispatcher plans jobs and routes, operations looks after the fleet and routes, HR removes pilots, and the chief pilot assigns jobs and removes pilots. Pilots join from the Airlines tab.',"margin-bottom:8px"));
+  var card=el('div','card');box.appendChild(card);
+  l.forEach(function(m){var r=el('div','li'),isMe=m.uid===ME.uid;r.appendChild(el('b','grow',txt(m.name,16)||'Crew'));
+    r.appendChild(el('span','pill',(ROLE[m.role]||m.role)+(m.post?' · '+POST[m.post]:'')));r.appendChild(el('span','mut','Joined '+String(m.joined_at||'').slice(0,10)));
+    if(!isMe&&m.role==='pilot'&&has(a,'staff')){var s=el('select');[['','No position']].concat(Object.keys(POST).map(function(k){return [k,POST[k]]})).forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];if((m.post||'')===o[0])op.selected=true;s.appendChild(op)});
+      s.onchange=async function(){try{await rpcA('air_set_position',{p_id:a.id,p_target:m.uid,p_pos:s.value||null});go()}catch(e){st.textContent=why(e)}};r.appendChild(s)}
+    if(!isMe&&m.role!=='owner'){
+      if(a.role==='owner')r.appendChild(btn(m.role==='manager'?'Make pilot':'Make manager',async function(){try{await rpcA('air_set_role',{p_id:a.id,p_target:m.uid,p_role:m.role==='manager'?'pilot':'manager'});go()}catch(e){st.textContent=why(e)}}));
+      if(a.role==='owner'||(has(a,'crew')&&m.role==='pilot'))r.appendChild(btn('Remove',async function(){if(!confirm('Remove '+(txt(m.name,16)||'this crew member')+' from '+a.name+'?'))return;try{await rpcA('air_kick',{p_id:a.id,p_target:m.uid});go()}catch(e){st.textContent=why(e)}},'ghost'))}
+    card.appendChild(r)});
+  if(!l.length)card.appendChild(el('div','mut','No crew yet.'))}
+/* ================= fleet ================= */
+var FLN=['oew','mzfw','mtow','mlw','fuel','pax'];
+async function tabFleet(box,st,a){
+  var can=has(a,'fleet'),l=(await rpcA('air_fleet_list',{p_id:a.id}))||[],top=el('div','row',null,'margin-bottom:8px');
+  if(can)top.appendChild(btn('+ Add aircraft',function(){V.edit=-1;go()},'pri'));
+  top.appendChild(btn('Export fleet',function(){var u=URL.createObjectURL(new Blob([JSON.stringify({format:'cabincrew-fleet',version:1,aircraft:l},null,1)],{type:'application/json'})),x=el('a');x.href=u;x.download='cabincrew-fleet-'+a.name.replace(/[^A-Za-z0-9]+/g,'-')+'.json';document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}));
+  box.appendChild(top);
+  if(V.edit!=null&&can)box.appendChild(formFleet(a,l,V.edit));
+  if(!l.length&&V.edit==null)box.appendChild(el('div','mut',can?'No aircraft yet. Add the first one.':'No aircraft yet.'));
+  var card=el('div','card');box.appendChild(card);
+  l.forEach(function(x,i){var r=el('div','li');r.appendChild(el('b',null,x.reg,'min-width:90px'));
+    r.appendChild(el('span','mut',[x.type,txt(x.name,40),txt(x.plan,80),x.base?'base '+x.base:'',x.mtow?'MTOW '+x.mtow+' '+x.unit:'',x.pax?x.pax+' seats':''].filter(Boolean).join(' · '),'flex:1;min-width:180px'));
+    r.appendChild(el('span',x.status==='active'?'ok':x.status==='maint'?'warn':'dim',(FLST.filter(function(q){return q[0]===x.status})[0]||[0,x.status])[1]));
+    r.appendChild(sbBtn(a,{reg:x.reg,type:x.type}));
+    if(can){r.appendChild(btn('Edit',function(){V.edit=i;go()}));r.appendChild(btn('✕',async function(){if(!confirm('Remove '+x.reg+' from the fleet?'))return;try{await rpcA('air_fleet_delete',{p_id:a.id,p_reg:x.reg});go()}catch(e){st.textContent=why(e)}},'ghost'))}
+    card.appendChild(r)})}
+function formFleet(a,l,idx){
+  var c0=idx>=0?l[idx]:{reg:'',type:'',name:'',plan:'',base:'',status:'active',unit:'kgs',note:''},f=el('div','card',null,'border-color:#2f6bff55'),F={};f.appendChild(el('b',null,idx>=0?'Edit '+c0.reg:'New aircraft'));
+  var g=el('div','form');f.appendChild(g);inp(g,F,'reg','Registration',c0.reg,10,0,'OY-ABC');
+  field(g,F,'type','Aircraft type (ICAO)',function(){var i=el('input');i.maxLength=6;i.setAttribute('list','tl');i.value=c0.type||'';i.placeholder='A320';return i});
+  inp(g,F,'name','Name',c0.name,40);inp(g,F,'plan','Seat plan',c0.plan,80);inp(g,F,'base','Base (ICAO)',c0.base,4,0,'EKCH');sel(g,F,'status','Status',FLST,c0.status);sel(g,F,'unit','Weight unit',[['kgs','kg'],['lbs','lb']],c0.unit);
+  [['oew','Empty weight'],['mzfw','Max zero fuel'],['mtow','Max takeoff'],['mlw','Max landing'],['fuel','Fuel capacity'],['pax','Seats']].forEach(function(k){inp(g,F,k[0],k[1],c0[k[0]],6,'number')});
+  var nt=inp(g,F,'note','Notes',c0.note,200);nt.parentNode.style.gridColumn='1/-1';
+  var dl=el('datalist');dl.id='tl';TYPES.forEach(function(t){var o=el('option');o.value=t;dl.appendChild(o)});f.appendChild(dl);
+  var bar=el('div','row',null,'margin-top:10px'),msg=el('span','mut');
+  bar.appendChild(btn('Save',async function(){var o={reg:String(F.reg.value).toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,10),type:cl(F.type.value,6),name:txt(F.name.value,40),plan:txt(F.plan.value,80),base:cl(F.base.value,4),status:F.status.value,unit:F.unit.value,note:txt(F.note.value,200)};
+    FLN.forEach(function(k){var v=Math.round(+F[k].value||0);if(v>0)o[k]=Math.min(k==='pax'?900:999999,v)});
+    if(!/^[A-Z0-9-]{2,10}$/.test(o.reg)||!/^[A-Z0-9]{2,6}$/.test(o.type)){msg.textContent='An aircraft needs a registration and a type (for example A320).';return}
+    if(l.some(function(x,j){return x.reg===o.reg&&j!==idx})){msg.textContent='That registration is already in the fleet.';return}
+    msg.textContent='Saving…';try{if(!(await rpcA('air_fleet_save',{p_id:a.id,p_item:o}))){msg.textContent='Could not save. The fleet may be full (100 aircraft) or the values are not valid.';return}
+      if(idx>=0&&c0.reg!==o.reg)await rpcA('air_fleet_delete',{p_id:a.id,p_reg:c0.reg});V.edit=null;go()}catch(e){msg.textContent=why(e)}},'pri'));
+  bar.appendChild(btn('Cancel',function(){V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);return f}
+/* ================= routes ================= */
+async function tabRoutes(box,st,a){
+  var can=has(a,'routes'),l=(await rpcA('air_route_list',{p_id:a.id}))||[];await airports();
+  var top=el('div','row',null,'margin-bottom:8px');if(can)top.appendChild(btn('+ Add route',function(){V.edit=-1;go()},'pri'));top.appendChild(el('span','mut','Times are UTC. The letters show the days a route flies. Distance and time are estimates.'));box.appendChild(top);
+  if(V.edit!=null&&can)box.appendChild(formRoute(a,l,V.edit));
+  if(!l.length&&V.edit==null)box.appendChild(el('div','mut',can?'No routes yet. Add the first one.':'No routes yet.'));
+  var card=el('div','card');box.appendChild(card);
+  l.forEach(function(x,i){var r=el('div','li');r.appendChild(el('b',null,x.no,'min-width:80px'));r.appendChild(el('span',null,x.orig+' → '+x.dest,'min-width:110px'));
+    r.appendChild(el('span','mut',[x.type,hhmm(x.dep),txt(x.note,80),hint(x.orig,x.dest)].filter(Boolean).join(' · '),'flex:1;min-width:160px'));
+    var dy=el('span',null,null,'font-size:11px;letter-spacing:.14em');DAYS.forEach(function(d,k){dy.appendChild(el('span',null,d,'color:'+((x.days>>k)&1?'#e8eef7':'#3d4a5c')))});r.appendChild(dy);
+    r.appendChild(sbBtn(a,x));
+    if(can){r.appendChild(btn('Make job',function(){V.sec='jobs';V.edit=-1;V.pre=x;go()}));r.appendChild(btn('Edit',function(){V.edit=i;go()}));r.appendChild(btn('✕',async function(){if(!confirm('Remove route '+x.no+'?'))return;try{await rpcA('air_route_delete',{p_id:a.id,p_no:x.no});go()}catch(e){st.textContent=why(e)}},'ghost'))}
+    card.appendChild(r)})}
+function formRoute(a,l,idx){
+  var c0=idx>=0?l[idx]:{no:'',orig:'',dest:'',type:'',dep:'',days:127,note:''},f=el('div','card',null,'border-color:#2f6bff55'),F={};f.appendChild(el('b',null,idx>=0?'Edit route '+c0.no:'New route'));
+  var g=el('div','form');f.appendChild(g);inp(g,F,'no','Flight number',c0.no,8,0,'SK123');inp(g,F,'orig','From (ICAO)',c0.orig,4,0,'EKCH');inp(g,F,'dest','To (ICAO)',c0.dest,4,0,'ENGM');inp(g,F,'type','Aircraft type (ICAO)',c0.type,6,0,'A320');
+  inp(g,F,'dep','Departs (UTC)',c0.dep?c0.dep.slice(0,2)+':'+c0.dep.slice(2):'',0,'time');var nt=inp(g,F,'note','Notes',c0.note,80);nt.parentNode.style.gridColumn='1/-1';
+  var dw=el('div','row',null,'margin-top:8px;font-size:12px'),cb=[];dw.appendChild(el('span','mut','Days'));DAYS.forEach(function(d,k){var l2=el('label',null,null,'display:flex;gap:3px;align-items:center'),c=el('input');c.type='checkbox';c.style.width='auto';c.checked=!!((c0.days>>k)&1);cb.push(c);l2.appendChild(c);l2.appendChild(document.createTextNode(d));dw.appendChild(l2)});f.appendChild(dw);
+  var bar=el('div','row',null,'margin-top:10px'),msg=el('span','mut');
+  sbFillBtn(g,F,msg);
+  bar.appendChild(btn('Save',async function(){var o={no:cl(F.no.value,8),orig:cl(F.orig.value,4),dest:cl(F.dest.value,4),type:cl(F.type.value,6),dep:F.dep.value.replace(':',''),note:txt(F.note.value,80),days:cb.reduce(function(s,c,k){return s|(c.checked?1<<k:0)},0)};
+    if(!/^[A-Z0-9]{2,8}$/.test(o.no)||!/^[A-Z0-9]{3,4}$/.test(o.orig)||!/^[A-Z0-9]{3,4}$/.test(o.dest)||o.orig===o.dest){msg.textContent='A route needs a flight number and two different airports (ICAO codes).';return}
+    if(l.some(function(x,j){return x.no===o.no&&j!==idx})){msg.textContent='That flight number is already in the network.';return}
+    msg.textContent='Saving…';try{if(!(await rpcA('air_route_save',{p_id:a.id,p_item:o}))){msg.textContent='Could not save. The network may be full (200 routes).';return}
+      if(idx>=0&&c0.no!==o.no)await rpcA('air_route_delete',{p_id:a.id,p_no:c0.no});V.edit=null;go()}catch(e){msg.textContent=why(e)}},'pri'));
+  bar.appendChild(btn('Cancel',function(){V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);return f}
+/* ================= rules ================= */
+function cleanRules(r){var o={};if(!r||typeof r!=='object'||Array.isArray(r))return o;function n(v,a,b){v=Math.round(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):null}
+  var v;if(r.ticket!=null&&(v=n(r.ticket,20,400))!=null)o.ticket=v;if(r.profit!=null&&(v=n(r.profit,10,90))!=null)o.profit=v;if(r.price!=null&&(v=n(r.price,50,200))!=null)o.price=v;if(r.duty!=null&&(v=n(r.duty,50,200))!=null)o.duty=v;
+  if(typeof r.cur==='string'&&CURS.indexOf(r.cur)>=0)o.cur=r.cur;
+  if(r.uni&&typeof r.uni==='object'){var u={};if(HEX.test(String(r.uni.coat||'')))u.coat=r.uni.coat;if(['cap','pill','none'].indexOf(r.uni.hat)>=0)u.hat=r.uni.hat;if(Object.keys(u).length)o.uni=u}
+  if(r.off&&typeof r.off==='object'&&!Array.isArray(r.off)){var f={};Object.keys(r.off).slice(0,80).forEach(function(k){if(/^[A-Za-z0-9_]{1,24}$/.test(k)&&r.off[k])f[k]=1});if(Object.keys(f).length)o.off=f}
+  return o}
+async function tabRules(box,st,a){
+  var can=has(a,'rules'),rem=null;try{rem=await rpcA('air_rules_get',{p_id:a.id})}catch(e){}var r=cleanRules(rem),c=el('div','card');box.appendChild(c);
+  c.appendChild(el('b',null,'Rules of '+a.name));c.appendChild(el('div','mut',can?'These numbers are shared with your crew and applied to their flights for this airline. The menu, luxury items, logo and uniform are edited in the Windows game, and are kept when you save here.':'Your managers set the prices. They are applied to your flights for this airline.',"margin:6px 0 10px"));
+  var def={ticket:80,profit:35,price:100,duty:100},fm={ticket:function(v){return '€'+v},profit:function(v){return v+'%'},price:function(v){return v+'%'},duty:function(v){return v+'%'}};
+  var lab={ticket:'Economy ticket price',profit:'Profit per ticket',price:'Food and drink prices',duty:'Duty free prices'},rg={ticket:[20,400,5],profit:[10,90,5],price:[50,200,5],duty:[50,200,5]};
+  Object.keys(def).forEach(function(k){var w=el('label',null,null,'display:block;margin:12px 0'),v=el('b',null,fm[k](r[k]==null?def[k]:r[k]));
+    if(!can){w.appendChild(document.createTextNode(lab[k]+': '));w.appendChild(v);c.appendChild(w);return}
+    var i=el('input');i.type='range';i.min=rg[k][0];i.max=rg[k][1];i.step=rg[k][2];i.value=r[k]==null?def[k]:r[k];i.style.cssText='width:min(360px,55%);vertical-align:middle;margin:0 10px';i.oninput=function(){r[k]=+i.value;v.textContent=fm[k](r[k])};w.appendChild(document.createTextNode(lab[k]+' '));w.appendChild(i);w.appendChild(v);c.appendChild(w)});
+  var cw=el('label',null,'Currency shown ',"display:block;margin:12px 0"),cs=el('select');CURS.forEach(function(k){var o=el('option',null,k);o.value=k;if((r.cur||'EUR')===k)o.selected=true;cs.appendChild(o)});cs.disabled=!can;cs.onchange=function(){if(cs.value==='EUR')delete r.cur;else r.cur=cs.value};cw.appendChild(cs);c.appendChild(cw);
+  if(!rem)c.appendChild(el('div','mut','Nothing has been shared yet. The standard rules apply.'));
+  if(can){var msg=el('span','mut');c.appendChild(btn('Share with the crew',async function(){var o=cleanRules(r);if(JSON.stringify(o).length>7500){msg.textContent='The rules are too big to share.';return}msg.textContent='Sharing…';
+    try{msg.textContent=(await rpcA('air_rules_set',{p_id:a.id,p_data:o}))?'Shared. Your crew gets these rules the next time they open the airline.':'Could not share the rules.'}catch(e){msg.textContent=why(e)}},'pri'));c.appendChild(document.createTextNode(' '));c.appendChild(msg)}}
+/* ================= airlines: find, join, create ================= */
+async function publicList(box,member){
+  try{var l=await api('airline_board?select=id,name,code,kind,color,description,logo,trips,revenue,pilots&order=trips.desc&limit=100');box.textContent='';l=Array.isArray(l)?l:[];
+    var q=txt(V.q,30).toLowerCase();l=l.filter(function(x){return UUID.test(String(x.id))&&(!q||(String(x.name)+' '+String(x.code)).toLowerCase().indexOf(q)>=0)});
+    if(!l.length)box.appendChild(el('div','mut','No airlines found.'));
+    l.forEach(function(x){var r=el('div','li');r.appendChild(logoEl(x,40));var t=el('div','grow');t.appendChild(el('b',null,txt(x.name,32)+' ('+txt(x.code,4)+')'));
+      t.appendChild(el('div','mut',(x.kind==='real'?'Real-world':'Fantasy')+' · '+(x.pilots|0)+' pilots · '+(x.trips|0)+' trips · €'+Number(x.revenue||0).toLocaleString()+(x.description?' · '+txt(x.description,200):'')));r.appendChild(t);
+      if(member){var inMine=MINE.some(function(m){return m.id===x.id});r.appendChild(inMine?el('span','ok','Member'):btn('Join',async function(){this.disabled=true;try{var ok=await rpcA('airline_join',{p_id:x.id});if(ok===true){V.id=x.id;V.sec='ov';reload()}else{this.disabled=false;document.querySelector('#app .msg').textContent='Could not join. You can be in at most 10 airlines.'}}catch(e){this.disabled=false}},'pri'))}
+      box.appendChild(r)})}
+  catch(e){box.textContent='';box.appendChild(el('div','mut','Could not load the airlines.'))}}
+async function tabFind(box,st,a){
+  if(!a)box.appendChild(el('div','mut','You are not in an airline yet. Create one, or join one from the list.',"margin-bottom:8px"));
+  var s=el('input');s.placeholder='Search airlines';s.maxLength=30;s.value=V.q;s.style.marginBottom='10px';s.onchange=function(){V.q=s.value;go()};box.appendChild(s);
+  var c=el('div','card');box.appendChild(c);await publicList(c,true)}
+function resize(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sizes=[96,64,48],i;for(i=0;i<sizes.length;i++){var z=sizes[i],cv=document.createElement('canvas'),k=Math.min(1,z/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  var u=cv.toDataURL('image/webp',.8);if(!LOGO.test(u))u=cv.toDataURL('image/png');if(LOGO.test(u)&&u.length<=19000){cb(u);return}}cb(null)};im.onerror=function(){cb(null)};im.src=String(fr.result)};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
+function formAirline(box,st,a){
+  var f=el('div','card'),F={},logo=null;f.appendChild(el('b',null,a?'Edit '+a.name:'New airline'));var g=el('div','form');f.appendChild(g);
+  inp(g,F,'name','Name (3-32 letters)',a&&a.name,32);inp(g,F,'code','Code (2-4 letters)',a&&a.code,4,0,'SK');sel(g,F,'kind','Type',[['fantasy','Fantasy airline'],['real','Real-world airline']],a?a.kind:'fantasy');
+  inp(g,F,'color','Colour',a&&HEX.test(a.color)?a.color:'#4f8cff',7,'color');var d=inp(g,F,'desc','Description',a&&a.description,200);d.parentNode.style.gridColumn='1/-1';
+  var lw=el('label',null,'Logo (optional, small picture)');var lf=el('input');lf.type='file';lf.accept='image/png,image/jpeg,image/webp';lw.appendChild(lf);g.appendChild(lw);var lm=el('div','mut');g.appendChild(lm);
+  lf.onchange=function(){var fl=lf.files[0];if(!fl)return;if(fl.size>4e6){lm.textContent='That picture is too big.';return}resize(fl,function(u){if(u){logo=u;lm.textContent='Logo ready.'}else lm.textContent='Could not use that picture.'})};
+  var bar=el('div','row',null,'margin-top:10px'),msg=el('span','mut');
+  bar.appendChild(btn('Save',async function(){var name=txt(F.name.value,32),code=cl(F.code.value,4);if(name.length<3||code.length<2){msg.textContent='Give the airline a name (3+ letters) and a code (2-4 letters).';return}
+    var col=HEX.test(F.color.value)?F.color.value:'#4f8cff';msg.textContent='Saving…';
+    try{if(a){var ok=await rpcA('airline_update',{p_id:a.id,p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo});if(!ok){msg.textContent='Could not save. That name may be taken.';return}V.sec='ov'}
+      else{var id=await rpcA('airline_create',{p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo||''});if(!UUID.test(String(id||''))){msg.textContent='Could not create it. The name may be taken, or you already own 3 airlines.';return}V.id=id;V.sec='ov'}
+      V.edit=null;reload()}catch(e){msg.textContent=why(e)}},'pri'));
+  bar.appendChild(btn('Cancel',function(){V.sec=a?'ov':'find';V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);box.appendChild(f)}
+/* ================= start ================= */
+$('login').onclick=function(){location.href=URL_+'/auth/v1/authorize?provider=discord&redirect_to='+encodeURIComponent(HERE)};
+$('logout').onclick=out;
+fromStore();fromHash();boot();
+</script></body></html>
