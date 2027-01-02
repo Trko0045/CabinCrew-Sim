@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'unsafe-inline' https://*.hcaptcha.com; img-src 'self' data: https://*.hcaptcha.com; frame-src https://*.hcaptcha.com; connect-src 'self' https://muwkxxrxgbvgfbmfzoch.supabase.co https://raw.githubusercontent.com https://www.simbrief.com https://*.hcaptcha.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://*.hcaptcha.com; img-src 'self' data: https://server.arcgisonline.com https://*.hcaptcha.com; frame-src https://*.hcaptcha.com; connect-src 'self' https://muwkxxrxgbvgfbmfzoch.supabase.co https://raw.githubusercontent.com https://www.simbrief.com https://*.hcaptcha.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CabinCrew Sim · Airlines</title>
@@ -15,6 +15,7 @@ button{cursor:pointer}button.pri{background:#2f6bff;border-color:#2f6bff;color:#
 .tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tabs button.on{background:#2f6bff;border-color:#2f6bff}
 .card{background:#101a28;border:1px solid #1d2a3b;border-radius:12px;padding:14px;margin:0 0 12px}
 .mut{color:#8fa0b6;font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rk{width:100%;border-collapse:collapse}.rk th,.rk td{padding:7px 8px;border-bottom:1px solid #232c39;text-align:left}.rk th{color:#9aa8bb;font-size:12px;font-weight:600}.rk tr.me{background:rgba(79,140,255,.16)}.rk td.nm{display:flex;align-items:center;gap:8px}
 .li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #232c39;flex-wrap:wrap}.li:last-child{border-bottom:0}
 .grow{flex:1;min-width:180px}.stat{padding:10px 12px;border:1px solid #2d3e55;border-radius:10px}.stat b{display:block;font-size:18px}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
@@ -29,7 +30,7 @@ img.logo{width:56px;height:56px;object-fit:contain;border-radius:10px;background
 <main><div id="app"></div></main>
 <script>
 "use strict";
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.151',HERE=location.origin+location.pathname;
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.171',HERE=location.origin+location.pathname;
 var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,HEX=/^#[0-9a-fA-F]{6}$/,LOGO=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
 var RANKS=['Newbie','Trainee','Student','Amateur','Private','Cabin Crew','Senior Crew','1st Officer','Senior Officer','Purser','Captain','Flight Captain','Senior Captain','Com Captain','Maverick','Doolittle','Wien','Lindbergh','Crossfield'];
 var ROLE={owner:'Owner',manager:'Manager',pilot:'Pilot'},POST={chief_pilot:'Chief pilot',dispatcher:'Dispatcher',ops:'Operations',hr:'HR'},DAYS=['M','T','W','T','F','S','S'];
@@ -96,7 +97,7 @@ function sbUrl(a,o){var q=new URLSearchParams(),al=String(a&&a.code||'').toUpper
   return 'https://dispatch.simbrief.com/options/custom?'+q.toString()}
 function sbBtn(a,o){return btn('Plan in SimBrief',function(){window.open(sbUrl(a,o),'_blank','noopener')})}
 /* ---- state ---- */
-var ME=null,MINE=[],V={sec:'ov',id:'',edit:null,jf:'open',q:''};
+var ME=null,MINE=[],V={sec:'find',open:false,id:'',edit:null,jf:'open',q:''};
 function cur(){for(var i=0;i<MINE.length;i++)if(MINE[i].id===V.id)return MINE[i];return null}
 function has(a,w){return !!a&&Array.isArray(a.perms)&&a.perms.indexOf(w)>=0}
 function field(g,F,k,lab,mk){var w=el('label',null,lab),i=mk();F[k]=i;w.appendChild(i);g.appendChild(w);return i}
@@ -148,16 +149,21 @@ async function sbFill(F,msg){try{if(SBU==null){SBU=sbId(await rpcA('sb_get',{}))
   catch(e){msg.textContent='SimBrief could not be reached, or has no plan. Type the flight in yourself.'}}
 function sbFillBtn(g,F,msg){var w=el('div','row',null,'grid-column:1/-1;align-items:center');w.appendChild(btn('Fill from my latest SimBrief plan',function(){sbFill(F,msg)},'pri'));w.appendChild(el('span','mut','or fill it in yourself below',"font-size:11px"));g.insertBefore(w,g.firstChild)}
 /* ================= shell ================= */
-var TABS=[['ov','Overview'],['jobs','Jobs'],['roster','Roster'],['crew','Crew'],['fleet','Fleet'],['routes','Routes'],['rules','Rules'],['find','Airlines']];
+var LOBBY=[['find','Airlines'],['rank','Rankings']],SUITE=[['ov','Overview'],['jobs','Jobs'],['roster','Roster'],['crew','Crew'],['fleet','Fleet'],['routes','Routes'],['rules','Rules'],['map','Crew map']];
 async function draw(app){
   var a=cur(),hd=el('div','row',null,'margin-bottom:10px');
-  if(MINE.length){var s=el('select');MINE.forEach(function(x){var o=el('option',null,x.name+' ('+x.code+')');o.value=x.id;if(x.id===V.id)o.selected=true;s.appendChild(o)});s.onchange=function(){V.id=s.value;V.edit=null;V.sec=V.sec==='find'?'ov':V.sec;boot()};hd.appendChild(s)}
-  hd.appendChild(btn('+ New airline',function(){if(MINE.length>=LIM){var m=document.querySelector('#app .msg');if(m)m.textContent='You can be in at most '+LIM+' airlines. Leave one first.';return}V.sec='new';V.edit=null;go()},MINE.length>=LIM?'':'pri'));app.appendChild(hd);
-  var bar=el('div','tabs');TABS.forEach(function(t){if(!a&&t[0]!=='find')return;bar.appendChild(btn(t[1],function(){V.sec=t[0];V.edit=null;go()},V.sec===t[0]?'on':''))});app.appendChild(bar);
+  /* two levels: the lobby (Airlines, Rankings) and, once an airline is opened, its suite */
+  if(!a)V.open=false;if(V.sec!=='new'){if(V.open&&!SUITE.some(function(t){return t[0]===V.sec}))V.sec='ov';if(!V.open&&V.sec!=='rank')V.sec='find'}
+  if(V.open){hd.appendChild(btn('← All airlines',function(){V.open=false;V.sec='find';V.edit=null;go()}));
+    if(MINE.length>1){var s=el('select');MINE.forEach(function(x){var o=el('option',null,x.name+' ('+x.code+')');o.value=x.id;if(x.id===V.id)o.selected=true;s.appendChild(o)});s.onchange=function(){V.id=s.value;V.edit=null;boot()};hd.appendChild(s)}
+    else hd.appendChild(el('b',null,a.name+' ('+a.code+')'))}
+  else hd.appendChild(btn('+ New airline',function(){if(MINE.length>=LIM){var m=document.querySelector('#app .msg');if(m)m.textContent='You can be in at most '+LIM+' airlines. Leave one first.';return}V.sec='new';V.edit=null;go()},MINE.length>=LIM?'':'pri'));
+  app.appendChild(hd);
+  var bar=el('div','tabs');(V.open?SUITE:LOBBY).forEach(function(t){bar.appendChild(btn(t[1],function(){V.sec=t[0];V.edit=null;go()},V.sec===t[0]?'on':''))});app.appendChild(bar);
   var box=el('div');app.appendChild(box);var st=el('div','msg');app.appendChild(st);
-  try{if(V.sec==='new')formAirline(box,st,null);else if(!a&&V.sec!=='find'){V.sec='find';await tabFind(box,st,null)}
+  try{if(V.sec==='new')formAirline(box,st,null);else if(!a&&V.sec!=='find'&&V.sec!=='rank'){V.sec='find';await tabFind(box,st,null)}
     else if(V.sec==='ov')await tabOv(box,st,a);else if(V.sec==='jobs')await tabJobs(box,st,a);else if(V.sec==='roster')await tabRoster(box,st,a);else if(V.sec==='crew')await tabCrew(box,st,a);
-    else if(V.sec==='fleet')await tabFleet(box,st,a);else if(V.sec==='routes')await tabRoutes(box,st,a);else if(V.sec==='rules')await tabRules(box,st,a);else await tabFind(box,st,a)}
+    else if(V.sec==='fleet')await tabFleet(box,st,a);else if(V.sec==='routes')await tabRoutes(box,st,a);else if(V.sec==='rules')await tabRules(box,st,a);else if(V.sec==='map')await tabMap(box,st,a);else if(V.sec==='rank')await tabRank(box,st,a);else await tabFind(box,st,a)}
   catch(e){st.textContent=why(e)}}
 async function go(){var app=$('app');app.textContent='';await draw(app)}
 async function reload(){await boot()}
@@ -356,21 +362,30 @@ async function tabRules(box,st,a){
 /* ================= airlines: find, join, create ================= */
 var LIM=2;   // at most 2 airlines per account, owned or joined
 function numLine(x){x=x||{};return (x.pilots|0)+' pilot'+((x.pilots|0)===1?'':'s')+' · '+(x.trips|0)+' trips · €'+Number(x.revenue||0).toLocaleString()}
-async function publicList(box,member,skip){
+async function publicList(box,member,skip,rank){
   try{var q=txt(V.q,32).replace(/[^A-Za-z0-9 ._-]/g,''),l;
     if(q)l=await api('rpc/airline_search',{method:'POST',body:JSON.stringify({p_q:q,p_limit:60})});
-    else l=await api('airline_board?select=id,name,code,kind,color,description,logo,trips,revenue,pilots,join_mode&order=trips.desc&limit=100');
+    else l=await api((rank&&V.rw?'airline_board_week':'airline_board')+'?select=id,name,code,kind,color,description,logo,trips,revenue,pilots,join_mode&limit=300');
     box.textContent='';l=Array.isArray(l)?l:[];
     l=l.filter(function(x){return UUID.test(String(x.id))&&!(skip&&skip[x.id])});
+    if(rank){var mk=V.rm==='revenue'?'revenue':'trips';l.sort(function(a,b){return (b[mk]-a[mk])||(b.trips-a.trips)})}else if(!q)l.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
     if(!l.length)box.appendChild(el('div','mut',q?'No airline found.':'No airlines yet.'));
-    l.forEach(function(x){var r=el('div','li');r.appendChild(logoEl(x,40));var t=el('div','grow');t.appendChild(el('b',null,txt(x.name,32)+' ('+txt(x.code,4)+')'));
+    if(rank&&l.length){   /* like the player leaderboard: a table, your own airlines highlighted */
+      var tb=el('table','rk'),hr=tb.createTHead().insertRow();['#','Airline','Type','Pilots','Trips','Revenue'].forEach(function(h){hr.appendChild(el('th',null,h))});var tbd=tb.createTBody(),mk2=V.rm==='revenue'?5:4;
+      l.forEach(function(x,ix){var tr=tbd.insertRow();if(MINE.some(function(m){return m.id===x.id}))tr.className='me';
+        tr.insertCell().textContent=ix<3?['🥇','🥈','🥉'][ix]:String(ix+1);var c=tr.insertCell();c.className='nm';c.appendChild(logoEl(x,22));c.appendChild(el('span',null,txt(x.name,32)+' ('+txt(x.code,4)+')'));
+        tr.insertCell().textContent=x.kind==='real'?'Real-world':'Fantasy';tr.insertCell().textContent=String(x.pilots|0);tr.insertCell().textContent=String(x.trips|0);tr.insertCell().textContent='€'+Number(x.revenue||0).toLocaleString();tr.cells[mk2].style.fontWeight='700'});
+      box.appendChild(tb);return}
+    l.forEach(function(x,ix){var r=el('div','li');if(rank)r.appendChild(el('span',null,'#'+(ix+1),'width:38px;font-weight:700;color:'+(ix<3?'#ffd23f':'#9aa8bb')));r.appendChild(logoEl(x,40));var t=el('div','grow');t.appendChild(el('b',null,txt(x.name,32)+' ('+txt(x.code,4)+')'));
       t.appendChild(el('div','mut',(x.kind==='real'?'Real-world':'Fantasy')+' · '+numLine(x)+(x.description?' · '+txt(x.description,200):'')));r.appendChild(t);
       var jm=x.join_mode||'open';
-      if(member&&MINE.length>=LIM)r.appendChild(el('span','mut','Limit '+LIM));
+      if(rank){if(MINE.some(function(m){return m.id===x.id}))r.style.background='#10233a'}
+      else if(member&&MINE.some(function(m){return m.id===x.id})){}
+      else if(member&&MINE.length>=LIM)r.appendChild(el('span','mut','Limit '+LIM));
       else if(member&&jm==='closed')r.appendChild(el('span','mut','Invitation only'));
       else if(member&&jm==='apply'){var ab=btn('Apply',function(){ab.remove();var i=el('input');i.placeholder='A short message (optional)';i.maxLength=200;r.appendChild(i);
         r.appendChild(btn('Send',async function(){try{var ok=await rpcA('air_apply',{p_id:x.id,p_msg:txt(i.value,200)});document.querySelector('#app .msg').textContent=ok?'Application sent to '+txt(x.name,32)+'.':'Could not apply. You may have applied already, have 5 open applications, or be in 2 airlines.';go()}catch(e){document.querySelector('#app .msg').textContent=why(e)}},'pri'))},'pri');r.appendChild(ab)}
-      else if(member){{r.appendChild(btn('Join',async function(){this.disabled=true;try{var ok=await rpcA('airline_join',{p_id:x.id});if(ok===true){V.id=x.id;V.sec='ov';reload()}else{this.disabled=false;document.querySelector('#app .msg').textContent='Could not join. You can be in at most '+LIM+' airlines.'}}catch(e){this.disabled=false}},'pri'))}}
+      else if(member){{r.appendChild(btn('Join',async function(){this.disabled=true;try{var ok=await rpcA('airline_join',{p_id:x.id});if(ok===true){V.id=x.id;V.sec='ov';V.open=true;reload()}else{this.disabled=false;document.querySelector('#app .msg').textContent='Could not join. You can be in at most '+LIM+' airlines.'}}catch(e){this.disabled=false}},'pri'))}}
       box.appendChild(r)})}
   catch(e){box.textContent='';box.appendChild(el('div','mut','Could not load the airlines.'))}}
 async function tabFind(box,st,a){
@@ -380,17 +395,59 @@ async function tabFind(box,st,a){
     var tot={};try{var ids=MINE.map(function(m){return m.id}).filter(function(i){return UUID.test(String(i))});var tt=await api('airline_totals?select=*&airline_id=in.('+ids.join(',')+')');(Array.isArray(tt)?tt:[]).forEach(function(x){tot[x.airline_id]=x})}catch(e){}
     MINE.forEach(function(m){skip[m.id]=1;var r=el('div','li',null,'border:1px solid #3b5f95;background:#10233a;border-radius:10px;padding:8px;margin-bottom:6px');r.appendChild(logoEl(m,40));var t=el('div','grow');t.appendChild(el('b',null,'📌 '+txt(m.name,32)+' ('+txt(m.code,4)+')'));
       var x=tot[m.id]||{};t.appendChild(el('div','mut',(m.kind==='real'?'Real-world':'Fantasy')+' · '+(m.role==='owner'?'Owner':'Crew')+' · '+numLine({pilots:x.pilots,trips:x.trips,revenue:x.revenue})));r.appendChild(t);
-      r.appendChild(btn('Open panel',function(){V.id=m.id;V.sec='ov';V.edit=null;reload()},'pri'));box.appendChild(r)})}
+      r.appendChild(btn('Open panel',function(){V.id=m.id;V.sec='ov';V.open=true;V.edit=null;reload()},'pri'));box.appendChild(r)})}
   var inv=[];try{inv=(await rpcA('my_invites',{}))||[]}catch(e){}
   if(inv.length){box.appendChild(el('b',null,'Invitations and applications',"display:block;margin:10px 0 4px"));
     inv.forEach(function(i){if(!UUID.test(String(i.id)))return;var r=el('div','li',null,'border:1px solid #2d3e55;border-radius:10px;padding:8px;margin-bottom:6px');var t=el('div','grow');t.appendChild(el('b',null,txt(i.name,32)+' ('+txt(i.code,4)+')'));t.appendChild(el('div','mut',i.kind==='invite'?'You are invited to join':'Your application is waiting for an answer'));r.appendChild(t);
-      async function ans(ok){try{var res=await rpcA('air_app_answer',{p_app:i.id,p_accept:ok});if(ok&&!res)st.textContent='Could not join. You can be in at most '+LIM+' airlines.';else if(ok){V.id=i.airline_id;V.sec='ov';reload();return}go()}catch(e){st.textContent=why(e)}}
+      async function ans(ok){try{var res=await rpcA('air_app_answer',{p_app:i.id,p_accept:ok});if(ok&&!res)st.textContent='Could not join. You can be in at most '+LIM+' airlines.';else if(ok){V.id=i.airline_id;V.sec='ov';V.open=true;reload();return}go()}catch(e){st.textContent=why(e)}}
       if(i.kind==='invite'){r.appendChild(btn('Accept',function(){ans(true)},'pri'));r.appendChild(btn('Decline',function(){ans(false)},'ghost'))}else r.appendChild(btn('Withdraw',function(){ans(false)},'ghost'));box.appendChild(r)})}
   var row=el('div','row',null,'margin:12px 0 8px;gap:6px');var s=el('input');s.placeholder='Search airlines by name or code';s.maxLength=32;s.value=V.q||'';s.style.flex='1';
   function doSearch(){V.q=s.value;go()}s.onkeydown=function(e){if(e.key==='Enter')doSearch()};row.appendChild(s);row.appendChild(btn('Search',doSearch,'pri'));
   if(V.q)row.appendChild(btn('Clear',function(){V.q='';go()}));box.appendChild(row);
-  box.appendChild(el('b',null,V.q?'Airlines matching “'+txt(V.q,32)+'”':'Best airlines by trips',"display:block;margin-bottom:4px"));
+  box.appendChild(el('b',null,V.q?'Airlines matching “'+txt(V.q,32)+'”':'All airlines',"display:block;margin-bottom:4px"));
   var c=el('div','card');box.appendChild(c);await publicList(c,true,skip)}
+async function tabRank(box,st,a){
+  var bar=el('div','row',null,'gap:6px;margin-bottom:8px');
+  [['Most trips','trips'],['Most revenue','revenue']].forEach(function(z){bar.appendChild(btn(z[0],function(){V.rm=z[1];go()},(V.rm||'trips')===z[1]?'pri':''))});
+  [['All time',false],['This week',true]].forEach(function(z){bar.appendChild(btn(z[0],function(){V.rw=z[1];go()},!!V.rw===z[1]?'pri':''))});box.appendChild(bar);
+  box.appendChild(el('b',null,'Ranking by '+((V.rm||'trips')==='revenue'?'revenue':'trips')+(V.rw?' · this week':' · all time'),'display:block;margin-bottom:4px'));
+  var c=el('div','card');box.appendChild(c);await publicList(c,false,null,true);
+  st.textContent='Rankings count finished simulator flights flown for an airline. Your airlines are highlighted.'}
+/* smooth, synced movement: drawn from the last real position forward along the heading at the ground speed; an unchanged position never restarts the clock and a newer one never moves the plane backwards */
+function trk(m,key,lat,lon,hdg,gs,now){var s=m[key];if(!s)s=m[key]={lat:lat,lon:lon,dlat:lat,dlon:lon,hdg:hdg,gs:gs,T:now};else{if(s.lat!==lat||s.lon!==lon){s.lat=lat;s.lon=lon;s.T=now}s.hdg=hdg;s.gs=gs}return s}
+function glide(s,now){if(!(s.gs>30)){s.dlat=s.lat;s.dlon=s.lon;return}
+  var dt=Math.min(Math.max((now-s.T)/1000,0),45),d=s.gs*dt/3600,h=(+s.hdg||0)*Math.PI/180,cl=Math.max(.2,Math.cos(s.lat*Math.PI/180));
+  var tl=s.lat+d*Math.cos(h)/60,tn=s.lon+d*Math.sin(h)/(60*cl),dy=(tl-s.dlat)*60,dx=(tn-s.dlon)*60*cl;
+  if(!isFinite(dx)||!isFinite(dy)||Math.hypot(dx,dy)>25){s.dlat=tl;s.dlon=tn;return}
+  var ux=Math.sin(h),uy=Math.cos(h),al=dx*ux+dy*uy,cx=dx-al*ux,cy=dy-al*uy,q=Math.max(al,0);
+  s.dlat+=(q*uy+cy)*.3/60;s.dlon+=(q*ux+cx)*.3/(60*cl)}
+function loadLeaflet(cb){if(window.L)return cb(true);var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);
+  var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=function(){cb(!!window.L)};sc.onerror=function(){cb(false)};document.head.appendChild(sc)}
+/* crew map: the members of this airline who are flying right now (only pilots who chose to show their flight) */
+async function tabMap(box,st,a){
+  if(!a)return;var wrap=el('div',null,null,'height:min(56vh,460px);min-height:280px;border:1px solid #2d3e55;border-radius:10px;overflow:hidden;background:#0b1018'),list=el('div',null,null,'margin-top:8px');box.appendChild(wrap);box.appendChild(list);
+  var ok=await new Promise(function(r){loadLeaflet(r)});
+  if(!ok){wrap.remove();list.appendChild(el('div','mut','The map could not load (Leaflet). Check your connection.'));return}
+  var m=L.map(wrap,{zoomControl:true,worldCopyJump:true,keyboard:false}).setView([50,10],4);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:12,attribution:'Tiles © Esri, HERE, Garmin, OpenStreetMap contributors'}).addTo(m);
+  var lay=L.layerGroup().addTo(m),mk={},first=true,dead=false,iv=0,an=0;
+  function plane(h){return L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<svg viewBox="0 0 24 24" width="26" height="26" style="transform:rotate('+Math.round(+h||0)+'deg)"><path d="M12 2l2.2 7.2L22 13v2l-7.8-1.6L13 20l2 1.5V23l-3-1-3 1v-1.5l2-1.5-1.2-6.6L2 15v-2l7.8-3.8L12 2z" fill="#ffd23f" stroke="#222" stroke-width="1"/></svg>'})}
+  async function load(){if(dead||!wrap.isConnected){dead=true;clearInterval(iv);clearInterval(an);try{m.remove()}catch(e){}return}
+    var rows=[];try{rows=(await rpcA('air_live',{p_id:a.id}))||[]}catch(e){st.textContent=why(e);return}
+    if(dead||!wrap.isConnected)return;var now=Date.now(),seen={},pts=[];
+    rows.forEach(function(r){var id=String(r.flight_id),lat=+r.lat,lon=+r.lon;if(!isFinite(lat)||!isFinite(lon))return;seen[id]=1;pts.push([lat,lon]);
+      var s=trk(mk,id,lat,lon,+r.hdg||0,+r.gs_kt||0,now);
+      if(!s.mk){s.mk=L.marker([lat,lon],{icon:plane(r.hdg)}).addTo(lay);s.h=Math.round(+r.hdg||0);s.mk.bindTooltip('',{direction:'top',offset:[0,-10]})}
+      else if(Math.abs(((Math.round(+r.hdg||0)-s.h+540)%360)-180)>=3){s.h=Math.round(+r.hdg||0);s.mk.setIcon(plane(s.h))}
+      s.mk.setTooltipContent(txt(r.pilot_name,16)+' · '+txt(r.flight_no,12)+' '+txt(r.origin,5)+' → '+txt(r.dest,5)+' · '+(+r.alt_ft|0)+' ft · '+(+r.gs_kt|0)+' kt')});
+    Object.keys(mk).forEach(function(id){if(!seen[id]){if(mk[id].mk)lay.removeLayer(mk[id].mk);delete mk[id]}});
+    list.textContent='';if(!rows.length)list.appendChild(el('div','mut','Nobody from '+txt(a.name,32)+' is flying with a shared flight right now.'));
+    rows.forEach(function(r){var d=el('div','li');d.appendChild(el('b',null,txt(r.pilot_name,16)));d.appendChild(el('span','mut',(r.flight_no?txt(r.flight_no,12)+' · ':'')+txt(r.origin||'????',5)+' → '+txt(r.dest||'????',5)+(r.aircraft?' · '+txt(r.aircraft,12):'')+' · '+txt(r.phase,16)));list.appendChild(d)});
+    if(first&&pts.length){first=false;try{m.fitBounds(L.latLngBounds(pts).pad(.4),{maxZoom:7})}catch(e){}}
+    st.textContent=rows.length+' flying now'}
+  an=setInterval(function(){if(document.hidden||dead)return;var now=Date.now();Object.keys(mk).forEach(function(id){var s=mk[id];if(!s.mk)return;glide(s,now);s.mk.setLatLng([s.dlat,s.dlon])})},250);
+  iv=setInterval(function(){load().catch(function(){})},5000);
+  setTimeout(function(){try{m.invalidateSize()}catch(e){}},200);await load()}
 function resize(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sizes=[96,64,48],i;for(i=0;i<sizes.length;i++){var z=sizes[i],cv=document.createElement('canvas'),k=Math.min(1,z/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
   var u=cv.toDataURL('image/webp',.8);if(!LOGO.test(u))u=cv.toDataURL('image/png');if(LOGO.test(u)&&u.length<=19000){cb(u);return}}cb(null)};im.onerror=function(){cb(null)};im.src=String(fr.result)};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
 function formAirline(box,st,a){
@@ -403,9 +460,9 @@ function formAirline(box,st,a){
   bar.appendChild(btn('Save',async function(){var name=txt(F.name.value,32),code=cl(F.code.value,4);if(name.length<3||code.length<2){msg.textContent='Give the airline a name (3+ letters) and a code (2-4 letters).';return}
     var col=HEX.test(F.color.value)?F.color.value:'#4f8cff';msg.textContent='Saving…';
     try{if(a){var ok=await rpcA('airline_update',{p_id:a.id,p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo});if(!ok){msg.textContent='Could not save. That name may be taken.';return}V.sec='ov'}
-      else{var id=await rpcA('airline_create',{p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo||''});if(!UUID.test(String(id||''))){msg.textContent='Could not create it. The name may be taken, or you are already in 2 airlines.';return}V.id=id;V.sec='ov'}
+      else{var id=await rpcA('airline_create',{p_name:name,p_code:code,p_kind:F.kind.value,p_desc:txt(F.desc.value,200),p_color:col,p_logo:logo||''});if(!UUID.test(String(id||''))){msg.textContent='Could not create it. The name may be taken, or you are already in 2 airlines.';return}V.id=id;V.sec='ov';V.open=true}
       V.edit=null;reload()}catch(e){msg.textContent=why(e)}},'pri'));
-  bar.appendChild(btn('Cancel',function(){V.sec=a?'ov':'find';V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);box.appendChild(f)}
+  bar.appendChild(btn('Cancel',function(){V.sec=a&&V.open?'ov':'find';V.edit=null;go()},'ghost'));bar.appendChild(msg);f.appendChild(bar);box.appendChild(f)}
 /* ================= start ================= */
 $('login').onclick=function(){location.href=URL_+'/auth/v1/authorize?provider=discord&redirect_to='+encodeURIComponent(HERE)};
 $('logout').onclick=out;
