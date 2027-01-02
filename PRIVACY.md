@@ -32,7 +32,7 @@ The Airlines page (web) needs the Discord sign-in. It reads and writes only your
 The Crew map tab of an airline shows the live flights of the members of that airline who chose to show their flight on the live map. Only members of the airline can see it, and nothing new is stored: it reads the same short-lived live positions as the public live map.
 
 ## The web live map
-The live map page on the project site loads map tiles (OpenStreetMap, Esri or Protomaps), the VATSIM and IVAO public data, and the CabinCrew flights that pilots chose to share. Your browser contacts those services directly, so they see your IP address. The page keeps your map settings only in your browser. It shows only what each pilot allows in the game. If you switch on the weather radar button (on the live map or in the game), your browser also contacts RainViewer (api.rainviewer.com and tilecache.rainviewer.com) for the radar images; they see your IP address.
+The live map page on the project site loads map tiles (OpenStreetMap, Esri or Protomaps), the VATSIM and IVAO public data, the sector and approach-area outlines (VATSpy data and the SimAware TRACON Project, from raw.githubusercontent.com), and the CabinCrew flights that pilots chose to share. Your browser contacts those services directly, so they see your IP address. The page keeps your map settings only in your browser. It shows only what each pilot allows in the game. If you switch on the weather radar button (on the live map or in the game), your browser also contacts RainViewer (api.rainviewer.com and tilecache.rainviewer.com) for the radar images; they see your IP address.
 
 ## Children
 The game is not aimed at children under 13, and online features are not meant for them.

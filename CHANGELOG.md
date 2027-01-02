@@ -3,9 +3,18 @@
 All notable changes to CabinCrew Sim. Newest first.
 Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example `0.4.0.0.1.web`. Earlier beta builds were numbered `0.3.0.2.0.x.BETA`.
 
-## 0.9.8.171
-## Maps and navigation
+## 0.9.8.175
 
+- Fix: the checksum list (SHA256SUMS.txt) now also lists the game files themselves (the PC and web html), so "Verify this app" can confirm your copy instead of saying that no checksum is published.
+- ATC areas now follow the real boundaries, like the big radar sites: approach and departure areas come from the SimAware TRACON Project (CC BY-SA 4.0), centre sectors from the VATSpy data. Where an airport has no boundary of its own, a thin ring shows the radio range that the controller reports, instead of a made-up size.
+- Approach areas show their own short name (for example S46) and only appear from zoom 5, so the big map stays clear.
+- Fix (game and web map): the VATSIM and IVAO controller layer is readable now. Each airport is one small marker with its ICAO code and a coloured bar for every open position (Delivery, Ground, Tower, Approach and so on), like the big radar sites. The huge overlapping range circles are gone.
+- Centre sectors are drawn as soft outlines with one plain label each. Labels never overlap, and small airports show up as you zoom in.
+- Aircraft icons get smaller when zoomed out, so busy areas stay clear.
+- Pressing an airport lists all its open positions with their frequencies.
+- Fix (game): on the Location page the map panels (layers, filters, weather, networks) now end above the place strip, so the last options in the list can be reached.
+
+## 0.9.8.171
 - **Full-screen in-game map.** The in-game Map button and M key now open the live map full screen instead of the small picture-in-picture map. It uses the same top bar, button rail, panels and Settings page as the website map, showing your own aircraft, route and trail. Follow keeps your aircraft in view. Back to game or Esc returns to the game.
 - **New map appearance controls.** The moon and sun buttons switch the entire map interface between dark and light, including the map style and surrounding panels. Changing the base map no longer changes the interface appearance. The selected appearance and map choice are remembered on the device.
 - **Location page redesigned.** The Location page on the main menu now uses the full-screen map, with a slim place picker along the bottom for airport codes, last landed and load me here.
@@ -21,20 +30,14 @@ Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example 
 - **Improved external network aircraft movement.** Aircraft no longer fly back and forth. Their position is calculated from their last real position, heading and ground speed. Repeated feed positions no longer restart the movement clock, and newer positions never move an aircraft backwards. The fix also applies to the website map and CabinCrew aircraft.
 - **Crew map.** Each airline has a live map showing its pilots who are currently flying and sharing their flights. Requires the new database function `air_live`. Run the supplied SQL file once.
 
-## Game interface and controls
-
 - **Modern in-game interface.** The game screen now uses the same clean, modern visual style as the live map and Settings, with flat dark panels, calmer buttons and soft borders.
 - **New tool-button rail.** The pause button is positioned on the left of the top bar. A small arrow next to it slides the tool buttons in and out from left to right. The buttons are Share, Demo, Crew, Map, Terrain, Camera, Fit and Sound. The expanded or folded state is remembered.
 - **Custom line icons.** The game buttons and panels now use our own line icons instead of emoji, including pause, tools, share, demo, crew, map, ground, camera, fit, sound, seatbelt, bank and link.
 - **Improved panel scrolling.** The right column, containing ground services and announcements, now scrolls like the left column. Both columns fit smaller screens and follow the top bar when it wraps.
 
-## Airlines
-
 - **Airline suite reorganised (game and web).** The front page is now a lobby with two tabs: Airlines and Rankings. Your airlines are pinned at the top with Open panel. The airline directory includes search and Join or Apply options. Opening an airline shows its suite: Overview, Jobs, Roster, Crew, Fleet, Routes, Rules and Crew map, with ← All airlines to return to the directory.
 - **Airline rankings.** Rankings use a table like the player leaderboard, showing medals for the top three, airline, type, pilots, trips and revenue. Your airlines are highlighted. Rankings also support comparing airlines by position, most trips or most revenue, across all time or this week.
 - **Crew map database support.** The `air_live` database function provides the live airline crew map. Run the SQL file once.
-
-## Marketplace and Studio
 
 - **One item per pack.** All Create pack buttons in the designers have been removed. Studio → Packs → Create a pack… is the only way to create a pack. Select one item: a seat plan, cabin, paint scheme, airline brand, aircraft, whole plane or sound pack. A whole plane includes its aircraft and all seat plans, cabins and paints made for it. Seat plans can be packed separately from cabins.
 - **Aircraft and add-ons.** A plane is one item. Its seat plans, cabins and paints are add-ons made for that plane.
@@ -47,8 +50,6 @@ Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example 
 - **Marketplace subscriptions and previews.** The game and website support Subscribe and Unsubscribe, display pack contents (for example, "2 paints · 3 sounds"), filter by contents and show paint previews on pack cards. The admin review page lists every sound link with an open button.
 - **Marketplace SQL update.** Run the new setup SQL once to update the Marketplace table. Marketplace previews no longer carry hand-painted artwork. Re-run the setup SQL once for this change.
 
-## Aircraft builder and painting
-
 - **Modular aircraft profiles.** The side view of aircraft made in the aircraft builder is calculated from each aircraft's own length, width, wing and engine choices. Every custom aircraft receives a fitting fuselage, nose, tail cone, fin, landing gear and winglets.
 - **Aircraft side profiles redrawn.** The Paint editor and Marketplace previews now show proper side profiles for each aircraft family instead of one generic shape. Supported families include A320, 737 and 737 MAX, A220, E-Jets, CRJ with rear engines and T-tail, ATR 72 and Dash 8 Q400 with high wing, propellers and T-tail, 787, A350, 777, 747 with upper-deck hump, A330 and A340.
 - **Realistic aircraft proportions.** Each profile uses the real aircraft type's length, fuselage diameter and fin height, with details including nose droop, upswept tail cone, cockpit windows, passenger doors, cargo doors, belly fairing, winglets or raked tips, engine nacelles and landing gear. Livery colours for the top, band, tail, belly, wing, engine and pattern remain supported.
@@ -57,23 +58,19 @@ Version numbers look like `0.4.0.0`. The web edition adds `.1.web`, for example 
 - **New engine configuration.** The aircraft builder supports two jet engines above the wings, drawn on pylons over the wings in both side and top views.
 - **2D hand painting.** The Paint editor has a Paint mode on the side view. Paint freely or lock painting to the fuselage, tail, wings or engines. Includes eraser, undo and clear. Paint is stored as small strokes and included in saved schemes and packs. 3D painting has been dropped.
 
-## Web edition
-
 - **Smaller web build.** The live-map interface and paint editor are no longer included in the web file, reducing its size by approximately 60 KB. The website still supports joining a flight, playing the demo and displaying your crew profile.
-
-## Documentation and translations
 
 - **Documentation updated.** New guide sections cover the game screen, flat panels, scrolling side columns, the pause button and sliding tool buttons, the full-screen in-game map, the Location tile, updated map settings, ATC station colours and how shared flights handle incoming messages.
 - **Real game screenshots.** Documentation pictures now show the live map on the Location and Settings pages using real game screens. The main menu picture uses a real map tile and a generic profile. No real player names or bank figures appear.
 - **Screenshots and flight GIF updated.** All pictures and the flight GIF were recaptured from this version, including main menu, flight setup, aircraft, seats, settings, cabin designer, paint, airline brand, Marketplace, gate, take-off, climb, approach, landing and night. New pictures also show the tool buttons open and folded away.
 - **Danish and Polish translations.** Missing live-map Settings text, station colour labels, paint editor text, Marketplace messages, bank hints and other smaller items have been translated. Every screen was checked for untranslated sentences. Only names, codes and international terms remain in English.
 
-## Security and reliability
-
 - **Second security pass on multiplayer communication.** Every message between the host and a crew member is size-capped, rate-limited and checked field by field. Flooding guests are ignored. Prototype keys (`__proto__`, `constructor`, `prototype`) are stripped, and fields such as names, IDs, positions and item names are validated.
 - **Consistent input validation.** The same cleanup and validation apply to information sent from the host to guests, saved session files, profile files and pasted invite codes. Session files, profile files and invite codes also have size limits.
 - **Safer shared GSX Remote.** Pages received by guests from the host now run inside a sandboxed frame and cannot access the game, its saved data or the desktop app.
 - **Code cleanup.** Removed five unused pieces of code: an old window-list builder, a map card helper, two leftover variables and an unused list.
+
+
 
 ## 0.9.8.151
 - Live map, other networks (VATSIM, IVAO): the pilot lists are read every 10 seconds instead of 20, and the planes glide along their heading at their ground speed between updates (about once a second), in the game and on the website's live map page. The website map also reads the networks every 10 seconds now.

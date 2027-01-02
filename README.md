@@ -67,7 +67,7 @@ Flat dark panels, scrollable side columns for small screens and our own icons. T
 <table><tr><td width="50%" valign="top"><img src="docs/media/hud-tools-open.jpg" alt="Tool buttons open"><br><sub>Tool buttons open</sub></td><td width="50%" valign="top"><img src="docs/media/hud-tools-closed.jpg" alt="Tool buttons folded away"><br><sub>Tool buttons folded away</sub></td></tr></table>
 
 ### A live map of everyone flying
-The same map runs in the game (press M, or open the Location tile) and on the website: CabinCrew pilots, friends, VATSIM and IVAO traffic, ATC coverage with a colour for each station type, weather radar and a full Settings page. Pick where you start from on the Location page.
+The same map runs in the game (press M, or open the Location tile) and on the website: CabinCrew pilots, friends, VATSIM and IVAO traffic, ATC coverage drawn on the real sector and approach areas (VATSpy data and the SimAware TRACON Project, CC BY-SA 4.0) with a colour for each station type, weather radar and a full Settings page. Pick where you start from on the Location page.
 
 <table><tr><td width="50%" valign="top"><img src="docs/media/live-map-location.jpg" alt="Location page"><br><sub>Location page</sub></td><td width="50%" valign="top"><img src="docs/media/live-map-settings.jpg" alt="Live map settings"><br><sub>Live map settings</sub></td></tr></table>
 
