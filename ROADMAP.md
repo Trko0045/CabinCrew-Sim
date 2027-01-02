@@ -13,12 +13,15 @@ What already shipped is in the [changelog](CHANGELOG.md).
 | Seat plan: classes, rows, seat groups, pitch (who sits where is set in Pre-flight setup) | Editors → Studio → Cabin designer (below the plan) | Ready |
 | Aircraft: make your own, copy any library aircraft as a new one, import and export | Editors → Studio → Aircraft | Ready |
 | Paint: pick any library aircraft, exterior colours and a pattern | Editors → Studio → Paint | Ready |
-| Installed content: packs on and off, export (built-in aircraft are never replaced) | Editors → Studio → Installed | Ready |
+| Packs: create, publish, subscribe and unsubscribe (built-in aircraft are never replaced) | Editors → Studio → Packs | Ready |
 | Audio: announcements, ambient sound, packs, Stream Deck keys | Editors → Audio | Ready |
-| Marketplace: seat plans, cabins, aircraft, paint schemes, airline brands | Editors → Marketplace and the web page | Ready |
+| Marketplace: packs of aircraft, seat plans, cabins, paints, airline brands and sound links (admin-checked Discord links) | Editors → Marketplace and the web page | Ready |
 | Route book | Career → Routes | Ready |
 | Your own game rules (menu, prices, profit share) | Career → Game rules | Ready |
 | Airlines: create, join, rankings | Airlines (main menu and web) | Ready |
+| Airline directory: browse and search all airlines, join or apply | Airlines → Airlines (game and web) | Ready |
+| Rankings of all airlines (trips or revenue, all time or this week) | Airlines → Rankings (game and web) | Ready |
+| Crew map: the pilots of your airline who are flying now | Airlines → Crew map (game and web) | Ready |
 | Airline rules shared with the crew | Airlines → Rules (web: money rules) | Ready |
 | Crew and roles (owner, manager, pilot) | Airlines → Crew | Ready |
 | Route network of an airline | Airlines → Routes | Ready |
@@ -45,7 +48,6 @@ What already shipped is in the [changelog](CHANGELOG.md).
 - **SimBrief dispatch** with flight and route editing for airline managers.
 - **Weather:** ActiveSky as a weather source, and real weather (rain, fog, cloud) in the 3D world.
 - **Live map:** FIR boundaries for VATSIM and IVAO. PilotEdge and SimToolkitPro traffic once a usable feed exists.
-- **Audio packs on the Marketplace,** so an airline's announcements reach the whole crew.
 - **Supporter tiers and cloud backup** tied to the account. Perks will be cosmetic or convenience, never required to play or rank.
 - **Social:** a CabinCrew feed and a view of all active flights. Company mail and rank-based manager permissions.
 - **Translated cabin messages** and announcements. Menus are in English, Danish and Polish today.

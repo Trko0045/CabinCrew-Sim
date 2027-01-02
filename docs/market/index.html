@@ -24,9 +24,9 @@ textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-al
 </style></head><body>
 <header><b>CABINCREW<small>MARKETPLACE</small></b><a href="../">Home</a><a href="../map/">Live map</a><a href="../airlines/">Airlines</a><a href="../guide/marketplace.html">How it works</a><span class="sp"></span><span id="who" class="mut"></span><button id="login" class="pri">Sign in with Discord</button><button id="logout" class="hid">Sign out</button></header>
 <main>
-<div class="note">Packs made with the Studio in CabinCrew Sim: seat plans, aircraft and paint schemes. Browse and download without an account. To publish, rate or report you sign in with Discord. New packs are checked before they appear. Install a downloaded pack in the game under <b>Editors → Studio → Installed</b>, or use the game's own Marketplace tab.</div>
+<div class="note">Packs made in CabinCrew Sim: aircraft, seat plans, cabins, paint schemes, airline brands and sound links, in any mix. Browse and download without an account. To publish, rate or report you sign in with Discord. New packs, and every sound link in them, are checked by an admin before they appear. Install a downloaded pack in the game under <b>Editors → Studio → Packs</b>, or subscribe from the game's own Marketplace tab.</div>
 <div class="tabs"><button data-t="browse" class="on">Browse</button><button data-t="publish">Publish</button><button data-t="mine" class="hid" id="tMine">My packs</button><button data-t="acct" class="hid" id="tAcct">Account</button><button data-t="admin" class="hid" id="tAdmin">Review (admin)</button></div>
-<section id="p_browse"><div class="bar"><input id="q" maxlength="30" placeholder="Search packs"><select id="kind"><option value="">All kinds</option><option value="seats">Seat plans</option><option value="cabin">Cabins</option><option value="logo">Airline brands</option><option value="aircraft">Aircraft</option><option value="paint">Paint schemes</option></select><select id="sort"><option value="new">Newest</option><option value="top">Top rated</option></select></div><div id="st" class="mut"></div><div class="grid" id="list"></div></section>
+<section id="p_browse"><div class="bar"><input id="q" maxlength="30" placeholder="Search packs"><select id="kind"><option value="">Everything</option><option value="aircraft">With aircraft</option><option value="layout">With seat plans</option><option value="cabin">With cabins</option><option value="paint">With paint schemes</option><option value="brand">With airline brands</option><option value="sound">With sounds</option></select><select id="sort"><option value="new">Newest</option><option value="top">Top rated</option></select></div><div id="st" class="mut"></div><div class="grid" id="list"></div></section>
 <section id="p_publish" class="hid"><div id="pubNeed" class="note">Sign in with Discord to publish. Anyone can browse and download.</div>
 <div id="pubBox" class="hid"><div id="drop">Drop a pack file here (.ccpack.json) or <button id="pick">choose a file</button><input type="file" id="file" accept=".json,application/json" class="hid"></div>
 <div id="pubForm" class="hid"><div class="note" id="pubSum"></div><label class="mut">Title<br><input id="pTitle" maxlength="40" style="width:100%"></label><br><br><label class="mut">Description (optional)<br><textarea id="pDesc" maxlength="300"></textarea></label><br><button id="pSend" class="pri">Submit for review</button> <span id="pMsg" class="mut"></span></div></div></section>
@@ -42,9 +42,11 @@ textarea{width:100%;min-height:70px}pre{white-space:pre-wrap;word-break:break-al
 <div class="mut" style="text-align:center;margin:28px 0 18px;font-size:12px">CabinCrew Sim Marketplace · <a href="../">Home</a> · <a href="../guide/privacy.html">Privacy</a> · <a href="https://discord.gg/jZm7jyBZ8R" rel="noopener">Discord</a> · <a href="https://ko-fi.com/cmdrgreen" rel="noopener">☕ Buy me a coffee</a></div>
 <script>
 "use strict";
-var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.151',HERE=location.origin+location.pathname;
+var URL_='https://muwkxxrxgbvgfbmfzoch.supabase.co',KEY='sb_publishable_a32Ieerd4rUhnNv7J2wWKg_4MvGvysW',CCB='0.9.8.171',HERE=location.origin+location.pathname;
 var $=function(i){return document.getElementById(i)};
-var KIND={seats:'layout',aircraft:'aircraft',paint:'paint',cabin:'cabin',logo:'brand'},KL={seats:'Seat plans',aircraft:'Aircraft',paint:'Paint',cabin:'Cabins',logo:'Airline brands'};
+var TYPES={layout:'seat plans',aircraft:'aircraft',paint:'paints',cabin:'cabins',brand:'brands',sound:'sounds'};
+var LINK=/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/\d{5,25}\/\d{5,25}\/[A-Za-z0-9._%+-]{1,120}(\?[A-Za-z0-9=&_.%~+-]{0,255})?$/;
+function sumTxt(s){if(!s||typeof s!=='object')return '';return Object.keys(TYPES).filter(function(k){return +s[k]>0&&+s[k]<=60}).map(function(k){return (s[k]|0)+' '+TYPES[k]}).join(' · ')}
 var HEX=/^#[0-9a-fA-F]{6}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function txt(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f<>&"'`\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)}
@@ -98,21 +100,19 @@ function draw(cv,p){var g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle
   g.fillStyle=c('wing','#dfe4ea');g.beginPath();g.moveTo(x0+L*.42,cy+r*.1);g.lineTo(x0+L*.62,cy+r*.1);g.lineTo(x0+L*.5,cy+r*2.3);g.lineTo(x0+L*.44,cy+r*2.3);g.closePath();g.fill();
   g.fillStyle=c('engine','#d7dce3');g.beginPath();g.ellipse(x0+L*.5,cy+r*1.55,L*.055,r*.42,0,0,Math.PI*2);g.fill()}
 /* ---- browse ---- */
-var ALL=[],PAINT={},BRAND={};
+var ALL=[];
 function logoImg(it){var d=it&&it.logo;if(typeof d!=='string'||d.length>90000||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d))return null;var i=document.createElement('img');i.alt='';i.src=d;i.style.cssText='width:72px;height:72px;object-fit:contain;background:#0b1018;border-radius:8px;display:block;margin-bottom:6px';return i}
 function stars(p){return p.stars_n?(p.stars_sum/p.stars_n).toFixed(1)+' ★ ('+p.stars_n+')':'not rated yet'}
 async function load(){$('st').textContent='Loading…';
-  try{ALL=await api('market_packs?status=eq.approved&select=id,author_name,kind,title,descr,stars_sum,stars_n,created_at&order=created_at.desc&limit=200');
-    var pd=await api('market_packs?status=eq.approved&kind=eq.paint&select=id,data&limit=200');PAINT={};(Array.isArray(pd)?pd:[]).forEach(function(x){try{PAINT[x.id]=x.data.items[0]}catch(e){}});
-    var bd=await api('market_packs?status=eq.approved&kind=eq.logo&select=id,data&limit=200');BRAND={};(Array.isArray(bd)?bd:[]).forEach(function(x){try{BRAND[x.id]=x.data.items[0]}catch(e){}});
+  try{ALL=await api('market_packs?status=eq.approved&kind=eq.pack&select=id,author_name,kind,title,descr,stars_sum,stars_n,created_at,summary,preview&order=created_at.desc&limit=200');
     if(!Array.isArray(ALL))ALL=[];render()}catch(e){$('st').textContent='Could not reach the Marketplace. Try again in a moment.'}}
 function render(){var q=txt($('q').value,30).toLowerCase(),k=$('kind').value,s=$('sort').value,box=$('list');box.textContent='';
-  var l=ALL.filter(function(p){return UUID.test(String(p.id))&&KIND[p.kind]&&(!k||p.kind===k)&&(!q||(p.title+' '+p.author_name+' '+p.descr).toLowerCase().indexOf(q)>=0)});
+  var l=ALL.filter(function(p){return UUID.test(String(p.id))&&p.kind==='pack'&&(!k||(p.summary&&+p.summary[k]>0))&&(!q||(p.title+' '+p.author_name+' '+p.descr).toLowerCase().indexOf(q)>=0)});
   if(s==='top')l.sort(function(a,b){return (b.stars_n?b.stars_sum/b.stars_n:0)-(a.stars_n?a.stars_sum/a.stars_n:0)||b.stars_n-a.stars_n});
   $('st').textContent=l.length?l.length+' pack'+(l.length>1?'s':''):'Nothing here yet.';
-  l.forEach(function(p){var c=el('div','card');if(p.kind==='paint'&&PAINT[p.id]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,PAINT[p.id]);c.appendChild(cv)}
-    if(p.kind==='logo'&&BRAND[p.id]){var li=logoImg(BRAND[p.id]);if(li)c.appendChild(li)}
-    c.appendChild(el('h3',null,txt(p.title,40)));var m=el('div','row');m.appendChild(el('span','tag',KL[p.kind]));m.appendChild(el('span','mut','by '+txt(p.author_name,24)+' · '+stars(p)));c.appendChild(m);
+  l.forEach(function(p){var c=el('div','card');if(p.preview&&typeof p.preview==='object'){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,p.preview);c.appendChild(cv)}
+    c.appendChild(el('h3',null,txt(p.title,40)));var m=el('div','row');m.appendChild(el('span','tag','Pack'));m.appendChild(el('span','mut','by '+txt(p.author_name,24)+' · '+stars(p)));c.appendChild(m);
+    var su=sumTxt(p.summary);if(su)c.appendChild(el('div','mut',su));
     if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
     var a=el('div','row'),d=el('button','pri','Download');d.onclick=function(){dl(p,d)};a.appendChild(d);
     var rs=el('span','stars');for(var i=1;i<=5;i++)(function(n){var b=el('button',null,'☆');b.title='Rate '+n;b.onclick=function(){rate(p,n)};rs.appendChild(b)})(i);a.appendChild(rs);
@@ -123,28 +123,37 @@ async function rate(p,n){if(!SS.t){alert('Sign in with Discord to rate.');return
 async function report(p){if(!SS.t){alert('Sign in with Discord to report.');return}var why=prompt('What is wrong with this pack? (short)','');if(why===null)return;try{await rpc('market_report',{p_id:p.id,p_reason:txt(why,120)});alert('Thanks. Three reports hide a pack until it is checked.')}catch(e){alert('Could not send the report.')}}
 /* ---- publish ---- */
 var PACK=null;
-function sniff(j){if(!j||typeof j!=='object'||j.format!=='cabincrew-pack'||!Array.isArray(j.items)||!j.items.length||j.items.length>20)return{err:'This is not a CabinCrew pack file (or it has more than 20 items).'};
-  var t=null;for(var i=0;i<j.items.length;i++){var it=j.items[i];if(!it||typeof it!=='object')return{err:'A pack item is not valid.'};if(t===null)t=it.type;else if(t!==it.type)return{err:'Put one kind of item in a pack: all seat plans, all aircraft or all paint schemes.'}}
-  var kind=null;Object.keys(KIND).forEach(function(k){if(KIND[k]===t)kind=k});if(!kind)return{err:'This kind of item cannot be published yet.'};
-  if(JSON.stringify(j).length>150000)return{err:'This pack is too big (150 KB at most).'};return{kind:kind,n:j.items.length}}
+function sniff(j){if(!j||typeof j!=='object'||j.format!=='cabincrew-pack'||!Array.isArray(j.items)||!j.items.length||j.items.length>60)return{err:'This is not a CabinCrew pack file (or it has more than 60 items).'};
+  var n={};for(var i=0;i<j.items.length;i++){var it=j.items[i];if(!it||typeof it!=='object'||!TYPES[it.type])return{err:'A pack item is not valid.'};
+    if(it.type==='sound'&&(typeof it.url!=='string'||it.url.length>600||!LINK.test(it.url)||!/\/[^\/?]*\.zip(\?|$)/i.test(it.url)))return{err:'A sound pack is one Discord attachment link to a .zip file (cdn.discordapp.com or media.discordapp.net).'};
+    n[it.type]=(n[it.type]||0)+1}
+  if(j.items.length>1){var ps={},bad=false,na=0;j.items.forEach(function(it){if(['aircraft','layout','cabin','paint'].indexOf(it.type)<0){bad=true;return}if(it.type==='aircraft')na++;ps[it.type==='aircraft'?it.id:it.type==='paint'?it.ac:it.aircraft]=1});
+    if(n.sound!==j.items.length&&(bad||na>1||Object.keys(ps).length!==1||ps[undefined]||ps['']))return{err:'A pack holds one item: one plane with its add-ons, or one set of sounds.'}}
+  if((n.sound||0)>1)return{err:'A sound pack holds one link to one zip.'};
+  if(JSON.stringify(j).length>150000)return{err:'This pack is too big (150 KB at most).'};return{kind:'pack',n:j.items.length,sum:sumTxt(n)}}
 function onFile(f){if(!f)return;if(f.size>200000){$('pMsg').textContent='That file is too big.';return}var r=new FileReader();r.onload=function(){var j;try{j=JSON.parse(String(r.result))}catch(e){alert('That file is not valid JSON.');return}
-  var s=sniff(j);if(s.err){alert(s.err);return}PACK={kind:s.kind,data:j};$('pubForm').classList.remove('hid');$('pubSum').textContent=KL[s.kind]+' · '+s.n+' item'+(s.n>1?'s':'')+' · by '+txt(j.author||'you',40);$('pTitle').value=txt(j.name,40);$('pMsg').textContent=''};r.readAsText(f)}
+  var s=sniff(j);if(s.err){alert(s.err);return}PACK={kind:s.kind,data:j};$('pubForm').classList.remove('hid');$('pubSum').textContent='Pack · '+s.sum+' · by '+txt(j.author||'you',40)+(s.sum.indexOf('sounds')>=0?' · an admin will check the sound links':'');$('pTitle').value=txt(j.name,40);$('pDesc').value=txt(j.descr,300);$('pMsg').textContent=''};r.readAsText(f)}
 $('pick').onclick=function(){$('file').click()};$('file').onchange=function(){onFile(this.files[0])};
 $('drop').ondragover=function(e){e.preventDefault();this.classList.add('on')};$('drop').ondragleave=function(){this.classList.remove('on')};$('drop').ondrop=function(e){e.preventDefault();this.classList.remove('on');onFile(e.dataTransfer.files[0])};
-$('pSend').onclick=async function(){if(!PACK)return;var t=txt($('pTitle').value,40);if(t.length<2){$('pMsg').textContent='Give it a title.';return}var b=this;b.disabled=true;$('pMsg').textContent='Sending…';
+$('pSend').onclick=async function(){if(!PACK)return;var t=txt($('pTitle').value,40);if(t.length<2){$('pMsg').textContent='Give it a title.';return}if(txt($('pDesc').value,300).length<10){$('pMsg').textContent='Write a description (at least 10 characters).';return}var b=this;b.disabled=true;$('pMsg').textContent='Sending…';
   if(!(await human())){$('pMsg').textContent='The check was not completed. Try again.';b.disabled=false;return}
   try{var id=await rpc('market_publish',{p_kind:PACK.kind,p_title:t,p_descr:txt($('pDesc').value,300),p_data:PACK.data});
     $('pMsg').textContent=id?'Submitted. It appears after review (check My packs).':'Not accepted: check the file, or you have too many packs waiting (3 at a time, 5 per day).';if(id){PACK=null;$('pubForm').classList.add('hid')}}
   catch(e){$('pMsg').textContent='Could not send. Sign in again and retry.'}b.disabled=false};
 /* ---- my packs and admin ---- */
 async function mine(){var box=$('mineList');box.textContent='';try{var l=await api('market_packs?author=eq.'+encodeURIComponent(SS.uid)+'&select=id,kind,title,status,note,created_at&order=created_at.desc',null,true);
-  (Array.isArray(l)?l:[]).forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut',(KL[p.kind]||'')+' · '+txt(p.status,12)+(p.note?' · '+txt(p.note,200):'')));
+  (Array.isArray(l)?l:[]).forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut','Pack · '+txt(p.status,12)+(p.note?' · '+txt(p.note,200):'')));
     var d=el('button',null,'Delete');d.onclick=async function(){if(!confirm('Delete this pack?'))return;try{await rpc('market_delete',{p_id:p.id});mine()}catch(e){alert('Could not delete.')}};c.appendChild(d);box.appendChild(c)});
   if(!box.children.length)box.appendChild(el('div','mut','You have not published anything yet.'))}catch(e){box.appendChild(el('div','mut','Could not load your packs.'))}}
 async function admin(){var box=$('admList');box.textContent='';$('admSt').textContent='Loading…';try{var l=await rpc('market_admin_list',{});l=Array.isArray(l)?l:[];$('admSt').textContent=l.length?l.length+' waiting':'Nothing waiting for review.';
-  l.forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');if(p.kind==='paint'&&p.data&&p.data.items&&p.data.items[0]){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,p.data.items[0]);c.appendChild(cv)}
-    if(p.kind==='logo'&&p.data&&p.data.items){var li=logoImg(p.data.items[0]);if(li)c.appendChild(li)}
-    c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut',(KL[p.kind]||'?')+' · by '+txt(p.author_name,24)+' · '+txt(p.status,10)+(p.reports?' · '+(p.reports|0)+' reports':'')));if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
+  l.forEach(function(p){if(!UUID.test(String(p.id)))return;var c=el('div','card');var its=(p.data&&Array.isArray(p.data.items))?p.data.items:[];
+    for(var q=0;q<its.length;q++)if(its[q]&&its[q].type==='paint'){var cv=el('canvas');cv.width=320;cv.height=110;draw(cv,its[q]);c.appendChild(cv);break}
+    for(var z=0;z<its.length;z++)if(its[z]&&its[z].type==='brand'){var li=logoImg(its[z]);if(li){c.appendChild(li);break}}
+    c.appendChild(el('h3',null,txt(p.title,40)));c.appendChild(el('div','mut','Pack · by '+txt(p.author_name,24)+' · '+txt(p.status,10)+(p.reports?' · '+(p.reports|0)+' reports':'')));if(p.descr)c.appendChild(el('div','mut',txt(p.descr,300)));
+    var snd=its.filter(function(x){return x&&x.type==='sound'});
+    if(snd.length){c.appendChild(el('div','mut','Sound pack link: open it, check that it is a real upload on our Discord, download the zip and check the files play and are named after their slots, then approve.'));
+      snd.slice(0,40).forEach(function(x){var ok=typeof x.url==='string'&&LINK.test(x.url),row=el('div','row');row.appendChild(el('span','tag',txt(x.slot,20)+' '+txt(x.lang,3)));
+        if(ok){var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='open zip';row.appendChild(a)}else row.appendChild(el('span','mut','not a Discord link'));c.appendChild(row)})}
     var pre=el('pre',null,JSON.stringify(p.data).slice(0,1500));c.appendChild(pre);var nt=el('input');nt.maxLength=200;nt.placeholder='Note to the author (optional)';c.appendChild(nt);
     var r=el('div','row'),ok=el('button','pri','Approve'),no=el('button',null,'Reject');
     var go=function(v){return async function(){try{await rpc('market_review',{p_id:p.id,p_ok:v,p_note:txt(nt.value,200)});admin()}catch(e){alert('Could not save.')}}};ok.onclick=go(true);no.onclick=go(false);r.append(ok,no);c.appendChild(r);box.appendChild(c)})}catch(e){$('admSt').textContent='Could not load.'}}

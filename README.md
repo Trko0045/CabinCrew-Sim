@@ -35,7 +35,7 @@ Full guides are in the **[documentation](docs/guide/index.html)** (also on the p
 
 ## Online features (opt-in)
 
-Off by default, nothing is sent until you switch it on. Leaderboards, recent flights, a satellite live map (CabinCrew players, VATSIM, IVAO and friends), a friends list, and **airlines**: create or join one (up to two per account; open, by application or by invitation), give it a logo, plan duty rosters, and fly for it. The live map updates planes every few seconds and glides them between updates. When you fly for an airline, the trip's money goes to the airline's shared account. Airlines are ranked by trips and revenue. Your rank (Newbie to Crossfield) follows your XP.
+Off by default, nothing is sent until you switch it on. Leaderboards, recent flights, a satellite live map (CabinCrew players, VATSIM, IVAO and friends), a friends list, and **airlines**: create or join one (up to two per account; open, by application or by invitation), give it a logo, plan duty rosters, see your flying crew on a map, compare airlines in the rankings, and fly for it. The live map updates planes every few seconds and glides them between updates. When you fly for an airline, the trip's money goes to the airline's shared account. Airlines are ranked by trips and revenue. Your rank (Newbie to Crossfield) follows your XP.
 
 ## Updates
 
@@ -60,6 +60,16 @@ No install: open **`/play`** on this project's GitHub Pages site (the address is
 Passengers with their own needs (thirsty, kids, seniors, nervous flyers, VIPs), a galley and tray, call buttons, catering and restocking, and an automatic crew if you would rather watch. Online mode lets friends join as crew.
 
 <p align="center"><img src="docs/media/gate.jpg" alt="The cabin at the gate" width="640"><br><sub>The cabin at the gate</sub></p>
+
+### A clean, modern screen
+Flat dark panels, scrollable side columns for small screens and our own icons. The pause button sits at the top left with a small arrow that slides the tool buttons (Share, Demo, Crew, Map, Terrain, Ground, Follow, Fit, Sound) in and out. The Map button opens the full live map inside the game.
+
+<table><tr><td width="50%" valign="top"><img src="docs/media/hud-tools-open.jpg" alt="Tool buttons open"><br><sub>Tool buttons open</sub></td><td width="50%" valign="top"><img src="docs/media/hud-tools-closed.jpg" alt="Tool buttons folded away"><br><sub>Tool buttons folded away</sub></td></tr></table>
+
+### A live map of everyone flying
+The same map runs in the game (press M, or open the Location tile) and on the website: CabinCrew pilots, friends, VATSIM and IVAO traffic, ATC coverage with a colour for each station type, weather radar and a full Settings page. Pick where you start from on the Location page.
+
+<table><tr><td width="50%" valign="top"><img src="docs/media/live-map-location.jpg" alt="Location page"><br><sub>Location page</sub></td><td width="50%" valign="top"><img src="docs/media/live-map-settings.jpg" alt="Live map settings"><br><sub>Live map settings</sub></td></tr></table>
 
 ### A 3D world outside
 Apron, terminal, taxiways and runway in real-time 3D: sun and moon shadows, glowing night lights, smoke at touchdown. The picture adapts to your frame rate.
